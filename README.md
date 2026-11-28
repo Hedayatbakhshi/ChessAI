@@ -28,6 +28,30 @@ bun scripts/verify-engine.ts
 bun test
 ```
 
+## اجرا روی کامپیوتر (Linux / Windows)
+
+روی کامپیوتر به Termux نیازی نیست و **Docker هم لازم نیست**: برنامه یک سرور محلی Bun است که Stockfish را بهعنوان پروسهٔ فرزند (stdin/stdout، UCI) اجرا میکند و مرورگر فقط رابط کاربری است. هر دو ابزار میتوانند بهصورت محلی در `.tools/` بمانند؛ این پوشه در گیت نادیده گرفته میشود.
+
+```bash
+# ۱) ابزارها (یکبار)
+#    Bun را نصب یا باینری آن را در .tools/bun بگذارید
+#    Stockfish را در .tools/engine/stockfish بگذارید (یا نصب سیستمی)
+
+# ۲) اجرا
+CHESSAI_ENGINE_PATH="$PWD/.tools/engine/stockfish" ./.tools/bun run start
+```
+
+سپس `http://127.0.0.1:8787` را باز کنید.
+
+| ابزار | نسخهٔ تأییدشده | مسیر محلی |
+|---|---|---|
+| Bun | 1.4.5 | `.tools/bun` |
+| Stockfish | 19 (`sf_19`) | `.tools/engine/stockfish` |
+
+- شبکهٔ NNUE داخل خود باینری است؛ فایل `.nnue` جداگانه لازم نیست و `EvalFile` تنظیم نمیشود.
+- اگر مخزن در `~/ChessAI` نباشد، مسیر درونی `~/ChessAI/data/engines/stockfish` پیدا نمیشود؛ در این حالت `CHESSAI_ENGINE_PATH` را تنظیم کنید.
+- وضعیت تأییدشده در همین مخزن: `bun test` → **۲۴۱ تست / ۰ خطا** (۴۴ فایل) و `scripts/verify-engine.ts` → **۸/۸ PASS** با `Stockfish 19`.
+
 ## وضعیت فعلی
 
 - ✅ سرور محلی Bun و API تحلیل
@@ -379,7 +403,8 @@ accuracy(side) = 100 * exp(-averageClampedLoss / 200)
 ```text
 src/
   shared/{types,orientation,clock}.ts
-  engine/{enginePath,UciEngine,uciParser}.ts
+  engine/{enginePath,UciEngine,EngineTransport,bunEngineTransport,uciParser}.ts
+  client/api.ts          (تنها نقطهٔ تماس رابط با /api/*)
   chess/{types,moveUtils,game,browser,index}.ts
   classification/{config,scoring,classify,summary,cache,README}.ts
   server/{analysisService,gameAnalysisService,wakeLock,index}.ts
@@ -447,6 +472,26 @@ curl -sS http://127.0.0.1:8787/api/status
 ```
 
 جستجو بدون `which`: `CHESSAI_ENGINE_PATH` → `~/ChessAI/data/engines/stockfish` → `$PREFIX/bin/stockfish` → مسیرهای سیستم → `PATH`.
+
+برای اجرای محلی روی کامپیوتر (بدون Termux) از `CHESSAI_ENGINE_PATH="$PWD/.tools/engine/stockfish"` استفاده کنید؛ مسیر درونی `~/ChessAI/...` فقط وقتی معتبر است که مخزن دقیقاً همانجا باشد.
+
+## لایههای انتقال (آمادهسازی مهاجرت به Tauri)
+
+منطق آزمودهشده دستنخورده ماند و فقط دو درز (seam) اضافه شد:
+
+```text
+web/app.ts ──► src/client/api.ts ──► fetch /api/*   (امروز)
+                                └──► Tauri IPC      (آینده)
+
+AnalysisService ──► UciEngine ──► EngineTransport ──► Bun.spawn (امروز)
+                                                 └──► sidecar / JNI / wasm
+```
+
+- `src/engine/EngineTransport.ts` فقط رابط است: `write`، `kill`، `waitForExit` و رویدادهای `onLine`/`onStderrLine`/`onError`. مرز کار «خط» است، نه «جریان»، تا هر پیادهسازی (پروسهٔ محلی، پل JNI، wasm) پشت آن جا شود.
+- `src/engine/bunEngineTransport.ts` پیادهسازی فعلی است: `Bun.spawn`، تقسیم خطوط، حذف `\r` (CRLF ویندوز) و آزادسازی قفل خواننده.
+- `UciEngine` دیگر خودش پروسه نمیسازد؛ پارامتر دوم سازنده یک `EngineTransportFactory` با پیشفرض Bun است. به همین دلیل هیچکدام از تستهای تحلیل تغییر نکردند.
+- `src/client/api.ts` تنها جایی است که `/api/*` صدا زده میشود: یک `ApiClient` با متد `request`، نوزده متد نامدار (`api.status()`، `api.analyze()`، ...) و `setApiClient()` برای جایگزینی با IPC.
+- **قاعده:** هیچ `fetch("/api/...")` بیرون از `src/client/api.ts` نوشته نمیشود؛ خروجی متدها همچنان `Response` است تا همهٔ مسیرهای `response.ok` و `apiErrorMessage` بدون تغییر بمانند.
 
 ## محدودیتها و کارهای باقیمانده
 

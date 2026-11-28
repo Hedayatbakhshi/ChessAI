@@ -7,3 +7,9 @@ node_modules/
 
 # JetBrains IDE config
 .idea/
+
+# Rust / Tauri build output
+src-tauri/target/
+src-tauri/gen/schemas/
+# Engine binaries are build inputs, not source (see README)
+src-tauri/binaries/
