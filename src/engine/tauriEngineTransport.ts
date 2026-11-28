@@ -1,4 +1,10 @@
 import type { EngineTransport, EngineTransportHandlers } from "./EngineTransport";
+import type { TauriBridge, UnlistenFn } from "../client/tauriBridge";
+import { tauriBridgeFromWindow } from "../client/tauriBridge";
+
+// Re-exported so existing importers keep working.
+export { tauriBridgeFromWindow };
+export type { TauriBridge };
 
 /**
  * Tauri implementation of the engine transport.
@@ -10,13 +16,6 @@ import type { EngineTransport, EngineTransportHandlers } from "./EngineTransport
  * No npm dependency is required: the bridge is injected, defaulting to Tauri's
  * `withGlobalTauri` globals, which also makes it testable with a fake bridge.
  */
-
-type UnlistenFn = () => void;
-
-export type TauriBridge = {
-  invoke<T>(command: string, args?: Record<string, unknown>): Promise<T>;
-  listen(event: string, handler: (event: { payload: unknown }) => void): Promise<UnlistenFn>;
-};
 
 export const EVENTS = {
   line: "engine://line",
@@ -38,26 +37,6 @@ function isSameEngine(value: unknown, id: number): boolean {
     value !== null &&
     (value as { id?: unknown }).id === id
   );
-}
-
-type TauriGlobals = {
-  __TAURI__?: {
-    core?: { invoke?: TauriBridge["invoke"] };
-    event?: { listen?: TauriBridge["listen"] };
-  };
-};
-
-/** Build a bridge from `window.__TAURI__` (requires `withGlobalTauri: true`). */
-export function tauriBridgeFromWindow(scope: unknown = globalThis): TauriBridge | null {
-  const globals = scope as TauriGlobals;
-  const invoke = globals.__TAURI__?.core?.invoke;
-  const listen = globals.__TAURI__?.event?.listen;
-  if (typeof invoke !== "function" || typeof listen !== "function") return null;
-
-  return {
-    invoke: <T>(command: string, args?: Record<string, unknown>) => invoke<T>(command, args),
-    listen: (event, handler) => listen(event, handler),
-  };
 }
 
 export function createTauriEngineTransport(

@@ -12,6 +12,11 @@ pub fn run() {
             commands::engine::engine_kill,
             commands::engine::engine_running,
             commands::engine::engine_location,
+            commands::storage::storage_read,
+            commands::storage::storage_write,
+            commands::storage::storage_delete,
+            commands::storage::storage_list,
+            commands::storage::storage_root,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Chess AI Analyzer");

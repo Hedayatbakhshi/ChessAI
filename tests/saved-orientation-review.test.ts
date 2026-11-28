@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { boardOrientationFromRecord } from "../src/shared/orientation";
+import { UPDATE_COMPARE_KEYS } from "../src/storage/gameFields";
 
 const app = readFileSync("web/app.ts", "utf8");
 const html = readFileSync("web/index.html", "utf8");
@@ -12,7 +13,9 @@ const store = readFileSync("src/storage/gameStore.ts", "utf8");
 test("board orientation is stored independently and restored from saved records", () => {
   expect(types).toContain("boardOrientation?: Side");
   expect(server).toContain("body.boardOrientation === \"w\" || body.boardOrientation === \"b\"");
-  expect(store).toContain('"playerColor", "boardOrientation"');
+  // Field list moved to the shared module both stores use; assert it directly.
+  expect(UPDATE_COMPARE_KEYS).toContain("playerColor");
+  expect(UPDATE_COMPARE_KEYS).toContain("boardOrientation");
   expect(app).toContain("boardOrientation: playerColor");
   expect(app).toContain("boardOrientationFromRecord(record)");
 });

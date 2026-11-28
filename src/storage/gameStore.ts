@@ -12,6 +12,8 @@ import { dirname, join } from "node:path";
 import type { SavedGameRecord, SavedGameSummary } from "../shared/types";
 import { normalizeGameName } from "../shared/gameName";
 import type { GameStorage } from "./gameStorage";
+import { signaturePayload } from "./signaturePayload";
+import { UPDATE_COMPARE_KEYS } from "./gameFields";
 
 export const DEFAULT_GAMES_DIR = join(import.meta.dir, "..", "..", "data", "games");
 
@@ -38,19 +40,8 @@ export type UpdateGameResult =
 
 /** Content hash shared by saved games and their attached analyses. */
 export function gameSignature(input: SaveGameInput): string {
-  return createHash("sha256")
-    .update(
-      JSON.stringify({
-        pgn: input.pgn,
-        fen: input.fen,
-        startFen: input.startFen,
-        white: input.white,
-        black: input.black,
-        result: input.result,
-        moves: input.moves.map((move) => move.uci),
-      }),
-    )
-    .digest("hex");
+  // Payload shared with the webview store so both hash identical bytes.
+  return createHash("sha256").update(signaturePayload(input)).digest("hex");
 }
 
 async function syncFile(path: string): Promise<void> {
@@ -149,11 +140,7 @@ export class GameStore implements GameStorage {
       const nextInput: SaveGameInput =
         input.name === undefined ? { ...input, name: existing.name } : input;
 
-      const keys: Array<keyof SaveGameInput> = [
-        "white", "black", "result", "fen", "startFen", "moves", "pgn", "headers",
-        "playerColor", "boardOrientation", "clock", "name", "playMode", "playHumanColor",
-        "playPlayerLevel", "playOpponentLevel",
-      ];
+      const keys = UPDATE_COMPARE_KEYS as readonly (keyof SaveGameInput)[];
       const unchanged = keys.every(
         (key) =>
           JSON.stringify(existing[key] ?? null) ===
