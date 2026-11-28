@@ -13,3 +13,7 @@ src-tauri/target/
 src-tauri/gen/schemas/
 # Engine binaries are build inputs, not source (see README)
 src-tauri/binaries/
+
+# Saved games and analyses are user data, never source
+data/games/*.json
+data/analysis/*.json
