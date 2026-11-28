@@ -1,0 +1,20 @@
+{
+  "name": "chess-ai-analyzer",
+  "private": true,
+  "type": "module",
+  "description": "Offline chess analyzer for Android/Termux — local Stockfish UCI engine and RTL web UI",
+  "version": "0.5.0",
+  "scripts": {
+    "build:web": "bun scripts/build-web.ts",
+    "start": "bun scripts/build-web.ts && bun src/server/index.ts",
+    "generate:icons": "bun scripts/generate-icons.ts",
+    "generate:skins": "bun scripts/generate-skins.ts",
+    "env": "bun scripts/check-env.ts",
+    "verify:engine": "bun scripts/verify-engine.ts",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "chess.js": "1.4.0"
+  },
+  "devDependencies": {}
+}

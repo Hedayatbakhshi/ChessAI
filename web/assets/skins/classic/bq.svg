@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="body" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0" stop-color="#5c6a5a"/>
+      <stop offset="0.5" stop-color="#2e382e"/>
+      <stop offset="1" stop-color="#171f19"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0" stop-color="#101710"/>
+      <stop offset="0.45" stop-color="#4a5949"/>
+      <stop offset="1" stop-color="#0c120d"/>
+    </linearGradient>
+    <radialGradient id="head" cx="34%" cy="26%" r="70%">
+      <stop offset="0" stop-color="#71806d"/>
+      <stop offset="1" stop-color="#273026"/>
+    </radialGradient>
+    
+    <filter id="shadow" x="-35%" y="-35%" width="170%" height="175%">
+      <feDropShadow dx="0" dy="2.6" stdDeviation="2.4" flood-color="#000000" flood-opacity="0.32"/>
+    </filter>
+  </defs>
+  <ellipse cx="50" cy="92" rx="30" ry="4.5" fill="#000000" opacity="0.32"/>
+  <g filter="url(#shadow)"><path d="M21 84 Q50 79 79 84 L84 91 Q50 97 16 91 Z"
+      fill="url(#side)" stroke="#1d2720" stroke-width="1.2" stroke-linejoin="round"/>
+    <ellipse cx="50" cy="84" rx="27" ry="4" fill="url(#body)" stroke="#1d2720" stroke-width="1"/>
+    
+    <path d="M36 44 Q50 49 64 44 L70 74 Q50 80 30 74 Z" fill="url(#body)" stroke="#1d2720" stroke-width="1.2"/>
+    <ellipse cx="50" cy="43" rx="18" ry="4.6" fill="url(#side)" stroke="#1d2720" stroke-width="1"/>
+    
+    <path d="M20 32 L31 48 L40 22 L50 44 L60 22 L69 48 L80 32 L74 41 Q50 51 26 41 Z"
+      fill="url(#body)" stroke="#1d2720" stroke-width="1.2" stroke-linejoin="round"/>
+    <circle cx="20" cy="30" r="4" fill="url(#head)" stroke="#1d2720" stroke-width="1"/><circle cx="40" cy="20" r="4" fill="url(#head)" stroke="#1d2720" stroke-width="1"/><circle cx="50" cy="43" r="4" fill="url(#head)" stroke="#1d2720" stroke-width="1"/><circle cx="60" cy="20" r="4" fill="url(#head)" stroke="#1d2720" stroke-width="1"/><circle cx="80" cy="30" r="4" fill="url(#head)" stroke="#1d2720" stroke-width="1"/>
+    <path d="M38 57 Q50 61 62 57" stroke="#c9d6c3" stroke-width="1.5" opacity="0.35" fill="none"/>
+    
+  </g>
+  
+</svg>

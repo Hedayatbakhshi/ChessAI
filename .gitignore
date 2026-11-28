@@ -1,0 +1,9 @@
+node_modules/
+.bun-cache/
+*.log
+
+# Project-local toolchain (Bun + Stockfish), see README
+.tools/
+
+# JetBrains IDE config
+.idea/
