@@ -9,7 +9,9 @@ machine, spoken to over UCI. Chess rules are handled by `chess.js` 1.4.0.
 
 **Status:** the web app is complete and tested (255 tests). A Tauri 2 desktop
 back end is scaffolded and compiles; the desktop app does not yet run end to end
-(see [Desktop](#desktop-status)). Android is not implemented yet.
+(see [Desktop](#desktop-status)). The standalone Android app wiring and API 26+
+build path are in progress; Android support is not claimed until an APK is
+checked on a real device.
 
 Persian documentation: [README.md](./README.md).
 
@@ -173,9 +175,9 @@ engine locator, since `AnalysisService` no longer touches the filesystem itself.
   app-data directory, with id validation and atomic writes.
 - `cargo check` and `cargo test` pass.
 
-Not done yet: the UI still talks HTTP. Serving `api.ts` over IPC needs the
-remaining service decoupling (game analysis store injection) and the router, so
-the desktop app is not yet usable end to end.
+The Tauri webview now installs an in-process API router and uses app-private
+storage. The desktop build compiles, but it has not been checked end to end in
+this work session.
 
 ## Known limitations
 
@@ -183,7 +185,8 @@ the desktop app is not yet usable end to end.
 - Game review of an unsaved game lives only in memory.
 - Saved games cannot be overwritten in place; a review edit stays in memory until
   saved.
-- The Windows (`stockfish.exe`) and Android sidecar triples are not packaged yet.
+- The Windows (`stockfish.exe`) sidecar is not packaged yet; Android uses the
+  separate `jniLibs` build path in [docs/ANDROID.md](./docs/ANDROID.md).
 - The UI has not been visually verified against a reference screenshot.
 
 ## License

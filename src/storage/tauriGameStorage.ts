@@ -10,6 +10,7 @@ import type {
 } from "./gameStore";
 import { signaturePayload } from "./signaturePayload";
 import { UPDATE_COMPARE_KEYS } from "./gameFields";
+import { randomId } from "../shared/id";
 
 /**
  * Webview implementations of the storage seams.
@@ -35,7 +36,7 @@ async function sha256Hex(text: string): Promise<string> {
 }
 
 function newId(): string {
-  return crypto.randomUUID();
+  return randomId();
 }
 
 function parseRecord(contents: string): SavedGameRecord | null {

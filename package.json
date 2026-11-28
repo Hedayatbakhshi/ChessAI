@@ -6,6 +6,7 @@
   "version": "0.5.0",
   "scripts": {
     "build:web": "bun scripts/build-web.ts",
+    "build:android": "bash scripts/build-android.sh",
     "start": "bun scripts/build-web.ts && bun src/server/index.ts",
     "generate:icons": "bun scripts/generate-icons.ts",
     "generate:skins": "bun scripts/generate-skins.ts",

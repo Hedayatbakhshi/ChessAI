@@ -27,6 +27,9 @@
     "active": true,
     "targets": "all",
     "icon": ["icons/icon.png"],
-    "externalBin": ["binaries/stockfish"]
+    "externalBin": ["binaries/stockfish"],
+    "android": {
+      "minSdkVersion": 26
+    }
   }
 }

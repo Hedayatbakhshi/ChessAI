@@ -1,7 +1,8 @@
 const result = await Bun.build({
   entrypoints: ["web/app.ts"],
   outfile: "web/app.js",
-  format: "esm",
+  // A classic bundle supports older Android System WebView versions (API 26).
+  format: "iife",
   target: "browser",
   minify: false,
   sourcemap: "none",

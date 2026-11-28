@@ -90,7 +90,11 @@ pub fn engine_spawn(
     app: AppHandle,
     state: tauri::State<'_, EngineState>,
 ) -> Result<u64, String> {
-    let mut child = Command::new(&path)
+    let mut command = Command::new(&path);
+    if let Some(parent) = std::path::Path::new(&path).parent() {
+        command.current_dir(parent);
+    }
+    let mut child = command
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -173,6 +177,26 @@ pub fn engine_running(id: u64, state: tauri::State<'_, EngineState>) -> Result<b
 /// Replaces the old `$HOME/ChessAI/...` guess for packaged builds.
 #[tauri::command]
 pub fn engine_location(app: AppHandle) -> Option<String> {
+    #[cfg(target_os = "android")]
+    {
+        // Android extracts jniLibs into nativeLibraryDir. The bundled Stockfish
+        // executable sits beside the Tauri cdylib and runs from that directory.
+        if let Ok(maps) = std::fs::read_to_string("/proc/self/maps") {
+            for line in maps.lines() {
+                let Some(path) = line.split_whitespace().last() else { continue };
+                let path = path.strip_suffix(" (deleted)").unwrap_or(path);
+                if path.ends_with("/libchess_ai_analyzer_lib.so") {
+                    if let Some(parent) = std::path::Path::new(path).parent() {
+                        let stockfish = parent.join("libstockfish.so");
+                        if stockfish.is_file() {
+                            return Some(stockfish.to_string_lossy().into_owned());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     let bundled = app
         .path()
         .resolve("binaries/stockfish", tauri::path::BaseDirectory::Resource)

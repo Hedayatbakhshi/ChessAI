@@ -28,6 +28,7 @@ import type { AnalysisStorage } from "../storage/gameStorage";
 import { MemoryAnalysisStore } from "../storage/memoryStorage";
 import { parsePgn } from "../storage/pgn";
 import { AnalysisService } from "./analysisService";
+import { randomId } from "../shared/id";
 
 export type StartGameAnalysisInput = {
   pgn: string;
@@ -144,7 +145,7 @@ export class GameAnalysisService {
       }
     }
 
-    const jobId = crypto.randomUUID();
+    const jobId = randomId();
     this.jobId = jobId;
     this.cancelled = false;
     this.currentGameId = input.gameId ?? null;

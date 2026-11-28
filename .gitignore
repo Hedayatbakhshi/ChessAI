@@ -4,6 +4,8 @@ node_modules/
 
 # Project-local toolchain (Bun + Stockfish), see README
 .tools/
+.cache/
+dist/*.apk
 
 # JetBrains IDE config
 .idea/
@@ -13,6 +15,9 @@ src-tauri/target/
 src-tauri/gen/schemas/
 # Engine binaries are build inputs, not source (see README)
 src-tauri/binaries/
+src-tauri/gen/android/app/build/
+src-tauri/gen/android/app/.gradle/
+src-tauri/gen/android/app/src/main/jniLibs/
 
 # Saved games and analyses are user data, never source
 data/games/*.json

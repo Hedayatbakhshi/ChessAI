@@ -1,4 +1,4 @@
-# Android roadmap
+# Android APK
 
 Target: a debug APK that runs the existing UI offline and performs real Stockfish
 analysis on the device, with no Termux, no Bun server and no Docker.
@@ -13,7 +13,7 @@ part, and a Kotlin rewrite would re-earn all of it and drift.
 Kotlin still appears — Tauri generates a Gradle module — but as wiring, not as
 application logic.
 
-## The dependency most roadmaps miss
+## App wiring
 
 The UI talks to `/api/*`. On Android there is no Bun server to answer, so the
 **in-webview API router is a hard prerequisite**, not desktop polish:
@@ -24,65 +24,39 @@ web/app.ts ──▶ src/client/api.ts ──▶ in-webview router ──▶ ser
                                                        └─▶ Storage (Rust commands)
 ```
 
-Already done: `EngineTransport` seam, `GameStorage`/`AnalysisStorage` seams,
-Rust engine + storage commands, and the wasm transport
-(`src/engine/wasmEngineTransport.ts`).
+The webview uses `src/client/tauriApi.ts` to connect the existing TypeScript
+services to Tauri IPC and app-private storage. Rust supplies the engine process
+and file commands. The Android config sets API 26 (Android 8.0) as the minimum.
 
-Still missing for both desktop and Android:
-
-1. `GameAnalysisService` takes an injected `AnalysisStorage` instead of
-   constructing `new AnalysisStore(...)`, and uses `crypto.randomUUID()` instead
-   of `node:crypto`.
-2. The pure parts of `analysisStore.ts` (`isValidStoredAnalysis`,
-   `AnalysisConflictError`, `AnalysisMismatchError`, `analysisMismatchReason`)
-   move to a fs-free module.
-3. The router: map the 19 API paths to the services, return `Response` objects,
-   and install it with `setApiClient(...)` when a Tauri bridge exists.
-4. `engine_location` needs an Android branch: return the wasm asset, not a
-   desktop sidecar path.
+The bundled UI is a classic script for older Android System WebView versions.
+The Tauri API adapter covers analysis, game review, play mode, PGN import/export,
+and saved games. Game and analysis records persist under Android app data.
 
 ## Phases
 
-### Phase A — toolchain (gate for everything else)
+### Build the APK
 
 ```bash
-rustup target add aarch64-linux-android armv7-linux-androideabi
+rustup target add aarch64-linux-android
 cargo install cargo-ndk
-# Android Studio → SDK Platform + NDK + Build Tools; then:
+# Install Android SDK platform 37 and NDK r27c; then:
 export ANDROID_HOME=$HOME/Android/Sdk
-export NDK_HOME=$ANDROID_HOME/ndk/<version>
+export NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018
+cargo install tauri-cli
+bun run build:android
 ```
 
-Gate: `cargo ndk -t arm64-v8a -o src-tauri/gen/android/app/src/main/jniLibs build --release` succeeds and `tauri android init` generates the Gradle project.
+The script builds the web bundle, embeds Stockfish 19 and its NNUE network in an
+ARM64 Android executable, generates the Gradle project, and creates
+`dist/ChessAIAnalyzer-android-debug.apk`. It uses `libstockfish.so` from
+`nativeLibraryDir`; the executable is never copied to writable app storage.
 
-### Phase B — router (shared with desktop)
+### Current gate
 
-Do the four missing items above. Gate: the same UI code runs with
-`setApiClient(tauriApiClient)` in a plain browser and completes one analysis.
-
-### Phase C — APK that analyses (wasm)
-
-1. Add the single-threaded `stockfish.js`/wasm build to the bundle.
-2. Wrap it in a Worker; pass `wasmEngineTransportFactory` into `UciEngine`.
-3. Ship the NNUE net; if the build exposes `EvalFile`, set it explicitly.
-4. `tauri android build --debug`, install with `adb install`, test on a real
-   ARM64 device.
-
-Gate: from a cold start, `go depth 18` returns a bestmove; game review completes
-with no crash; the app works in airplane mode.
-
-### Phase D — native engine (performance)
-
-1. Cross-compile Stockfish for `arm64-v8a` with the NDK.
-2. Option 1: ship it as `libstockfish.so` in `jniLibs` with
-   `android:extractNativeLibs="true"` and exec it from `nativeLibraryDir`.
-   **Verify** on the target API levels and against Play policy before relying on
-   it — this is the one step that must not be assumed.
-3. Option 2 (if Option 1 is blocked): JNI bridge over Stockfish's UCI loop.
-4. Keep wasm as the fallback when the native engine is unavailable.
-
-Gate: native engine is measurably faster than wasm on the same position, with
-identical scores at equal depth (a difference means a setup bug, not speed).
+The APK still needs a full build and installation check. Confirm on Android 8
+and a current ARM64 device that Stockfish launches from `nativeLibraryDir`, live
+analysis and full game review work offline, and saved data survives a restart.
+No Android support claim should be made before those checks pass.
 
 ## Constraints to design around
 

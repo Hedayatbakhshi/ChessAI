@@ -24,7 +24,9 @@ import {
   type ClockState,
 } from "../src/shared/clock";
 import { analysisArrowMoves } from "../src/shared/analysisArrows";
-import { api } from "../src/client/api";
+import { api, setApiClient } from "../src/client/api";
+import { tauriBridgeFromWindow } from "../src/client/tauriBridge";
+import { createTauriApiClient } from "../src/client/tauriApi";
 import {
   enterPlay as enterPlayState,
   enterReview as enterReviewState,
@@ -72,6 +74,15 @@ import type {
 } from "../src/shared/types";
 import { navigationDisabled } from "../src/shared/navigation";
 import { grainClass, isLightSquare } from "./boardPattern";
+
+// A packaged Tauri app has no Bun server. Install its app-local API before
+// the startup requests at the end of this module are issued.
+const tauriBridge = tauriBridgeFromWindow();
+if (tauriBridge) {
+  setApiClient(createTauriApiClient(tauriBridge));
+  const wakeLockLabel = settingWakeLock.closest("label")?.querySelector("span");
+  if (wakeLockLabel) wakeLockLabel.textContent = "روشن ماندن صفحه هنگام تحلیل بازی";
+}
 
 type Score = { kind: "cp" | "mate"; value: number };
 type AnalysisLine = {
