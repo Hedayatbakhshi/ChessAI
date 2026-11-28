@@ -5,6 +5,7 @@ import {
   AnalysisServiceClosedError,
 } from "./analysisService";
 import { GameAnalysisService } from "./gameAnalysisService";
+import { findEngine } from "../engine/enginePath";
 import { settingsForMode, settingsKey } from "../classification/config";
 import {
   AnalysisMismatchError,
@@ -38,7 +39,8 @@ const HOST = process.env.HOST ?? "127.0.0.1";
 const PORT = Number(process.env.PORT ?? 8787);
 const WEB_ROOT = join(import.meta.dir, "..", "..", "web");
 
-const analysis = new AnalysisService();
+// The Bun server owns engine discovery; the service itself is filesystem-free.
+const analysis = new AnalysisService(undefined, findEngine);
 const games = new GameStore(DEFAULT_GAMES_DIR);
 const gameAnalysis = new GameAnalysisService(analysis);
 // A result computed while the game was being edited/deleted must never replace

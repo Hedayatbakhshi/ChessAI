@@ -67,7 +67,7 @@ test("one shared engine serves repeated full-power play searches", async () => {
     const engine = new SharedEngine();
     engines.push(engine);
     return engine as unknown as UciEngine;
-  }, 5000);
+  });
 
   try {
     for (let round = 0; round < 3; round++) {

@@ -1,4 +1,3 @@
-import { findEngine } from "../engine/enginePath";
 import { UciEngine } from "../engine/UciEngine";
 import { collectAnalysis, parseInfo, parseBestmove } from "../engine/uciParser";
 import { PlayBatchCollector } from "./playBatch";
@@ -15,6 +14,17 @@ import {
 
 /** At most one active search + three waiting jobs on a phone with limited RAM. */
 export const MAX_PENDING_JOBS = 4;
+
+/**
+ * Host-provided engine discovery. The Bun server and the test preload install
+ * `findEngine`; a Tauri webview installs a locator backed by the Rust
+ * `engine_location` command. Null means "no engine", never a filesystem probe.
+ */
+let defaultLocateEngine: () => EngineLocation | null = () => null;
+
+export function setDefaultEngineLocator(locator: () => EngineLocation | null): void {
+  defaultLocateEngine = locator;
+}
 
 export class AnalysisQueueFullError extends Error {
   constructor() {
@@ -152,12 +162,26 @@ export class AnalysisService {
   private lastError: string | null = null;
   private stopToken = 0;
 
+  private readonly locateEngine: () => EngineLocation | null;
+
   constructor(
     private readonly engineFactory: EngineFactory = (path) => new UciEngine(path),
-  ) {}
+    /**
+     * Engine discovery is injected so this module stays free of `node:fs` and can
+     * run inside the Tauri webview. The Bun server passes `findEngine`; a
+     * webview passes a locator backed by the Rust `engine_location` command.
+     * A missing locator falls back to the host default, which is "no engine"
+     * (surfacing as `connected: false`) rather than a crash.
+     */
+    locateEngine?: () => EngineLocation | null,
+  ) {
+    // Guard against non-function arguments from older positional callers.
+    this.locateEngine =
+      typeof locateEngine === "function" ? locateEngine : () => defaultLocateEngine();
+  }
 
   async status(): Promise<StatusResponse> {
-    const location = this.location ?? findEngine();
+    const location = this.location ?? this.locateEngine();
     let connected = false;
     let engineVersion: string | null = null;
     if (location) {
@@ -174,7 +198,8 @@ export class AnalysisService {
       connected,
       engine: location,
       error: this.lastError,
-      bun: Bun.version,
+      // Bun is absent in the Tauri webview; report the runtime honestly.
+      bun: typeof Bun === "undefined" ? "webview" : Bun.version,
       engineVersion,
     };
   }
@@ -406,7 +431,7 @@ export class AnalysisService {
       !this.closed && generation === this.closeGeneration;
 
     this.initPromise = (async () => {
-      const location = findEngine();
+      const location = this.locateEngine();
       if (!location) {
         throw new Error(
           "Stockfish یافت نشد. ابتدا نصب کنید: pkg install stockfish " +

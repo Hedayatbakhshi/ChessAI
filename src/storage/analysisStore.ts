@@ -13,6 +13,7 @@ import type {
   GameAnalysisSettings,
   StoredGameAnalysis,
 } from "../shared/types";
+import type { AnalysisStorage } from "./gameStorage";
 
 export const DEFAULT_ANALYSIS_DIR = join(
   import.meta.dir,
@@ -184,7 +185,8 @@ export function analysisIsCurrent(
   );
 }
 
-export class AnalysisStore {
+/** Bun/Node adapter for {@link AnalysisStorage}: atomic JSON per game. */
+export class AnalysisStore implements AnalysisStorage {
   /** Serializes check-then-write so two jobs cannot overwrite each other. */
   private tail: Promise<unknown> = Promise.resolve();
 

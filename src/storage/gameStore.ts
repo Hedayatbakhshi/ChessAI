@@ -11,6 +11,7 @@ import { mkdir, readdir, readFile, rename, unlink } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { SavedGameRecord, SavedGameSummary } from "../shared/types";
 import { normalizeGameName } from "../shared/gameName";
+import type { GameStorage } from "./gameStorage";
 
 export const DEFAULT_GAMES_DIR = join(import.meta.dir, "..", "..", "data", "games");
 
@@ -75,7 +76,8 @@ async function syncDirectory(path: string): Promise<void> {
   }
 }
 
-export class GameStore {
+/** Bun/Node adapter for {@link GameStorage}: plain JSON files + atomic rename. */
+export class GameStore implements GameStorage {
   /**
    * Single-process mutex. Every check-then-write (duplicate check, read of the
    * previous record, rename) runs inside one serialized tail, so two racing
