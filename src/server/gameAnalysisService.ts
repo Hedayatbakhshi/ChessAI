@@ -5,7 +5,6 @@
  * MultiPV=1. Results are persisted separately from the saved game, and stale
  * jobs can never overwrite a newer result.
  */
-import { randomUUID } from "node:crypto";
 import { Chess } from "chess.js";
 import { ChessGame } from "../chess/game";
 import type { Side } from "../chess/types";
@@ -23,10 +22,10 @@ import type {
 } from "../shared/types";
 import {
   AnalysisMismatchError,
-  AnalysisStore,
-  DEFAULT_ANALYSIS_DIR,
   analysisMismatchReason,
-} from "../storage/analysisStore";
+} from "../storage/analysisRecord";
+import type { AnalysisStorage } from "../storage/gameStorage";
+import { MemoryAnalysisStore } from "../storage/memoryStorage";
 import { parsePgn } from "../storage/pgn";
 import { AnalysisService } from "./analysisService";
 
@@ -106,7 +105,7 @@ export class GameAnalysisService {
 
   constructor(
     private readonly analysis: AnalysisService,
-    readonly store: AnalysisStore = new AnalysisStore(DEFAULT_ANALYSIS_DIR),
+    readonly store: AnalysisStorage = new MemoryAnalysisStore(),
     private readonly cache: FenCache = new FenCache(),
   ) {}
 
@@ -145,7 +144,7 @@ export class GameAnalysisService {
       }
     }
 
-    const jobId = randomUUID();
+    const jobId = crypto.randomUUID();
     this.jobId = jobId;
     this.cancelled = false;
     this.currentGameId = input.gameId ?? null;

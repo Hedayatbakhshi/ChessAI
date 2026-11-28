@@ -10,6 +10,8 @@ import { settingsForMode, settingsKey } from "../classification/config";
 import {
   AnalysisMismatchError,
   analysisMismatchReason,
+  AnalysisStore as FileAnalysisStore,
+  DEFAULT_ANALYSIS_DIR,
 } from "../storage/analysisStore";
 import type { AnalysisMismatchReason } from "../storage/analysisStore";
 import {
@@ -42,7 +44,10 @@ const WEB_ROOT = join(import.meta.dir, "..", "..", "web");
 // The Bun server owns engine discovery; the service itself is filesystem-free.
 const analysis = new AnalysisService(undefined, findEngine);
 const games = new GameStore(DEFAULT_GAMES_DIR);
-const gameAnalysis = new GameAnalysisService(analysis);
+const gameAnalysis = new GameAnalysisService(
+  analysis,
+  new FileAnalysisStore(DEFAULT_ANALYSIS_DIR),
+);
 // A result computed while the game was being edited/deleted must never replace
 // the analysis of the newer version. The guard reads GameStore at save time.
 gameAnalysis.setGameVerifier(async (gameId, signature) => {
