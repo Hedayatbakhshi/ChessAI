@@ -17,5 +17,7 @@
   "dependencies": {
     "chess.js": "1.4.0"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
 }

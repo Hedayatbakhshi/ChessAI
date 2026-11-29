@@ -28,6 +28,7 @@ html, body {
 }
 
 body {
+  padding: 10px 10px 14px;
   padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   background:
     radial-gradient(ellipse at 16% -10%, rgba(129, 93, 46, .16) 0, transparent 42%),
@@ -78,7 +79,8 @@ body {
 }
 .app-menu button[aria-current="true"] { border-color: #6b5a35; color: #fde68a; }
 
-.brand { display: flex; align-items: center; gap: 10px; }
+.brand { display: flex; align-items: center; }
+.brand-mark { margin-inline-end: 10px; }
 .brand-mark {
   display: grid;
   place-items: center;
@@ -113,11 +115,13 @@ body {
   margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(300px, 1fr) 330px;
+  grid-gap: 14px;
   gap: 14px;
   align-items: start;
 }
 
-.board-column, .side-column { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.board-column, .side-column { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+.board-column > * + *, .side-column > * + * { margin-top: 12px; }
 /* Flipping is a real re-render, never a CSS rotation of pieces. */
 .board-column.flipped #player-black { order: 3; }
 .board-column.flipped .board-shell { order: 2; }
@@ -149,8 +153,9 @@ body {
 .player-time.flagged { color: #fca5a5; font-weight: bold; }
 .player-state { font-size: 11px; color: #fca5a5; }
 
-.board-shell { display: flex; gap: 8px; align-items: stretch; direction: ltr; }
-.eval-wrap { width: 24px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.board-shell { display: flex; gap: 0; align-items: stretch; direction: ltr; }
+.board-area { margin-left: 8px; }
+.eval-wrap { width: 24px; display: flex; flex-direction: column; align-items: center; gap: 0; }
 .eval-bar {
   position: relative;
   flex: 1;
@@ -167,7 +172,7 @@ body {
   transition: height .25s ease;
 }
 .eval-mid { position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: #6f6f77; }
-.eval-label { font-size: 10px; color: var(--muted); direction: ltr; }
+.eval-label { margin-top: 6px; font-size: 10px; color: var(--muted); direction: ltr; }
 
 .board-area { flex: 1; min-width: 0; position: relative; padding-bottom: 100%; }
 .board-actions { display: flex; justify-content: flex-end; }
@@ -331,7 +336,7 @@ body[data-skin="wooden"] .preview-square.dark { background: #5b311e; }
 }
 .review-controls button:disabled { opacity: .35; cursor: default; }
 
-.toolbar { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; }
+.toolbar { display: grid; grid-template-columns: repeat(9, 1fr); grid-gap: 5px; gap: 5px; }
 .toolbar button {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   min-height: 56px; padding: 6px 2px;
@@ -594,15 +599,15 @@ select { min-height: 40px; }
 }
 
 @media (max-width: 480px) {
-  body { padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
+  body { padding: 6px 6px 10px; padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
   .brand p { display: none; }
   .brand-mark { width: 34px; height: 34px; font-size: 22px; }
   /* Two rows of five keep every touch target near 68px on a 360px screen. */
-  .toolbar { grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .toolbar { grid-template-columns: repeat(5, 1fr); grid-gap: 5px; gap: 5px; }
   .toolbar button { min-height: 58px; border-radius: 11px; }
   .toolbar button small { font-size: 10px; }
   .modal { padding: 10px; }
-  .modal-card { max-height: calc(100dvh - 20px); padding: 14px; }
+  .modal-card { max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); padding: 14px; }
   .field input, .field select { padding: 10px; font-size: 16px; }
   .modal-actions button { min-height: 44px; }
   .review-bar { flex-direction: column; align-items: stretch; }
@@ -612,7 +617,7 @@ select { min-height: 40px; }
   .analysis-summary { grid-template-columns: repeat(2, 1fr); }
   .topbar { border-radius: 14px; margin-bottom: 10px; }
   .layout { gap: 10px; }
-  .board-column, .side-column { gap: 10px; }
+  .board-column > * + *, .side-column > * + * { margin-top: 10px; }
   .panel-head { padding: 11px 12px; }
   .modal { backdrop-filter: blur(5px); }
 }

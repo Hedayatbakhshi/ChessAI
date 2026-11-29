@@ -61,10 +61,16 @@ export PATH="$HOME/.cargo/bin:$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bi
 make -C "$SF_ROOT/src" -j"$(nproc)" build ARCH=armv8 COMP=ndk
 
 ANDROID_APP="$ROOT/src-tauri/gen/android/app"
+GENERATE_ANDROID_ICONS=false
 if [[ ! -d "$ANDROID_APP" ]]; then
   (cd "$ROOT/src-tauri" && cargo tauri android init --skip-targets-install)
+  GENERATE_ANDROID_ICONS=true
 fi
-(cd "$ROOT/src-tauri" && cargo tauri icon icons/icon.png --output icons)
+ICON_SOURCE="$ROOT/src-tauri/icons/icon.png"
+ANDROID_ICON="$ANDROID_APP/src/main/res/mipmap-xxxhdpi/ic_launcher.png"
+if [[ "$GENERATE_ANDROID_ICONS" == true || ! -f "$ANDROID_ICON" || "$ICON_SOURCE" -nt "$ANDROID_ICON" ]]; then
+  (cd "$ROOT/src-tauri" && cargo tauri icon icons/icon.png --output icons)
+fi
 MANIFEST="$ANDROID_APP/src/main/AndroidManifest.xml"
 if grep -q 'android:extractNativeLibs="true"' "$MANIFEST"; then
   sed -i 's/ android:extractNativeLibs="true"//g' "$MANIFEST"

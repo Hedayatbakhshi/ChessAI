@@ -1334,7 +1334,7 @@ async function requestAnalysis(
 ): Promise<void> {
   const seq = ++requestSeq;
   analysisController?.abort();
-  analysisController = new AbortController();
+  analysisController = typeof AbortController === "function" ? new AbortController() : null;
   analyzing = true;
   analysis = null;
   renderAnalysis(game.snapshot());
@@ -1350,7 +1350,7 @@ async function requestAnalysis(
         fen: position.fen,
         movetime: 1200,
       },
-      analysisController.signal,
+      analysisController?.signal,
     );
     const data = (await response.json()) as AnalysisState;
     if (seq !== requestSeq) return;

@@ -19,7 +19,11 @@ type TauriGlobals = {
 };
 
 /** Build a bridge from `window.__TAURI__`; null outside Tauri. */
-export function tauriBridgeFromWindow(scope: unknown = globalThis): TauriBridge | null {
+function browserGlobal(): unknown {
+  return typeof globalThis === "object" ? globalThis : window;
+}
+
+export function tauriBridgeFromWindow(scope: unknown = browserGlobal()): TauriBridge | null {
   const globals = scope as TauriGlobals;
   const invoke = globals.__TAURI__?.core?.invoke;
   const listen = globals.__TAURI__?.event?.listen;

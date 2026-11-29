@@ -1,20 +1,25 @@
+"use strict";
 (() => {
+  var __defProp = Object.defineProperty;
+  var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+
   // node_modules/chess.js/dist/esm/chess.js
   function rootNode(comment) {
     return comment !== null ? { comment, variations: [] } : { variations: [] };
   }
   function node(move, suffix, nag, comment, variations) {
-    const node = { move, variations };
+    const node2 = { move, variations };
     if (suffix) {
-      node.suffix = suffix;
+      node2.suffix = suffix;
     }
     if (nag) {
-      node.nag = nag;
+      node2.nag = nag;
     }
     if (comment !== null) {
-      node.comment = comment;
+      node2.comment = comment;
     }
-    return node;
+    return node2;
   }
   function lineToTree(...nodes) {
     const [root, ...rest] = nodes;
@@ -28,22 +33,23 @@
     }
     return root;
   }
-  function pgn(headers, game) {
-    if (game.marker && game.marker.comment) {
-      let node = game.root;
+  function pgn(headers, game2) {
+    var _a2;
+    if (game2.marker && game2.marker.comment) {
+      let node2 = game2.root;
       while (true) {
-        const next = node.variations[0];
+        const next = node2.variations[0];
         if (!next) {
-          node.comment = game.marker.comment;
+          node2.comment = game2.marker.comment;
           break;
         }
-        node = next;
+        node2 = next;
       }
     }
     return {
       headers,
-      root: game.root,
-      result: (game.marker && game.marker.result) ?? undefined
+      root: game2.root,
+      result: (_a2 = game2.marker && game2.marker.result) != null ? _a2 : void 0
     };
   }
   function peg$subclass(child, parent) {
@@ -51,10 +57,10 @@
       this.constructor = child;
     }
     C.prototype = parent.prototype;
-    child.prototype = new C;
+    child.prototype = new C();
   }
-  function peg$SyntaxError(message, expected, found, location) {
-    var self = Error.call(this, message);
+  function peg$SyntaxError(message2, expected, found, location) {
+    var self = Error.call(this, message2);
     if (Object.setPrototypeOf) {
       Object.setPrototypeOf(self, peg$SyntaxError.prototype);
     }
@@ -79,7 +85,7 @@
     if (this.location) {
       var src = null;
       var k;
-      for (k = 0;k < sources.length; k++) {
+      for (k = 0; k < sources.length; k++) {
         if (sources[k].source === this.location.source) {
           src = sources[k].text.split(/\r\n|\n|\r/g);
           break;
@@ -94,14 +100,9 @@
         var line = src[s.line - 1];
         var last = s.line === e.line ? e.column : line.length + 1;
         var hatLen = last - s.column || 1;
-        str += `
- --> ` + loc + `
-` + filler + ` |
-` + offset_s.line + " | " + line + `
-` + filler + " | " + peg$padEnd("", s.column - 1, " ") + peg$padEnd("", hatLen, "^");
+        str += "\n --> " + loc + "\n" + filler + " |\n" + offset_s.line + " | " + line + "\n" + filler + " | " + peg$padEnd("", s.column - 1, " ") + peg$padEnd("", hatLen, "^");
       } else {
-        str += `
- at ` + loc;
+        str += "\n at " + loc;
       }
     }
     return str;
@@ -131,7 +132,7 @@
       return ch.charCodeAt(0).toString(16).toUpperCase();
     }
     function literalEscape(s) {
-      return s.replace(/\\/g, "\\\\").replace(/"/g, "\\\"").replace(/\0/g, "\\0").replace(/\t/g, "\\t").replace(/\n/g, "\\n").replace(/\r/g, "\\r").replace(/[\x00-\x0F]/g, function(ch) {
+      return s.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\0/g, "\\0").replace(/\t/g, "\\t").replace(/\n/g, "\\n").replace(/\r/g, "\\r").replace(/[\x00-\x0F]/g, function(ch) {
         return "\\x0" + hex(ch);
       }).replace(/[\x10-\x1F\x7F-\x9F]/g, function(ch) {
         return "\\x" + hex(ch);
@@ -147,12 +148,12 @@
     function describeExpectation(expectation) {
       return DESCRIBE_EXPECTATION_FNS[expectation.type](expectation);
     }
-    function describeExpected(expected) {
-      var descriptions = expected.map(describeExpectation);
+    function describeExpected(expected2) {
+      var descriptions = expected2.map(describeExpectation);
       var i, j;
       descriptions.sort();
       if (descriptions.length > 0) {
-        for (i = 1, j = 1;i < descriptions.length; i++) {
+        for (i = 1, j = 1; i < descriptions.length; i++) {
           if (descriptions[i - 1] !== descriptions[i]) {
             descriptions[j] = descriptions[i];
             j++;
@@ -169,13 +170,13 @@
           return descriptions.slice(0, -1).join(", ") + ", or " + descriptions[descriptions.length - 1];
       }
     }
-    function describeFound(found) {
-      return found ? '"' + literalEscape(found) + '"' : "end of input";
+    function describeFound(found2) {
+      return found2 ? '"' + literalEscape(found2) + '"' : "end of input";
     }
     return "Expected " + describeExpected(expected) + " but " + describeFound(found) + " found.";
   };
   function peg$parse(input, options) {
-    options = options !== undefined ? options : {};
+    options = options !== void 0 ? options : {};
     var peg$FAILED = {};
     var peg$source = options.grammarSource;
     var peg$startRuleFunctions = { pgn: peg$parsepgn };
@@ -237,8 +238,7 @@
     var peg$e26 = peg$literalExpectation("}", false);
     var peg$e27 = peg$otherExpectation("rest of line comment");
     var peg$e28 = peg$literalExpectation(";", false);
-    var peg$e29 = peg$classExpectation(["\r", `
-`], true, false);
+    var peg$e29 = peg$classExpectation(["\r", "\n"], true, false);
     var peg$e30 = peg$otherExpectation("variation");
     var peg$e31 = peg$literalExpectation("(", false);
     var peg$e32 = peg$literalExpectation(")", false);
@@ -248,10 +248,9 @@
     var peg$e36 = peg$literalExpectation("1/2-1/2", false);
     var peg$e37 = peg$literalExpectation("*", false);
     var peg$e38 = peg$otherExpectation("whitespace");
-    var peg$e39 = peg$classExpectation([" ", "\t", "\r", `
-`], false, false);
-    var peg$f0 = function(headers, game) {
-      return pgn(headers, game);
+    var peg$e39 = peg$classExpectation([" ", "	", "\r", "\n"], false, false);
+    var peg$f0 = function(headers, game2) {
+      return pgn(headers, game2);
     };
     var peg$f1 = function(tagPairs) {
       return Object.fromEntries(tagPairs);
@@ -291,7 +290,7 @@
     var peg$result;
     if (options.startRule) {
       if (!(options.startRule in peg$startRuleFunctions)) {
-        throw new Error(`Can't start parsing from rule "` + options.startRule + '".');
+        throw new Error("Can't start parsing from rule \"" + options.startRule + '".');
       }
       peg$startRuleFunction = peg$startRuleFunctions[options.startRule];
     }
@@ -317,7 +316,8 @@
           p = peg$posDetailsCache.length - 1;
         } else {
           p = pos;
-          while (!peg$posDetailsCache[--p]) {}
+          while (!peg$posDetailsCache[--p]) {
+          }
         }
         details = peg$posDetailsCache[p];
         details = {
@@ -366,7 +366,12 @@
       peg$maxFailExpected.push(expected);
     }
     function peg$buildStructuredError(expected, found, location) {
-      return new peg$SyntaxError(peg$SyntaxError.buildMessage(expected, found), expected, found, location);
+      return new peg$SyntaxError(
+        peg$SyntaxError.buildMessage(expected, found),
+        expected,
+        found,
+        location
+      );
     }
     function peg$parsepgn() {
       var s0, s1, s2;
@@ -1201,13 +1206,16 @@
     }
     peg$result = peg$startRuleFunction();
     if (options.peg$library) {
-      return {
-        peg$result,
-        peg$currPos,
-        peg$FAILED,
-        peg$maxFailExpected,
-        peg$maxFailPos
-      };
+      return (
+        /** @type {any} */
+        {
+          peg$result,
+          peg$currPos,
+          peg$FAILED,
+          peg$maxFailExpected,
+          peg$maxFailPos
+        }
+      );
     }
     if (peg$result !== peg$FAILED && peg$currPos === input.length) {
       return peg$result;
@@ -1215,12 +1223,16 @@
       if (peg$result !== peg$FAILED && peg$currPos < input.length) {
         peg$fail(peg$endExpectation());
       }
-      throw peg$buildStructuredError(peg$maxFailExpected, peg$maxFailPos < input.length ? input.charAt(peg$maxFailPos) : null, peg$maxFailPos < input.length ? peg$computeLocation(peg$maxFailPos, peg$maxFailPos + 1) : peg$computeLocation(peg$maxFailPos, peg$maxFailPos));
+      throw peg$buildStructuredError(
+        peg$maxFailExpected,
+        peg$maxFailPos < input.length ? input.charAt(peg$maxFailPos) : null,
+        peg$maxFailPos < input.length ? peg$computeLocation(peg$maxFailPos, peg$maxFailPos + 1) : peg$computeLocation(peg$maxFailPos, peg$maxFailPos)
+      );
     }
   }
-  var MASK64 = 0xffffffffffffffffn;
+  var MASK64 = /* @__PURE__ */ BigInt("0xffffffffffffffff");
   function rotl(x, k) {
-    return (x << k | x >> 64n - k) & 0xffffffffffffffffn;
+    return (x << k | x >> /* @__PURE__ */ BigInt("64") - k) & /* @__PURE__ */ BigInt("0xffffffffffffffff");
   }
   function wrappingMul(x, y) {
     return x * y & MASK64;
@@ -1228,16 +1240,16 @@
   function xoroshiro128(state) {
     return function() {
       let s0 = BigInt(state & MASK64);
-      let s1 = BigInt(state >> 64n & MASK64);
-      const result = wrappingMul(rotl(wrappingMul(s0, 5n), 7n), 9n);
+      let s1 = BigInt(state >> /* @__PURE__ */ BigInt("64") & MASK64);
+      const result = wrappingMul(rotl(wrappingMul(s0, /* @__PURE__ */ BigInt("5")), /* @__PURE__ */ BigInt("7")), /* @__PURE__ */ BigInt("9"));
       s1 ^= s0;
-      s0 = (rotl(s0, 24n) ^ s1 ^ s1 << 16n) & MASK64;
-      s1 = rotl(s1, 37n);
-      state = s1 << 64n | s0;
+      s0 = (rotl(s0, /* @__PURE__ */ BigInt("24")) ^ s1 ^ s1 << /* @__PURE__ */ BigInt("16")) & MASK64;
+      s1 = rotl(s1, /* @__PURE__ */ BigInt("37"));
+      state = s1 << /* @__PURE__ */ BigInt("64") | s0;
       return result;
     };
   }
-  var rand = xoroshiro128(0xa187eb39cdcaed8f31c4b365b102e01en);
+  var rand = xoroshiro128(/* @__PURE__ */ BigInt("0xa187eb39cdcaed8f31c4b365b102e01e"));
   var PIECE_KEYS = Array.from({ length: 2 }, () => Array.from({ length: 6 }, () => Array.from({ length: 128 }, () => rand())));
   var EP_KEYS = Array.from({ length: 8 }, () => rand());
   var CASTLING_KEYS = Array.from({ length: 16 }, () => rand());
@@ -1251,20 +1263,25 @@
   var QUEEN = "q";
   var KING = "k";
   var DEFAULT_POSITION = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-
-  class Move {
-    color;
-    from;
-    to;
-    piece;
-    captured;
-    promotion;
-    flags;
-    san;
-    lan;
-    before;
-    after;
+  var Move = class {
     constructor(chess, internal) {
+      __publicField(this, "color");
+      __publicField(this, "from");
+      __publicField(this, "to");
+      __publicField(this, "piece");
+      __publicField(this, "captured");
+      __publicField(this, "promotion");
+      /**
+       * @deprecated This field is deprecated and will be removed in version 2.0.0.
+       * Please use move descriptor functions instead: `isCapture`, `isPromotion`,
+       * `isEnPassant`, `isKingsideCastle`, `isQueensideCastle`, `isCastle`, and
+       * `isBigPawn`
+       */
+      __publicField(this, "flags");
+      __publicField(this, "san");
+      __publicField(this, "lan");
+      __publicField(this, "before");
+      __publicField(this, "after");
       const { color, piece, from, to, flags, captured, promotion } = internal;
       const fromAlgebraic = algebraic(from);
       const toAlgebraic = algebraic(to);
@@ -1310,7 +1327,7 @@
     isBigPawn() {
       return this.flags.indexOf(FLAGS["BIG_PAWN"]) > -1;
     }
-  }
+  };
   var EMPTY = -1;
   var FLAGS = {
     NORMAL: "n",
@@ -2014,10 +2031,10 @@
         error: "Invalid FEN: piece data does not contain 8 '/'-delimited rows"
       };
     }
-    for (let i = 0;i < rows.length; i++) {
+    for (let i = 0; i < rows.length; i++) {
       let sumFields = 0;
       let previousWasNumber = false;
-      for (let k = 0;k < rows[i].length; k++) {
+      for (let k = 0; k < rows[i].length; k++) {
         if (isDigit(rows[i][k])) {
           if (previousWasNumber) {
             return {
@@ -2054,10 +2071,10 @@
     ];
     for (const { color, regex } of kings) {
       if (!regex.test(tokens[0])) {
-        return { ok: false, error: `Invalid FEN: missing ${color} king` };
+        return { ok: false, error: "Invalid FEN: missing ".concat(color, " king") };
       }
       if ((tokens[0].match(regex) || []).length > 1) {
-        return { ok: false, error: `Invalid FEN: too many ${color} kings` };
+        return { ok: false, error: "Invalid FEN: too many ".concat(color, " kings") };
       }
     }
     if (Array.from(rows[0] + rows[7]).some((char) => char.toUpperCase() === "P")) {
@@ -2075,7 +2092,7 @@
     let ambiguities = 0;
     let sameRank = 0;
     let sameFile = 0;
-    for (let i = 0, len = moves.length;i < len; i++) {
+    for (let i = 0, len = moves.length; i < len; i++) {
       const ambigFrom = moves[i].from;
       const ambigTo = moves[i].to;
       const ambigPiece = moves[i].piece;
@@ -2100,10 +2117,10 @@
     }
     return "";
   }
-  function addMove(moves, color, from, to, piece, captured = undefined, flags = BITS.NORMAL) {
+  function addMove(moves, color, from, to, piece, captured = void 0, flags = BITS.NORMAL) {
     const r = rank(to);
     if (piece === PAWN && (r === RANK_1 || r === RANK_8)) {
-      for (let i = 0;i < PROMOTIONS.length; i++) {
+      for (let i = 0; i < PROMOTIONS.length; i++) {
         const promotion = PROMOTIONS[i];
         moves.push({
           color,
@@ -2131,7 +2148,7 @@
     if (pieceType >= "a" && pieceType <= "h") {
       const matches = san.match(/[a-h]\d.*[a-h]\d/);
       if (matches) {
-        return;
+        return void 0;
       }
       return PAWN;
     }
@@ -2144,21 +2161,21 @@
   function strippedSan(move) {
     return move.replace(/=/, "").replace(/[+#]?[?!]*$/, "");
   }
-
-  class Chess {
-    _board = new Array(128);
-    _turn = WHITE;
-    _header = {};
-    _kings = { w: EMPTY, b: EMPTY };
-    _epSquare = -1;
-    _halfMoves = 0;
-    _moveNumber = 0;
-    _history = [];
-    _comments = {};
-    _castling = { w: 0, b: 0 };
-    _hash = 0n;
-    _positionCount = new Map;
+  var Chess = class {
     constructor(fen = DEFAULT_POSITION, { skipValidation = false } = {}) {
+      __publicField(this, "_board", new Array(128));
+      __publicField(this, "_turn", WHITE);
+      __publicField(this, "_header", {});
+      __publicField(this, "_kings", { w: EMPTY, b: EMPTY });
+      __publicField(this, "_epSquare", -1);
+      __publicField(this, "_halfMoves", 0);
+      __publicField(this, "_moveNumber", 0);
+      __publicField(this, "_history", []);
+      __publicField(this, "_comments", {});
+      __publicField(this, "_castling", { w: 0, b: 0 });
+      __publicField(this, "_hash", /* @__PURE__ */ BigInt("0"));
+      // tracks number of times a position has been seen for repetition checking
+      __publicField(this, "_positionCount", /* @__PURE__ */ new Map());
       this.load(fen, { skipValidation });
     }
     clear({ preserveHeaders = false } = {}) {
@@ -2173,7 +2190,7 @@
       this._comments = {};
       this._header = preserveHeaders ? this._header : { ...HEADER_TEMPLATE };
       this._hash = this._computeHash();
-      this._positionCount = new Map;
+      this._positionCount = /* @__PURE__ */ new Map();
       this._header["SetUp"] = null;
       this._header["FEN"] = null;
     }
@@ -2193,7 +2210,7 @@
       const position = tokens[0];
       let square = 0;
       this.clear({ preserveHeaders });
-      for (let i = 0;i < position.length; i++) {
+      for (let i = 0; i < position.length; i++) {
         const piece = position.charAt(i);
         if (piece === "/") {
           square += 8;
@@ -2226,9 +2243,10 @@
       this._incPositionCount();
     }
     fen({ forceEnpassantSquare = false } = {}) {
+      var _a2, _b;
       let empty = 0;
       let fen = "";
-      for (let i = Ox88.a8;i <= Ox88.h1; i++) {
+      for (let i = Ox88.a8; i <= Ox88.h1; i++) {
         if (this._board[i]) {
           if (empty > 0) {
             fen += empty;
@@ -2276,7 +2294,7 @@
               continue;
             }
             const color = this._turn;
-            if (this._board[square]?.color === color && this._board[square]?.type === PAWN) {
+            if (((_a2 = this._board[square]) == null ? void 0 : _a2.color) === color && ((_b = this._board[square]) == null ? void 0 : _b.type) === PAWN) {
               this._makeMove({
                 color,
                 from: square,
@@ -2306,7 +2324,7 @@
     }
     _pieceKey(i) {
       if (!this._board[i]) {
-        return 0n;
+        return /* @__PURE__ */ BigInt("0");
       }
       const { color, type } = this._board[i];
       const colorIndex = {
@@ -2324,15 +2342,15 @@
       return PIECE_KEYS[colorIndex][typeIndex][i];
     }
     _epKey() {
-      return this._epSquare === EMPTY ? 0n : EP_KEYS[this._epSquare & 7];
+      return this._epSquare === EMPTY ? /* @__PURE__ */ BigInt("0") : EP_KEYS[this._epSquare & 7];
     }
     _castlingKey() {
       const index = this._castling.w >> 5 | this._castling.b >> 3;
       return CASTLING_KEYS[index];
     }
     _computeHash() {
-      let hash = 0n;
-      for (let i = Ox88.a8;i <= Ox88.h1; i++) {
+      let hash = /* @__PURE__ */ BigInt("0");
+      for (let i = Ox88.a8; i <= Ox88.h1; i++) {
         if (i & 136) {
           i += 7;
           continue;
@@ -2348,6 +2366,12 @@
       }
       return hash;
     }
+    /*
+     * Called when the initial board setup is changed with put() or remove().
+     * modifies the SetUp and FEN properties of the header object. If the FEN
+     * is equal to the default position, the SetUp and FEN are deleted the setup
+     * is only updated if history.length is zero, ie moves haven't been made.
+     */
     _updateSetup(fen) {
       if (this._history.length > 0)
         return;
@@ -2366,13 +2390,14 @@
       return this._board[Ox88[square]];
     }
     findPiece(piece) {
+      var _a2;
       const squares = [];
-      for (let i = Ox88.a8;i <= Ox88.h1; i++) {
+      for (let i = Ox88.a8; i <= Ox88.h1; i++) {
         if (i & 136) {
           i += 7;
           continue;
         }
-        if (!this._board[i] || this._board[i]?.color !== piece.color) {
+        if (!this._board[i] || ((_a2 = this._board[i]) == null ? void 0 : _a2.color) !== piece.color) {
           continue;
         }
         if (this._board[i].color === piece.color && this._board[i].type === piece.type) {
@@ -2432,36 +2457,41 @@
       return piece;
     }
     _updateCastlingRights() {
+      var _a2, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l;
       this._hash ^= this._castlingKey();
-      const whiteKingInPlace = this._board[Ox88.e1]?.type === KING && this._board[Ox88.e1]?.color === WHITE;
-      const blackKingInPlace = this._board[Ox88.e8]?.type === KING && this._board[Ox88.e8]?.color === BLACK;
-      if (!whiteKingInPlace || this._board[Ox88.a1]?.type !== ROOK || this._board[Ox88.a1]?.color !== WHITE) {
+      const whiteKingInPlace = ((_a2 = this._board[Ox88.e1]) == null ? void 0 : _a2.type) === KING && ((_b = this._board[Ox88.e1]) == null ? void 0 : _b.color) === WHITE;
+      const blackKingInPlace = ((_c = this._board[Ox88.e8]) == null ? void 0 : _c.type) === KING && ((_d = this._board[Ox88.e8]) == null ? void 0 : _d.color) === BLACK;
+      if (!whiteKingInPlace || ((_e = this._board[Ox88.a1]) == null ? void 0 : _e.type) !== ROOK || ((_f = this._board[Ox88.a1]) == null ? void 0 : _f.color) !== WHITE) {
         this._castling.w &= -65;
       }
-      if (!whiteKingInPlace || this._board[Ox88.h1]?.type !== ROOK || this._board[Ox88.h1]?.color !== WHITE) {
+      if (!whiteKingInPlace || ((_g = this._board[Ox88.h1]) == null ? void 0 : _g.type) !== ROOK || ((_h = this._board[Ox88.h1]) == null ? void 0 : _h.color) !== WHITE) {
         this._castling.w &= -33;
       }
-      if (!blackKingInPlace || this._board[Ox88.a8]?.type !== ROOK || this._board[Ox88.a8]?.color !== BLACK) {
+      if (!blackKingInPlace || ((_i = this._board[Ox88.a8]) == null ? void 0 : _i.type) !== ROOK || ((_j = this._board[Ox88.a8]) == null ? void 0 : _j.color) !== BLACK) {
         this._castling.b &= -65;
       }
-      if (!blackKingInPlace || this._board[Ox88.h8]?.type !== ROOK || this._board[Ox88.h8]?.color !== BLACK) {
+      if (!blackKingInPlace || ((_k = this._board[Ox88.h8]) == null ? void 0 : _k.type) !== ROOK || ((_l = this._board[Ox88.h8]) == null ? void 0 : _l.color) !== BLACK) {
         this._castling.b &= -33;
       }
       this._hash ^= this._castlingKey();
     }
     _updateEnPassantSquare() {
+      var _a2, _b;
       if (this._epSquare === EMPTY) {
         return;
       }
       const startSquare = this._epSquare + (this._turn === WHITE ? -16 : 16);
       const currentSquare = this._epSquare + (this._turn === WHITE ? 16 : -16);
       const attackers = [currentSquare + 1, currentSquare - 1];
-      if (this._board[startSquare] !== null || this._board[this._epSquare] !== null || this._board[currentSquare]?.color !== swapColor(this._turn) || this._board[currentSquare]?.type !== PAWN) {
+      if (this._board[startSquare] !== null || this._board[this._epSquare] !== null || ((_a2 = this._board[currentSquare]) == null ? void 0 : _a2.color) !== swapColor(this._turn) || ((_b = this._board[currentSquare]) == null ? void 0 : _b.type) !== PAWN) {
         this._hash ^= this._epKey();
         this._epSquare = EMPTY;
         return;
       }
-      const canCapture = (square) => !(square & 136) && this._board[square]?.color === this._turn && this._board[square]?.type === PAWN;
+      const canCapture = (square) => {
+        var _a3, _b2;
+        return !(square & 136) && ((_a3 = this._board[square]) == null ? void 0 : _a3.color) === this._turn && ((_b2 = this._board[square]) == null ? void 0 : _b2.type) === PAWN;
+      };
       if (!attackers.some(canCapture)) {
         this._hash ^= this._epKey();
         this._epSquare = EMPTY;
@@ -2469,12 +2499,12 @@
     }
     _attacked(color, square, verbose) {
       const attackers = [];
-      for (let i = Ox88.a8;i <= Ox88.h1; i++) {
+      for (let i = Ox88.a8; i <= Ox88.h1; i++) {
         if (i & 136) {
           i += 7;
           continue;
         }
-        if (this._board[i] === undefined || this._board[i].color !== color) {
+        if (this._board[i] === void 0 || this._board[i].color !== color) {
           continue;
         }
         const piece = this._board[i];
@@ -2569,7 +2599,7 @@
       const bishops = [];
       let numPieces = 0;
       let squareColor = 0;
-      for (let i = Ox88.a8;i <= Ox88.h1; i++) {
+      for (let i = Ox88.a8; i <= Ox88.h1; i++) {
         squareColor = (squareColor + 1) % 2;
         if (i & 136) {
           i += 7;
@@ -2586,12 +2616,15 @@
       }
       if (numPieces === 2) {
         return true;
-      } else if (numPieces === 3 && (pieces[BISHOP] === 1 || pieces[KNIGHT] === 1)) {
+      } else if (
+        // k vs. kn .... or .... k vs. kb
+        numPieces === 3 && (pieces[BISHOP] === 1 || pieces[KNIGHT] === 1)
+      ) {
         return true;
       } else if (numPieces === pieces[BISHOP] + 2) {
         let sum = 0;
         const len = bishops.length;
-        for (let i = 0;i < len; i++) {
+        for (let i = 0; i < len; i++) {
           sum += bishops[i];
         }
         if (sum === 0 || sum === len) {
@@ -2612,7 +2645,7 @@
     isGameOver() {
       return this.isCheckmate() || this.isDraw();
     }
-    moves({ verbose = false, square = undefined, piece = undefined } = {}) {
+    moves({ verbose = false, square = void 0, piece = void 0 } = {}) {
       const moves = this._moves({ square, piece });
       if (verbose) {
         return moves.map((move) => new Move(this, move));
@@ -2620,9 +2653,10 @@
         return moves.map((move) => this._moveToSan(move, moves));
       }
     }
-    _moves({ legal = true, piece = undefined, square = undefined } = {}) {
-      const forSquare = square ? square.toLowerCase() : undefined;
-      const forPiece = piece?.toLowerCase();
+    _moves({ legal = true, piece = void 0, square = void 0 } = {}) {
+      var _a2;
+      const forSquare = square ? square.toLowerCase() : void 0;
+      const forPiece = piece == null ? void 0 : piece.toLowerCase();
       const moves = [];
       const us = this._turn;
       const them = swapColor(us);
@@ -2637,7 +2671,7 @@
           singleSquare = true;
         }
       }
-      for (let from = firstSquare;from <= lastSquare; from++) {
+      for (let from = firstSquare; from <= lastSquare; from++) {
         if (from & 136) {
           from += 7;
           continue;
@@ -2655,14 +2689,14 @@
             addMove(moves, us, from, to, PAWN);
             to = from + PAWN_OFFSETS[us][1];
             if (SECOND_RANK[us] === rank(from) && !this._board[to]) {
-              addMove(moves, us, from, to, PAWN, undefined, BITS.BIG_PAWN);
+              addMove(moves, us, from, to, PAWN, void 0, BITS.BIG_PAWN);
             }
           }
-          for (let j = 2;j < 4; j++) {
+          for (let j = 2; j < 4; j++) {
             to = from + PAWN_OFFSETS[us][j];
             if (to & 136)
               continue;
-            if (this._board[to]?.color === them) {
+            if (((_a2 = this._board[to]) == null ? void 0 : _a2.color) === them) {
               addMove(moves, us, from, to, PAWN, this._board[to].type, BITS.CAPTURE);
             } else if (to === this._epSquare) {
               addMove(moves, us, from, to, PAWN, PAWN, BITS.EP_CAPTURE);
@@ -2671,7 +2705,7 @@
         } else {
           if (forPiece && forPiece !== type)
             continue;
-          for (let j = 0, len = PIECE_OFFSETS[type].length;j < len; j++) {
+          for (let j = 0, len = PIECE_OFFSETS[type].length; j < len; j++) {
             const offset = PIECE_OFFSETS[type][j];
             to = from;
             while (true) {
@@ -2692,20 +2726,20 @@
           }
         }
       }
-      if (forPiece === undefined || forPiece === KING) {
+      if (forPiece === void 0 || forPiece === KING) {
         if (!singleSquare || lastSquare === this._kings[us]) {
           if (this._castling[us] & BITS.KSIDE_CASTLE) {
             const castlingFrom = this._kings[us];
             const castlingTo = castlingFrom + 2;
             if (!this._board[castlingFrom + 1] && !this._board[castlingTo] && !this._attacked(them, this._kings[us]) && !this._attacked(them, castlingFrom + 1) && !this._attacked(them, castlingTo)) {
-              addMove(moves, us, this._kings[us], castlingTo, KING, undefined, BITS.KSIDE_CASTLE);
+              addMove(moves, us, this._kings[us], castlingTo, KING, void 0, BITS.KSIDE_CASTLE);
             }
           }
           if (this._castling[us] & BITS.QSIDE_CASTLE) {
             const castlingFrom = this._kings[us];
             const castlingTo = castlingFrom - 2;
             if (!this._board[castlingFrom - 1] && !this._board[castlingFrom - 2] && !this._board[castlingFrom - 3] && !this._attacked(them, this._kings[us]) && !this._attacked(them, castlingFrom - 1) && !this._attacked(them, castlingTo)) {
-              addMove(moves, us, this._kings[us], castlingTo, KING, undefined, BITS.QSIDE_CASTLE);
+              addMove(moves, us, this._kings[us], castlingTo, KING, void 0, BITS.QSIDE_CASTLE);
             }
           }
         }
@@ -2714,7 +2748,7 @@
         return moves;
       }
       const legalMoves = [];
-      for (let i = 0, len = moves.length;i < len; i++) {
+      for (let i = 0, len = moves.length; i < len; i++) {
         this._makeMove(moves[i]);
         if (!this._isKingAttacked(us)) {
           legalMoves.push(moves[i]);
@@ -2731,7 +2765,7 @@
         moveObj = this._moveFromSan(SAN_NULLMOVE, strict);
       } else if (typeof move === "object") {
         const moves = this._moves();
-        for (let i = 0, len = moves.length;i < len; i++) {
+        for (let i = 0, len = moves.length; i < len; i++) {
           if (move.from === algebraic(moves[i].from) && move.to === algebraic(moves[i].to) && (!("promotion" in moves[i]) || move.promotion === moves[i].promotion)) {
             moveObj = moves[i];
             break;
@@ -2740,9 +2774,9 @@
       }
       if (!moveObj) {
         if (typeof move === "string") {
-          throw new Error(`Invalid move: ${move}`);
+          throw new Error("Invalid move: ".concat(move));
         } else {
-          throw new Error(`Invalid move: ${JSON.stringify(move)}`);
+          throw new Error("Invalid move: ".concat(JSON.stringify(move)));
         }
       }
       if (this.isCheck() && moveObj.flags & BITS.NULL_MOVE) {
@@ -2771,6 +2805,7 @@
       this._hash ^= this._pieceKey(to);
     }
     _makeMove(move) {
+      var _a2, _b, _c, _d;
       const us = this._turn;
       const them = swapColor(us);
       this._push(move);
@@ -2814,7 +2849,7 @@
         this._castling[us] = 0;
       }
       if (this._castling[us]) {
-        for (let i = 0, len = ROOKS[us].length;i < len; i++) {
+        for (let i = 0, len = ROOKS[us].length; i < len; i++) {
           if (move.from === ROOKS[us][i].square && this._castling[us] & ROOKS[us][i].flag) {
             this._castling[us] ^= ROOKS[us][i].flag;
             break;
@@ -2822,7 +2857,7 @@
         }
       }
       if (this._castling[them]) {
-        for (let i = 0, len = ROOKS[them].length;i < len; i++) {
+        for (let i = 0, len = ROOKS[them].length; i < len; i++) {
           if (move.to === ROOKS[them][i].square && this._castling[them] & ROOKS[them][i].flag) {
             this._castling[them] ^= ROOKS[them][i].flag;
             break;
@@ -2837,7 +2872,7 @@
         } else {
           epSquare = move.to + 16;
         }
-        if (!(move.to - 1 & 136) && this._board[move.to - 1]?.type === PAWN && this._board[move.to - 1]?.color === them || !(move.to + 1 & 136) && this._board[move.to + 1]?.type === PAWN && this._board[move.to + 1]?.color === them) {
+        if (!(move.to - 1 & 136) && ((_a2 = this._board[move.to - 1]) == null ? void 0 : _a2.type) === PAWN && ((_b = this._board[move.to - 1]) == null ? void 0 : _b.color) === them || !(move.to + 1 & 136) && ((_c = this._board[move.to + 1]) == null ? void 0 : _c.type) === PAWN && ((_d = this._board[move.to + 1]) == null ? void 0 : _d.color) === them) {
           this._epSquare = epSquare;
           this._hash ^= this._epKey();
         } else {
@@ -2871,7 +2906,7 @@
     }
     _undoMove() {
       const old = this._history.pop();
-      if (old === undefined) {
+      if (old === void 0) {
         return null;
       }
       this._hash ^= this._epKey();
@@ -2922,26 +2957,25 @@
       }
       return move;
     }
-    pgn({ newline = `
-`, maxWidth = 0 } = {}) {
+    pgn({ newline = "\n", maxWidth = 0 } = {}) {
       const result = [];
       let headerExists = false;
       for (const i in this._header) {
         const headerTag = this._header[i];
         if (headerTag)
-          result.push(`[${i} "${this._header[i]}"]` + newline);
+          result.push("[".concat(i, ' "').concat(this._header[i], '"]') + newline);
         headerExists = true;
       }
       if (headerExists && this._history.length) {
         result.push(newline);
       }
-      const appendComment = (moveString) => {
+      const appendComment = (moveString2) => {
         const comment = this._comments[this.fen()];
         if (typeof comment !== "undefined") {
-          const delimiter = moveString.length > 0 ? " " : "";
-          moveString = `${moveString}${delimiter}{${comment}}`;
+          const delimiter = moveString2.length > 0 ? " " : "";
+          moveString2 = "".concat(moveString2).concat(delimiter, "{").concat(comment, "}");
         }
-        return moveString;
+        return moveString2;
       };
       const reversedHistory = [];
       while (this._history.length > 0) {
@@ -2959,8 +2993,8 @@
           break;
         }
         if (!this._history.length && move.color === "b") {
-          const prefix = `${this._moveNumber}. ...`;
-          moveString = moveString ? `${moveString} ${prefix}` : prefix;
+          const prefix = "".concat(this._moveNumber, ". ...");
+          moveString = moveString ? "".concat(moveString, " ").concat(prefix) : prefix;
         } else if (move.color === "w") {
           if (moveString.length) {
             moves.push(moveString);
@@ -3007,7 +3041,7 @@
         return width;
       };
       let currentWidth = 0;
-      for (let i = 0;i < moves.length; i++) {
+      for (let i = 0; i < moves.length; i++) {
         if (currentWidth + moves[i].length > maxWidth) {
           if (moves[i].includes("{")) {
             currentWidth = wrapComment(currentWidth, moves[i]);
@@ -3029,16 +3063,21 @@
       }
       return result.join("");
     }
+    /**
+     * @deprecated Use `setHeader` and `getHeaders` instead. This method will return null header tags (which is not what you want)
+     */
     header(...args) {
-      for (let i = 0;i < args.length; i += 2) {
+      for (let i = 0; i < args.length; i += 2) {
         if (typeof args[i] === "string" && typeof args[i + 1] === "string") {
           this._header[args[i]] = args[i + 1];
         }
       }
       return this._header;
     }
+    // TODO: value validation per spec
     setHeader(key, value) {
-      this._header[key] = value ?? SEVEN_TAG_ROSTER[key] ?? null;
+      var _a2;
+      this._header[key] = (_a2 = value != null ? value : SEVEN_TAG_ROSTER[key]) != null ? _a2 : null;
       return this.getHeaders();
     }
     removeHeader(key) {
@@ -3048,6 +3087,7 @@
       }
       return false;
     }
+    // return only non-null headers (omit placemarker nulls)
     getHeaders() {
       const nonNullHeaders = {};
       for (const [key, value] of Object.entries(this._header)) {
@@ -3057,14 +3097,11 @@
       }
       return nonNullHeaders;
     }
-    loadPgn(pgn, { strict = false, newlineChar = `\r?
-` } = {}) {
-      if (newlineChar !== `\r?
-`) {
-        pgn = pgn.replace(new RegExp(newlineChar, "g"), `
-`);
+    loadPgn(pgn2, { strict = false, newlineChar = "\r?\n" } = {}) {
+      if (newlineChar !== "\r?\n") {
+        pgn2 = pgn2.replace(new RegExp(newlineChar, "g"), "\n");
       }
-      const parsedPgn = peg$parse(pgn);
+      const parsedPgn = peg$parse(pgn2);
       this.reset();
       const headers = parsedPgn.headers;
       let fen = "";
@@ -3086,27 +3123,38 @@
           this.load(headers["FEN"], { preserveHeaders: true });
         }
       }
-      let node = parsedPgn.root;
-      while (node) {
-        if (node.move) {
-          const move = this._moveFromSan(node.move, strict);
+      let node2 = parsedPgn.root;
+      while (node2) {
+        if (node2.move) {
+          const move = this._moveFromSan(node2.move, strict);
           if (move == null) {
-            throw new Error(`Invalid move in PGN: ${node.move}`);
+            throw new Error("Invalid move in PGN: ".concat(node2.move));
           } else {
             this._makeMove(move);
             this._incPositionCount();
           }
         }
-        if (node.comment !== undefined) {
-          this._comments[this.fen()] = node.comment;
+        if (node2.comment !== void 0) {
+          this._comments[this.fen()] = node2.comment;
         }
-        node = node.variations[0];
+        node2 = node2.variations[0];
       }
       const result = parsedPgn.result;
       if (result && Object.keys(this._header).length && this._header["Result"] !== result) {
         this.setHeader("Result", result);
       }
     }
+    /*
+     * Convert a move from 0x88 coordinates to Standard Algebraic Notation
+     * (SAN)
+     *
+     * @param {boolean} strict Use the strict SAN parser. It will throw errors
+     * on overly disambiguated moves (see below):
+     *
+     * r1bqkbnr/ppp2ppp/2n5/1B1pP3/4P3/8/PPPP2PP/RNBQK1NR b KQkq - 2 4
+     * 4. ... Nge7 is overly disambiguated because the knight on c6 is pinned
+     * 4. ... Ne7 is technically the valid SAN
+     */
     _moveToSan(move, moves) {
       let output = "";
       if (move.flags & BITS.KSIDE_CASTLE) {
@@ -3142,6 +3190,7 @@
       this._undoMove();
       return output;
     }
+    // convert a move from Standard Algebraic Notation (SAN) to 0x88 coordinates
     _moveFromSan(move, strict = false) {
       let cleanMove = strippedSan(move);
       if (!strict) {
@@ -3163,7 +3212,7 @@
       }
       let pieceType = inferPieceType(cleanMove);
       let moves = this._moves({ legal: true, piece: pieceType });
-      for (let i = 0, len = moves.length;i < len; i++) {
+      for (let i = 0, len = moves.length; i < len; i++) {
         if (cleanMove === strippedSan(this._moveToSan(moves[i], moves))) {
           return moves[i];
         }
@@ -3171,11 +3220,11 @@
       if (strict) {
         return null;
       }
-      let piece = undefined;
-      let matches = undefined;
-      let from = undefined;
-      let to = undefined;
-      let promotion = undefined;
+      let piece = void 0;
+      let matches = void 0;
+      let from = void 0;
+      let to = void 0;
+      let promotion = void 0;
       let overlyDisambiguated = false;
       matches = cleanMove.match(/([pnbrqkPNBRQK])?([a-h][1-8])x?-?([a-h][1-8])([qrbnQRBN])?/);
       if (matches) {
@@ -3206,7 +3255,7 @@
       if (!to) {
         return null;
       }
-      for (let i = 0, len = moves.length;i < len; i++) {
+      for (let i = 0, len = moves.length; i < len; i++) {
         if (!from) {
           if (cleanMove === strippedSan(this._moveToSan(moves[i], moves)).replace("x", "")) {
             return moves[i];
@@ -3223,9 +3272,8 @@
       return null;
     }
     ascii() {
-      let s = `   +------------------------+
-`;
-      for (let i = Ox88.a8;i <= Ox88.h1; i++) {
+      let s = "   +------------------------+\n";
+      for (let i = Ox88.a8; i <= Ox88.h1; i++) {
         if (file(i) === 0) {
           s += " " + "87654321"[rank(i)] + " |";
         }
@@ -3238,13 +3286,11 @@
           s += " . ";
         }
         if (i + 1 & 136) {
-          s += `|
-`;
+          s += "|\n";
           i += 8;
         }
       }
-      s += `   +------------------------+
-`;
+      s += "   +------------------------+\n";
       s += "     a  b  c  d  e  f  g  h";
       return s;
     }
@@ -3252,7 +3298,7 @@
       const moves = this._moves({ legal: false });
       let nodes = 0;
       const color = this._turn;
-      for (let i = 0, len = moves.length;i < len; i++) {
+      for (let i = 0, len = moves.length; i < len; i++) {
         this._makeMove(moves[i]);
         if (!this._isKingAttacked(color)) {
           if (depth - 1 > 0) {
@@ -3278,7 +3324,7 @@
     board() {
       const output = [];
       let row = [];
-      for (let i = Ox88.a8;i <= Ox88.h1; i++) {
+      for (let i = Ox88.a8; i <= Ox88.h1; i++) {
         if (this._board[i] == null) {
           row.push(null);
         } else {
@@ -3323,14 +3369,21 @@
       }
       return moveHistory;
     }
+    /*
+     * Keeps track of position occurrence counts for the purpose of repetition
+     * checking. Old positions are removed from the map if their counts are reduced to 0.
+     */
     _getPositionCount(hash) {
-      return this._positionCount.get(hash) ?? 0;
+      var _a2;
+      return (_a2 = this._positionCount.get(hash)) != null ? _a2 : 0;
     }
     _incPositionCount() {
-      this._positionCount.set(this._hash, (this._positionCount.get(this._hash) ?? 0) + 1);
+      var _a2;
+      this._positionCount.set(this._hash, ((_a2 = this._positionCount.get(this._hash)) != null ? _a2 : 0) + 1);
     }
     _decPositionCount(hash) {
-      const currentCount = this._positionCount.get(hash) ?? 0;
+      var _a2;
+      const currentCount = (_a2 = this._positionCount.get(hash)) != null ? _a2 : 0;
       if (currentCount === 1) {
         this._positionCount.delete(hash);
       } else {
@@ -3365,6 +3418,9 @@
     setComment(comment) {
       this._comments[this.fen()] = comment.replace("{", "[").replace("}", "]");
     }
+    /**
+     * @deprecated Renamed to `removeComment` for consistency
+     */
     deleteComment() {
       return this.removeComment();
     }
@@ -3379,6 +3435,9 @@
         return { fen, comment: this._comments[fen] };
       });
     }
+    /**
+     * @deprecated Renamed to `removeComments` for consistency
+     */
     deleteComments() {
       return this.removeComments();
     }
@@ -3391,18 +3450,18 @@
       });
     }
     setCastlingRights(color, rights) {
-      for (const side of [KING, QUEEN]) {
-        if (rights[side] !== undefined) {
-          if (rights[side]) {
-            this._castling[color] |= SIDES[side];
+      for (const side2 of [KING, QUEEN]) {
+        if (rights[side2] !== void 0) {
+          if (rights[side2]) {
+            this._castling[color] |= SIDES[side2];
           } else {
-            this._castling[color] &= ~SIDES[side];
+            this._castling[color] &= ~SIDES[side2];
           }
         }
       }
       this._updateCastlingRights();
       const result = this.getCastlingRights(color);
-      return (rights[KING] === undefined || rights[KING] === result[KING]) && (rights[QUEEN] === undefined || rights[QUEEN] === result[QUEEN]);
+      return (rights[KING] === void 0 || rights[KING] === result[KING]) && (rights[QUEEN] === void 0 || rights[QUEEN] === result[QUEEN]);
     }
     getCastlingRights(color) {
       return {
@@ -3413,7 +3472,7 @@
     moveNumber() {
       return this._moveNumber;
     }
-  }
+  };
 
   // src/chess/moveUtils.ts
   var UCI_PATTERN = /^[a-h][1-8][a-h][1-8][qrbn]?$/i;
@@ -3422,9 +3481,9 @@
   }
   function uciToDescriptor(value) {
     if (!isUci(value)) {
-      throw new Error(`Not a UCI move: ${value}`);
+      throw new Error("Not a UCI move: ".concat(value));
     }
-    const promotion = value.length === 5 ? value[4].toLowerCase() : undefined;
+    const promotion = value.length === 5 ? value[4].toLowerCase() : void 0;
     return {
       from: value.slice(0, 2).toLowerCase(),
       to: value.slice(2, 4).toLowerCase(),
@@ -3432,14 +3491,16 @@
     };
   }
   function toUci(move) {
-    return `${move.from}${move.to}${move.promotion ?? ""}`;
+    var _a2;
+    return "".concat(move.from).concat(move.to).concat((_a2 = move.promotion) != null ? _a2 : "");
   }
   function moveToRecord(move, index) {
+    var _a2;
     const isKingsideCastle = move.isKingsideCastle() || move.flags.includes("k");
     const isQueensideCastle = move.isQueensideCastle() || move.flags.includes("q");
     const isCastle = isKingsideCastle || isQueensideCastle;
     const isEnPassant = move.isEnPassant();
-    const captured = move.captured ?? (isEnPassant ? "p" : undefined);
+    const captured = (_a2 = move.captured) != null ? _a2 : isEnPassant ? "p" : void 0;
     return {
       san: move.san,
       uci: toUci({ from: move.from, to: move.to, promotion: move.promotion }),
@@ -3468,18 +3529,18 @@
   function validatePosition(fen) {
     new Chess(fen);
   }
-
-  class ChessGame {
-    chess;
-    moves = [];
-    cursor = 0;
-    startFen = STANDARD_FEN;
-    headers = {};
+  var ChessGame = class {
     constructor(fen = STANDARD_FEN) {
+      __publicField(this, "chess");
+      __publicField(this, "moves", []);
+      __publicField(this, "cursor", 0);
+      __publicField(this, "startFen", STANDARD_FEN);
+      __publicField(this, "headers", {});
       validatePosition(fen);
       this.startFen = fen;
       this.chess = new Chess(fen);
     }
+    /** Start a brand new standard game (or from a custom legal FEN). */
     newGame(fen = STANDARD_FEN) {
       validatePosition(fen);
       this.startFen = fen;
@@ -3489,6 +3550,7 @@
       this.chess = new Chess(fen);
       return this.snapshot();
     }
+    /** Load a position directly; history is cleared. */
     loadFen(fen) {
       return this.newGame(fen);
     }
@@ -3499,15 +3561,22 @@
       return this.chess.turn();
     }
     getBoard() {
-      return this.chess.board().map((row) => row.map((piece) => piece ? {
-        square: piece.square,
-        type: piece.type,
-        color: piece.color
-      } : null));
+      return this.chess.board().map(
+        (row) => row.map(
+          (piece) => piece ? {
+            square: piece.square,
+            type: piece.type,
+            color: piece.color
+          } : null
+        )
+      );
     }
+    /** Legal moves from the current position, optionally for one square. */
     getLegalMoves(square) {
       const verbose = square ? this.chess.moves({ verbose: true, square }) : this.chess.moves({ verbose: true });
-      return verbose.map((move) => toUci({ from: move.from, to: move.to, promotion: move.promotion }));
+      return verbose.map(
+        (move) => toUci({ from: move.from, to: move.to, promotion: move.promotion })
+      );
     }
     getHistory() {
       return [...this.moves];
@@ -3518,6 +3587,7 @@
     setHeader(key, value) {
       this.headers[key] = value;
     }
+    /** Attempt a move. Illegal moves are rejected, never simulated. */
     playMove(input) {
       try {
         const descriptor = typeof input === "string" && isUci(input) ? uciToDescriptor(input) : input;
@@ -3532,8 +3602,7 @@
       }
     }
     undo() {
-      if (this.cursor === 0)
-        return { ok: false, snapshot: this.snapshot() };
+      if (this.cursor === 0) return { ok: false, snapshot: this.snapshot() };
       this.replayTo(this.cursor - 1);
       return { ok: true, snapshot: this.snapshot() };
     }
@@ -3544,6 +3613,7 @@
       this.replayTo(this.cursor + 1);
       return { ok: true, snapshot: this.snapshot() };
     }
+    /** Jump directly to a ply (0 = before the first move). */
     goToPly(ply) {
       if (!Number.isInteger(ply) || ply < 0 || ply > this.moves.length) {
         return { ok: false, snapshot: this.snapshot() };
@@ -3551,18 +3621,24 @@
       this.replayTo(ply);
       return { ok: true, snapshot: this.snapshot() };
     }
+    /** Position payload for the UCI layer, including move history for repetition. */
     getEnginePosition() {
       const uciMoves = this.moves.slice(0, this.cursor).map((move) => move.uci);
-      const tail = uciMoves.length > 0 ? ` moves ${uciMoves.join(" ")}` : "";
+      const tail = uciMoves.length > 0 ? " moves ".concat(uciMoves.join(" ")) : "";
       return {
         fen: this.chess.fen(),
         uciMoves,
-        uciPositionCommand: `position fen ${this.startFen}${tail}`
+        uciPositionCommand: "position fen ".concat(this.startFen).concat(tail)
       };
     }
+    /** PGN of the currently visible line (undone moves are excluded). */
     exportPgn() {
       return this.buildPgn(this.cursor);
     }
+    /**
+     * PGN of the complete recorded line, including moves hidden by undo.
+     * Used for saved games so no move is silently lost.
+     */
     exportFullPgn() {
       return this.buildPgn(this.moves.length);
     }
@@ -3572,8 +3648,7 @@
         temp.move({ from: move.from, to: move.to, promotion: move.promotion });
       }
       for (const [key, value] of Object.entries(this.headers)) {
-        if (value)
-          temp.setHeader(key, value);
+        if (value) temp.setHeader(key, value);
       }
       if (this.startFen !== STANDARD_FEN) {
         temp.setHeader("SetUp", "1");
@@ -3581,9 +3656,10 @@
       }
       return temp.pgn();
     }
-    importPgn(pgn) {
-      const temp = new Chess;
-      temp.loadPgn(pgn);
+    /** Import a PGN mainline. Headers and a custom FEN are preserved. */
+    importPgn(pgn2) {
+      const temp = new Chess();
+      temp.loadPgn(pgn2);
       const headers = temp.getHeaders();
       const candidate = headers.SetUp === "1" && headers.FEN ? headers.FEN : STANDARD_FEN;
       validatePosition(candidate);
@@ -3604,20 +3680,17 @@
       }
       return this.snapshot();
     }
+    /** Everything the UI needs after any state change. */
     snapshot() {
       const inCheck = this.chess.isCheck();
       const isCheckmate = this.chess.isCheckmate();
       const isStalemate = this.chess.isStalemate();
       const isDraw = this.chess.isDraw();
       let status = "playing";
-      if (isCheckmate)
-        status = "checkmate";
-      else if (isStalemate)
-        status = "stalemate";
-      else if (isDraw)
-        status = "draw";
-      else if (inCheck)
-        status = "check";
+      if (isCheckmate) status = "checkmate";
+      else if (isStalemate) status = "stalemate";
+      else if (isDraw) status = "draw";
+      else if (inCheck) status = "check";
       return {
         fen: this.chess.fen(),
         startFen: this.startFen,
@@ -3640,7 +3713,7 @@
     }
     replayTo(ply) {
       this.chess = new Chess(this.startFen);
-      for (let i = 0;i < ply; i++) {
+      for (let i = 0; i < ply; i++) {
         const move = this.moves[i];
         this.chess.move({
           from: move.from,
@@ -3650,7 +3723,8 @@
       }
       this.cursor = ply;
     }
-  }
+  };
+
   // src/shared/clock.ts
   var CLOCK_PRESETS_SECONDS = [60, 180, 300, 600, 900];
   var CLOCK_LIMITS = {
@@ -3664,8 +3738,7 @@
   };
   function clampInteger(value, min, max, fallback) {
     const number = typeof value === "number" ? value : Number(value);
-    if (!Number.isFinite(number))
-      return fallback;
+    if (!Number.isFinite(number)) return fallback;
     return Math.max(min, Math.min(max, Math.round(number)));
   }
   function side(value) {
@@ -3675,15 +3748,25 @@
     return color === "w" ? "b" : "w";
   }
   function normalizeClockConfig(value) {
-    const source = value ?? {};
+    const source = value != null ? value : {};
     return {
-      initialSeconds: clampInteger(source.initialSeconds, CLOCK_LIMITS.minInitialSeconds, CLOCK_LIMITS.maxInitialSeconds, DEFAULT_CONFIG.initialSeconds),
-      incrementSeconds: clampInteger(source.incrementSeconds, 0, CLOCK_LIMITS.maxIncrementSeconds, DEFAULT_CONFIG.incrementSeconds)
+      initialSeconds: clampInteger(
+        source.initialSeconds,
+        CLOCK_LIMITS.minInitialSeconds,
+        CLOCK_LIMITS.maxInitialSeconds,
+        DEFAULT_CONFIG.initialSeconds
+      ),
+      incrementSeconds: clampInteger(
+        source.incrementSeconds,
+        0,
+        CLOCK_LIMITS.maxIncrementSeconds,
+        DEFAULT_CONFIG.incrementSeconds
+      )
     };
   }
   function defaultSavedClock(config = DEFAULT_CONFIG) {
     const safe = normalizeClockConfig(config);
-    const initialMs = safe.initialSeconds * 1000;
+    const initialMs = safe.initialSeconds * 1e3;
     return {
       ...safe,
       whiteRemainingMs: initialMs,
@@ -3693,14 +3776,23 @@
     };
   }
   function normalizeSavedClock(value) {
-    if (!value || typeof value !== "object")
-      return null;
+    if (!value || typeof value !== "object") return null;
     const source = value;
     const config = normalizeClockConfig(source);
     return {
       ...config,
-      whiteRemainingMs: clampInteger(source.whiteRemainingMs, 0, CLOCK_LIMITS.maxInitialSeconds * 1000, config.initialSeconds * 1000),
-      blackRemainingMs: clampInteger(source.blackRemainingMs, 0, CLOCK_LIMITS.maxInitialSeconds * 1000, config.initialSeconds * 1000),
+      whiteRemainingMs: clampInteger(
+        source.whiteRemainingMs,
+        0,
+        CLOCK_LIMITS.maxInitialSeconds * 1e3,
+        config.initialSeconds * 1e3
+      ),
+      blackRemainingMs: clampInteger(
+        source.blackRemainingMs,
+        0,
+        CLOCK_LIMITS.maxInitialSeconds * 1e3,
+        config.initialSeconds * 1e3
+      ),
       active: side(source.active),
       winner: side(source.winner)
     };
@@ -3726,21 +3818,20 @@
     };
   }
   function clockFromSaved(saved) {
+    var _a2;
     return {
-      ...normalizeSavedClock(saved) ?? defaultSavedClock(),
+      ...(_a2 = normalizeSavedClock(saved)) != null ? _a2 : defaultSavedClock(),
       running: false,
       deadlineAt: null
     };
   }
-  function resumeSavedClockForPlay(saved, sideToMove, fallback = DEFAULT_CONFIG, now = Date.now()) {
+  function resumeSavedClockForPlay(saved, sideToMove2, fallback = DEFAULT_CONFIG, now = Date.now()) {
     const normalized = normalizeSavedClock(saved);
-    if (!normalized)
-      return createClockForSide(fallback, sideToMove, now);
-    if (normalized.winner)
-      return clockFromSaved(normalized);
+    if (!normalized) return createClockForSide(fallback, sideToMove2, now);
+    if (normalized.winner) return clockFromSaved(normalized);
     const aligned = {
       ...clockFromSaved(normalized),
-      active: sideToMove,
+      active: sideToMove2,
       winner: null
     };
     return resumeClock(aligned, now);
@@ -3769,8 +3860,7 @@
     };
   }
   function freeze(state, now) {
-    if (!state.running || !state.active || state.deadlineAt === null)
-      return state;
+    if (!state.running || !state.active || state.deadlineAt === null) return state;
     return {
       ...withRemaining(state, state.active, remainingMs(state, now)),
       running: false,
@@ -3782,8 +3872,7 @@
   }
   function flagClock(state, now = Date.now()) {
     const stopped = freeze(state, now);
-    if (!stopped.active)
-      return stopped;
+    if (!stopped.active) return stopped;
     return {
       ...withRemaining(stopped, stopped.active, 0),
       active: null,
@@ -3793,26 +3882,25 @@
     };
   }
   function resumeClock(state, now = Date.now()) {
-    if (state.running || state.winner || !state.active)
-      return state;
+    if (state.running || state.winner || !state.active) return state;
     const left = remainingFor(state, state.active);
-    if (left <= 0)
-      return flagClock(state, now);
+    if (left <= 0) return flagClock(state, now);
     return { ...state, running: true, deadlineAt: now + left };
   }
   function applyMoveClock(state, mover, now = Date.now()) {
-    if (state.winner || state.active !== mover)
-      return state;
+    if (state.winner || state.active !== mover) return state;
     const wasRunning = state.running;
     const stopped = freeze(state, now);
     const moverMs = remainingFor(stopped, mover);
-    if (moverMs <= 0)
-      return flagClock(stopped, now);
-    const incremented = withRemaining(stopped, mover, moverMs + state.incrementSeconds * 1000);
+    if (moverMs <= 0) return flagClock(stopped, now);
+    const incremented = withRemaining(
+      stopped,
+      mover,
+      moverMs + state.incrementSeconds * 1e3
+    );
     const next = otherSide(mover);
     const nextMs = remainingFor(incremented, next);
-    if (nextMs <= 0)
-      return flagClock(incremented, now);
+    if (nextMs <= 0) return flagClock(incremented, now);
     return {
       ...incremented,
       active: next,
@@ -3832,39 +3920,36 @@
     };
   }
   function formatClock(ms) {
-    const total = Math.max(0, Math.ceil(ms / 1000));
+    const total = Math.max(0, Math.ceil(ms / 1e3));
     const minutes = Math.floor(total / 60);
     const seconds = total % 60;
-    return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    return "".concat(String(minutes).padStart(2, "0"), ":").concat(String(seconds).padStart(2, "0"));
   }
 
   // src/shared/analysisArrows.ts
   function uciOf(move) {
-    return `${move.from}${move.to}${move.promotion ?? ""}`;
+    var _a2;
+    return "".concat(move.from).concat(move.to).concat((_a2 = move.promotion) != null ? _a2 : "");
   }
   function analysisArrowMoves(lines, fen, analysedFen) {
-    if (!analysedFen || analysedFen !== fen)
-      return [];
+    if (!analysedFen || analysedFen !== fen) return [];
     let chess;
     try {
       chess = new Chess(fen);
-    } catch {
+    } catch (e) {
       return [];
     }
-    const legal = new Set(chess.moves({ verbose: true }).map((move) => uciOf(move)));
+    const legal = new Set(
+      chess.moves({ verbose: true }).map((move) => uciOf(move))
+    );
     const result = [];
     for (const line of lines.slice(0, 3)) {
       const uci = line.pv[0];
-      if (!uci || typeof uci !== "string")
-        continue;
-      if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci))
-        continue;
-      if (!legal.has(uci))
-        continue;
-      if (!result.includes(uci))
-        result.push(uci);
-      if (result.length === 3)
-        break;
+      if (!uci || typeof uci !== "string") continue;
+      if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) continue;
+      if (!legal.has(uci)) continue;
+      if (!result.includes(uci)) result.push(uci);
+      if (result.length === 3) break;
     }
     return result;
   }
@@ -3886,8 +3971,9 @@
       body: JSON.stringify(body)
     };
   }
-  var gamePath = (id) => `/api/games/${encodeURIComponent(id)}`;
+  var gamePath = (id) => "/api/games/".concat(encodeURIComponent(id));
   var api = {
+    /** Escape hatch for the few places that build their own path/method. */
     request(path, init) {
       return client.request(path, init);
     },
@@ -3901,7 +3987,7 @@
       return client.request("/api/wake-lock/status");
     },
     setWakeLock(active) {
-      return client.request(`/api/wake-lock/${active ? "acquire" : "release"}`, {
+      return client.request("/api/wake-lock/".concat(active ? "acquire" : "release"), {
         method: "POST"
       });
     },
@@ -3915,7 +4001,7 @@
       return client.request("/api/game-analysis/stop", { method: "POST" });
     },
     cachedGameAnalysis(gameId, mode) {
-      return client.request(`${gamePath(gameId)}/analysis?mode=${encodeURIComponent(mode)}`);
+      return client.request("".concat(gamePath(gameId), "/analysis?mode=").concat(encodeURIComponent(mode)));
     },
     listGames() {
       return client.request("/api/games");
@@ -3934,10 +4020,10 @@
       return client.request(gamePath(id), { method: "DELETE" });
     },
     exportPgn(id) {
-      return client.request(`${gamePath(id)}/pgn`);
+      return client.request("".concat(gamePath(id), "/pgn"));
     },
-    importPgn(pgn) {
-      return client.request("/api/pgn/import", jsonPost({ pgn }));
+    importPgn(pgn2) {
+      return client.request("/api/pgn/import", jsonPost({ pgn: pgn2 }));
     },
     playStart(body) {
       return client.request("/api/play/start", jsonPost(body));
@@ -3954,12 +4040,15 @@
   };
 
   // src/client/tauriBridge.ts
-  function tauriBridgeFromWindow(scope = globalThis) {
+  function browserGlobal() {
+    return typeof globalThis === "object" ? globalThis : window;
+  }
+  function tauriBridgeFromWindow(scope = browserGlobal()) {
+    var _a2, _b, _c, _d;
     const globals = scope;
-    const invoke = globals.__TAURI__?.core?.invoke;
-    const listen = globals.__TAURI__?.event?.listen;
-    if (typeof invoke !== "function" || typeof listen !== "function")
-      return null;
+    const invoke = (_b = (_a2 = globals.__TAURI__) == null ? void 0 : _a2.core) == null ? void 0 : _b.invoke;
+    const listen = (_d = (_c = globals.__TAURI__) == null ? void 0 : _c.event) == null ? void 0 : _d.listen;
+    if (typeof invoke !== "function" || typeof listen !== "function") return null;
     return {
       invoke: (command, args) => invoke(command, args),
       listen: (event, handler) => listen(event, handler)
@@ -3968,45 +4057,46 @@
 
   // src/shared/gameName.ts
   var GAME_NAME_MAX = 80;
-  var DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
+  var DIGITS = ["\u06F0", "\u06F1", "\u06F2", "\u06F3", "\u06F4", "\u06F5", "\u06F6", "\u06F7", "\u06F8", "\u06F9"];
   var MONTHS = [
-    "ژانویه",
-    "فوریه",
-    "مارس",
-    "آوریل",
-    "مه",
-    "ژوئن",
-    "ژوئیه",
-    "اوت",
-    "سپتامبر",
-    "اکتبر",
-    "نوامبر",
-    "دسامبر"
+    "\u0698\u0627\u0646\u0648\u06CC\u0647",
+    "\u0641\u0648\u0631\u06CC\u0647",
+    "\u0645\u0627\u0631\u0633",
+    "\u0622\u0648\u0631\u06CC\u0644",
+    "\u0645\u0647",
+    "\u0698\u0648\u0626\u0646",
+    "\u0698\u0648\u0626\u06CC\u0647",
+    "\u0627\u0648\u062A",
+    "\u0633\u067E\u062A\u0627\u0645\u0628\u0631",
+    "\u0627\u06A9\u062A\u0628\u0631",
+    "\u0646\u0648\u0627\u0645\u0628\u0631",
+    "\u062F\u0633\u0627\u0645\u0628\u0631"
   ];
   function persianNumber(value) {
-    return String(value).split("").map((char) => DIGITS[Number(char)] ?? char).join("");
+    return String(value).split("").map((char) => {
+      var _a2;
+      return (_a2 = DIGITS[Number(char)]) != null ? _a2 : char;
+    }).join("");
   }
   function normalizeGameName(value) {
-    if (typeof value !== "string")
-      return null;
+    var _a2;
+    if (typeof value !== "string") return null;
     for (const char of value) {
-      const code = char.codePointAt(0) ?? 0;
-      if (code < 32 || code === 127)
-        return null;
+      const code = (_a2 = char.codePointAt(0)) != null ? _a2 : 0;
+      if (code < 32 || code === 127) return null;
     }
     const name = value.trim().replace(/\s+/g, " ");
-    if (name.length === 0 || name.length > GAME_NAME_MAX)
-      return null;
+    if (name.length === 0 || name.length > GAME_NAME_MAX) return null;
     return name;
   }
   function defaultGameName(iso) {
     const date = new Date(iso);
-    if (Number.isNaN(date.getTime()))
-      return "بازی بدون نام";
-    return `بازی ${persianNumber(date.getUTCDate())} ${MONTHS[date.getUTCMonth()]} ${persianNumber(date.getUTCFullYear())}`;
+    if (Number.isNaN(date.getTime())) return "\u0628\u0627\u0632\u06CC \u0628\u062F\u0648\u0646 \u0646\u0627\u0645";
+    return "\u0628\u0627\u0632\u06CC ".concat(persianNumber(date.getUTCDate()), " ").concat(MONTHS[date.getUTCMonth()], " ").concat(persianNumber(date.getUTCFullYear()));
   }
   function displayGameName(name, createdAt) {
-    return normalizeGameName(name) ?? defaultGameName(typeof createdAt === "string" ? createdAt : "");
+    var _a2;
+    return (_a2 = normalizeGameName(name)) != null ? _a2 : defaultGameName(typeof createdAt === "string" ? createdAt : "");
   }
 
   // src/storage/signaturePayload.ts
@@ -4044,15 +4134,15 @@
 
   // src/shared/id.ts
   function randomId() {
-    const source = globalThis.crypto;
-    if (typeof source.randomUUID === "function")
-      return source.randomUUID();
+    const runtime = typeof globalThis === "object" ? globalThis : window;
+    const source = runtime.crypto;
+    if (source && typeof source.randomUUID === "function") return source.randomUUID();
     const bytes = new Uint8Array(16);
     source.getRandomValues(bytes);
     bytes[6] = bytes[6] & 15 | 64;
     bytes[8] = bytes[8] & 63 | 128;
     const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    return "".concat(hex.slice(0, 8), "-").concat(hex.slice(8, 12), "-").concat(hex.slice(12, 16), "-").concat(hex.slice(16, 20), "-").concat(hex.slice(20));
   }
 
   // src/storage/tauriGameStorage.ts
@@ -4067,10 +4157,9 @@
   function parseRecord(contents) {
     try {
       const value = JSON.parse(contents);
-      if (typeof value?.id !== "string" || typeof value?.pgn !== "string")
-        return null;
+      if (typeof (value == null ? void 0 : value.id) !== "string" || typeof (value == null ? void 0 : value.pgn) !== "string") return null;
       return value;
-    } catch {
+    } catch (e) {
       return null;
     }
   }
@@ -4078,20 +4167,17 @@
     let tail = Promise.resolve();
     return function serialize(work) {
       const result = tail.then(work, work);
-      tail = result.then(() => {
-        return;
-      }, () => {
-        return;
-      });
+      tail = result.then(
+        () => void 0,
+        () => void 0
+      );
       return result;
     };
   }
-
-  class TauriGameStore {
-    bridge;
-    serialize = createSerializer();
+  var TauriGameStore = class {
     constructor(bridge) {
-      this.bridge = bridge;
+      __publicField(this, "bridge", bridge);
+      __publicField(this, "serialize", createSerializer());
     }
     read(id) {
       return this.bridge.invoke("storage_read", { kind: "games", id });
@@ -4105,8 +4191,7 @@
       const games = [];
       for (const contents of documents) {
         const record = parseRecord(contents);
-        if (record)
-          games.push(record);
+        if (record) games.push(record);
       }
       return games;
     }
@@ -4114,101 +4199,96 @@
       return this.serialize(async () => {
         const signature = await sha256Hex(signaturePayload(input));
         if (!options.allowDuplicate) {
-          for (const game of await this.all()) {
-            if (game.signature === signature) {
-              return { ok: false, reason: "duplicate", existingId: game.id };
+          for (const game3 of await this.all()) {
+            if (game3.signature === signature) {
+              return { ok: false, reason: "duplicate", existingId: game3.id };
             }
           }
         }
-        const now = new Date().toISOString();
-        const game = {
+        const now = (/* @__PURE__ */ new Date()).toISOString();
+        const game2 = {
           ...input,
           id: newId(),
           createdAt: now,
           updatedAt: now,
           signature
         };
-        await this.write(game.id, game);
-        return { ok: true, game };
+        await this.write(game2.id, game2);
+        return { ok: true, game: game2 };
       });
     }
     async update(id, input, options = {}) {
       return this.serialize(async () => {
         const existing = await this.get(id);
-        if (!existing)
-          return { ok: false, reason: "not-found" };
-        if (options.expectedUpdatedAt !== undefined && options.expectedUpdatedAt !== existing.updatedAt) {
+        if (!existing) return { ok: false, reason: "not-found" };
+        if (options.expectedUpdatedAt !== void 0 && options.expectedUpdatedAt !== existing.updatedAt) {
           return { ok: false, reason: "conflict" };
         }
-        const nextInput = input.name === undefined ? { ...input, name: existing.name } : input;
+        const nextInput = input.name === void 0 ? { ...input, name: existing.name } : input;
         const keys = UPDATE_COMPARE_KEYS;
-        const unchanged = keys.every((key) => JSON.stringify(existing[key] ?? null) === JSON.stringify(nextInput[key] ?? null));
-        if (unchanged)
-          return { ok: true, game: existing, unchanged: true };
-        const game = {
+        const unchanged = keys.every(
+          (key) => {
+            var _a2, _b;
+            return JSON.stringify((_a2 = existing[key]) != null ? _a2 : null) === JSON.stringify((_b = nextInput[key]) != null ? _b : null);
+          }
+        );
+        if (unchanged) return { ok: true, game: existing, unchanged: true };
+        const game2 = {
           ...nextInput,
           id,
           createdAt: existing.createdAt,
-          updatedAt: new Date().toISOString(),
+          updatedAt: (/* @__PURE__ */ new Date()).toISOString(),
           signature: await sha256Hex(signaturePayload(nextInput))
         };
-        await this.write(id, game);
-        return { ok: true, game, unchanged: false };
+        await this.write(id, game2);
+        return { ok: true, game: game2, unchanged: false };
       });
     }
     async rename(id, name, options = {}) {
       return this.serialize(async () => {
         const existing = await this.get(id);
-        if (!existing)
-          return { ok: false, reason: "not-found" };
-        if (options.expectedUpdatedAt !== undefined && options.expectedUpdatedAt !== existing.updatedAt) {
+        if (!existing) return { ok: false, reason: "not-found" };
+        if (options.expectedUpdatedAt !== void 0 && options.expectedUpdatedAt !== existing.updatedAt) {
           return { ok: false, reason: "conflict" };
         }
-        const clean = normalizeGameName(name);
-        if (!clean)
-          return { ok: false, reason: "invalid-name" };
-        if (existing.name === clean)
-          return { ok: true, game: existing, unchanged: true };
-        const game = {
+        const clean2 = normalizeGameName(name);
+        if (!clean2) return { ok: false, reason: "invalid-name" };
+        if (existing.name === clean2) return { ok: true, game: existing, unchanged: true };
+        const game2 = {
           ...existing,
-          name: clean,
-          updatedAt: new Date().toISOString()
+          name: clean2,
+          updatedAt: (/* @__PURE__ */ new Date()).toISOString()
         };
-        await this.write(id, game);
-        return { ok: true, game, unchanged: false };
+        await this.write(id, game2);
+        return { ok: true, game: game2, unchanged: false };
       });
     }
     async list() {
       const games = await this.all();
       games.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-      return games.map((game) => {
-        const { moves, pgn, ...summary } = game;
+      return games.map((game2) => {
+        const { moves, pgn: pgn2, ...summary } = game2;
         return { ...summary, moveCount: moves.length };
       });
     }
     async get(id) {
-      if (!ID_PATTERN.test(id))
-        return null;
+      if (!ID_PATTERN.test(id)) return null;
       const contents = await this.read(id);
       return contents ? parseRecord(contents) : null;
     }
     async delete(id) {
       return this.serialize(async () => {
-        if (!ID_PATTERN.test(id))
-          return false;
+        if (!ID_PATTERN.test(id)) return false;
         return this.bridge.invoke("storage_delete", { kind: "games", id });
       });
     }
-  }
-
-  class TauriAnalysisStore {
-    bridge;
+  };
+  var TauriAnalysisStore = class {
     constructor(bridge) {
-      this.bridge = bridge;
+      __publicField(this, "bridge", bridge);
     }
     async save(record) {
-      if (!ID_PATTERN.test(record.gameId))
-        throw new Error("invalid game id");
+      if (!ID_PATTERN.test(record.gameId)) throw new Error("invalid game id");
       await this.bridge.invoke("storage_write", {
         kind: "analysis",
         id: record.gameId,
@@ -4217,24 +4297,21 @@
       return record;
     }
     async get(gameId) {
-      if (!ID_PATTERN.test(gameId))
-        return null;
+      if (!ID_PATTERN.test(gameId)) return null;
       const contents = await this.bridge.invoke("storage_read", {
         kind: "analysis",
         id: gameId
       });
-      if (!contents)
-        return null;
+      if (!contents) return null;
       try {
         const value = JSON.parse(contents);
-        return typeof value?.gameId === "string" ? value : null;
-      } catch {
+        return typeof (value == null ? void 0 : value.gameId) === "string" ? value : null;
+      } catch (e) {
         return null;
       }
     }
     async delete(gameId) {
-      if (!ID_PATTERN.test(gameId))
-        return false;
+      if (!ID_PATTERN.test(gameId)) return false;
       return this.bridge.invoke("storage_delete", { kind: "analysis", id: gameId });
     }
     async clear() {
@@ -4242,79 +4319,73 @@
       for (const contents of documents) {
         try {
           const value = JSON.parse(contents);
-          if (typeof value?.gameId === "string") {
+          if (typeof (value == null ? void 0 : value.gameId) === "string") {
             await this.bridge.invoke("storage_delete", {
               kind: "analysis",
               id: value.gameId
             });
           }
-        } catch {}
+        } catch (e) {
+        }
       }
     }
-  }
+  };
 
   // src/shared/uciInput.ts
   var UCI_MAX_COMMAND_LENGTH = 8192;
   var UCI_MAX_FEN_LENGTH = 256;
   var UCI_MAX_MOVES = 512;
-
-  class InvalidUciInputError extends Error {
-    constructor(message = "ورودی نامعتبر است.") {
-      super(message);
+  var InvalidUciInputError = class extends Error {
+    constructor(message2 = "\u0648\u0631\u0648\u062F\u06CC \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A.") {
+      super(message2);
       this.name = "InvalidUciInputError";
     }
-  }
+  };
   function assertText(value, maxLength) {
+    var _a2;
     if (typeof value !== "string" || value.length === 0) {
-      throw new InvalidUciInputError;
+      throw new InvalidUciInputError();
     }
-    if (value.length > maxLength)
-      throw new InvalidUciInputError;
+    if (value.length > maxLength) throw new InvalidUciInputError();
     for (const char of value) {
-      const code = char.codePointAt(0) ?? 0;
-      if (code < 32 || code === 127)
-        throw new InvalidUciInputError;
+      const code = (_a2 = char.codePointAt(0)) != null ? _a2 : 0;
+      if (code < 32 || code === 127) throw new InvalidUciInputError();
     }
     return value;
   }
   function validateFenInput(value) {
     const raw = assertText(value, UCI_MAX_FEN_LENGTH).trim();
     const fields = raw.split(/\s+/);
-    if (fields.length !== 6)
-      throw new InvalidUciInputError;
+    if (fields.length !== 6) throw new InvalidUciInputError();
     const fen = fields.join(" ");
-    if (!validateFen(fen).ok)
-      throw new InvalidUciInputError;
+    if (!validateFen(fen).ok) throw new InvalidUciInputError();
     try {
       new Chess(fen);
-    } catch {
-      throw new InvalidUciInputError;
+    } catch (e) {
+      throw new InvalidUciInputError();
     }
     return fen;
   }
   var UCI_MOVE = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
   function validateUciMoveInput(value) {
     const move = assertText(value, 8).toLowerCase();
-    if (!UCI_MOVE.test(move))
-      throw new InvalidUciInputError;
+    if (!UCI_MOVE.test(move)) throw new InvalidUciInputError();
     return move;
   }
   function validateMoveListInput(value, fen) {
-    if (!Array.isArray(value))
-      throw new InvalidUciInputError;
-    if (value.length > UCI_MAX_MOVES)
-      throw new InvalidUciInputError;
+    if (!Array.isArray(value)) throw new InvalidUciInputError();
+    if (value.length > UCI_MAX_MOVES) throw new InvalidUciInputError();
     const board = new Chess(validateFenInput(fen));
     const moves = [];
     for (const raw of value) {
       const uci = validateUciMoveInput(raw);
       const from = uci.slice(0, 2);
       const to = uci.slice(2, 4);
-      const promotion = uci.length === 5 ? uci[4] : undefined;
+      const promotion = uci.length === 5 ? uci[4] : void 0;
       try {
         board.move({ from, to, promotion });
-      } catch {
-        throw new InvalidUciInputError;
+      } catch (e) {
+        throw new InvalidUciInputError();
       }
       moves.push(uci);
     }
@@ -4322,21 +4393,19 @@
   }
   function validatePositionCommandInput(value) {
     const command = assertText(value, UCI_MAX_COMMAND_LENGTH).trim();
-    if (!command.startsWith("position fen "))
-      throw new InvalidUciInputError;
+    if (!command.startsWith("position fen ")) throw new InvalidUciInputError();
     const rest = command.slice("position fen ".length);
     const marker = " moves ";
     const split = rest.indexOf(marker);
     const fenPart = split >= 0 ? rest.slice(0, split) : rest;
     const movesPart = split >= 0 ? rest.slice(split + marker.length) : "";
     const fen = validateFenInput(fenPart);
-    if (split >= 0 && movesPart.length === 0)
-      throw new InvalidUciInputError;
+    if (split >= 0 && movesPart.length === 0) throw new InvalidUciInputError();
     const moves = movesPart ? validateMoveListInput(movesPart.split(" "), fen) : [];
     return {
       fen,
       moves,
-      command: `position fen ${fen}${moves.length ? ` moves ${moves.join(" ")}` : ""}`
+      command: "position fen ".concat(fen).concat(moves.length ? " moves ".concat(moves.join(" ")) : "")
     };
   }
   var ALLOWED_COMMANDS = [
@@ -4347,6 +4416,7 @@
     /^ucinewgame$/,
     /^setoption name (MultiPV|Threads|Hash) value \d+$/,
     /^go (infinite|movetime \d+|depth \d+ movetime \d+)$/,
+    // Legitimate internal/test command; user APIs only ever build `position fen`.
     /^position startpos(?: moves [a-h][1-8][a-h][1-8][qrbn]?(?: [a-h][1-8][a-h][1-8][qrbn]?)*)?$/
   ];
   function validateUciCommand(value) {
@@ -4355,7 +4425,7 @@
       return validatePositionCommandInput(command).command;
     }
     if (!ALLOWED_COMMANDS.some((pattern) => pattern.test(command))) {
-      throw new InvalidUciInputError;
+      throw new InvalidUciInputError();
     }
     return command;
   }
@@ -4365,30 +4435,26 @@
   var STDERR_MAX_LINE_LENGTH = 512;
   function pushStderrLine(lines, raw, maxLines = STDERR_MAX_LINES, maxLength = STDERR_MAX_LINE_LENGTH) {
     lines.push(raw.length > maxLength ? raw.slice(0, maxLength) : raw);
-    if (lines.length > maxLines)
-      lines.splice(0, lines.length - maxLines);
+    if (lines.length > maxLines) lines.splice(0, lines.length - maxLines);
   }
 
   // src/engine/bunEngineTransport.ts
   async function pumpLines(stream, onLine) {
     const reader = stream.getReader();
-    const decoder = new TextDecoder;
+    const decoder = new TextDecoder();
     let buffer = "";
     try {
       while (true) {
         const { done, value } = await reader.read();
-        if (done)
-          break;
+        if (done) break;
         buffer += decoder.decode(value, { stream: true });
         let index;
-        while ((index = buffer.indexOf(`
-`)) >= 0) {
+        while ((index = buffer.indexOf("\n")) >= 0) {
           onLine(buffer.slice(0, index).replace(/\r$/, ""));
           buffer = buffer.slice(index + 1);
         }
       }
-      if (buffer.length > 0)
-        onLine(buffer.replace(/\r$/, ""));
+      if (buffer.length > 0) onLine(buffer.replace(/\r$/, ""));
     } finally {
       reader.releaseLock();
     }
@@ -4400,64 +4466,62 @@
       stdout: "pipe",
       stderr: "pipe"
     });
-    pumpLines(proc.stdout, handlers.onLine).catch((error) => {
+    void pumpLines(proc.stdout, handlers.onLine).catch((error) => {
       handlers.onError(error instanceof Error ? error : new Error(String(error)));
     });
-    pumpLines(proc.stderr, handlers.onStderrLine).catch(() => {});
+    void pumpLines(proc.stderr, handlers.onStderrLine).catch(() => {
+    });
     return {
       path,
       write(command) {
-        proc.stdin.write(command.endsWith(`
-`) ? command : `${command}
-`);
+        proc.stdin.write(command.endsWith("\n") ? command : "".concat(command, "\n"));
       },
       kill() {
         proc.kill();
       },
       waitForExit() {
-        return proc.exited.then(() => {
-          return;
-        });
+        return proc.exited.then(() => void 0);
       }
     };
   }
   var bunEngineTransportFactory = createBunTransport;
 
   // src/engine/UciEngine.ts
-  class UciEngine {
-    path;
-    transport;
-    waiters = [];
-    subscribers = [];
-    stderrLines = [];
-    idLines = [];
-    closed = false;
-    exited = false;
+  var UciEngine = class {
     constructor(path, transportFactory = bunEngineTransportFactory) {
+      __publicField(this, "path");
+      __publicField(this, "transport");
+      __publicField(this, "waiters", []);
+      __publicField(this, "subscribers", []);
+      __publicField(this, "stderrLines", []);
+      __publicField(this, "idLines", []);
+      __publicField(this, "closed", false);
+      __publicField(this, "exited", false);
       this.path = path;
       this.transport = transportFactory(path, {
         onLine: (line) => this.onLine(line),
         onStderrLine: (line) => pushStderrLine(this.stderrLines, line),
         onError: (error) => this.rejectAll(error)
       });
-      this.transport.waitForExit().then(() => {
+      void this.transport.waitForExit().then(() => {
         this.exited = true;
         this.rejectAll(new Error("Stockfish process exited unexpectedly"));
       });
     }
+    /** Subscribe to every stdout line. Returns an unsubscribe function. */
     subscribe(listener) {
       this.subscribers.push(listener);
       return () => {
         const i = this.subscribers.indexOf(listener);
-        if (i >= 0)
-          this.subscribers.splice(i, 1);
+        if (i >= 0) this.subscribers.splice(i, 1);
       };
     }
+    /** Send a raw UCI command (a trailing newline is added when missing). */
     send(command) {
-      if (this.closed)
-        throw new Error("UCI engine is already closed");
+      if (this.closed) throw new Error("UCI engine is already closed");
       this.transport.write(validateUciCommand(command));
     }
+    /** Register a waiter BEFORE writing, then send the command. Avoids races. */
     async request(command, predicate, timeoutMs = 1e4, label = "response") {
       const pending = this.waitFor(predicate, timeoutMs, label);
       this.send(command);
@@ -4470,18 +4534,21 @@
       return new Promise((resolve, reject) => {
         const timer = setTimeout(() => {
           const i = this.waiters.findIndex((w) => w.timer === timer);
-          if (i >= 0)
-            this.waiters.splice(i, 1);
+          if (i >= 0) this.waiters.splice(i, 1);
           const tail = this.stderrLines.slice(-3).join(" | ");
-          reject(new Error(`Timeout after ${timeoutMs}ms waiting for ${label}` + (tail ? ` — stderr: ${tail}` : "")));
+          reject(
+            new Error(
+              "Timeout after ".concat(timeoutMs, "ms waiting for ").concat(label) + (tail ? " \u2014 stderr: ".concat(tail) : "")
+            )
+          );
         }, timeoutMs);
         this.waiters.push({ predicate, resolve, reject, timer, label });
       });
     }
     getStderr() {
-      return this.stderrLines.join(`
-`);
+      return this.stderrLines.join("\n");
     }
+    /** Real UCI identification string, e.g. "Stockfish 19". */
     engineVersion() {
       const name = this.idLines.find((line) => line.startsWith("id name "));
       return name ? name.slice("id name ".length).trim() : "unknown";
@@ -4490,22 +4557,20 @@
       return !this.exited && !this.closed;
     }
     async close() {
-      if (this.closed)
-        return;
+      if (this.closed) return;
       this.closed = true;
       try {
         this.transport.write("quit");
-      } catch {}
+      } catch (e) {
+      }
       const killer = setTimeout(() => {
-        if (!this.exited)
-          this.transport.kill();
-      }, 2000);
+        if (!this.exited) this.transport.kill();
+      }, 2e3);
       try {
         await this.transport.waitForExit();
       } finally {
         clearTimeout(killer);
-        if (!this.exited)
-          this.transport.kill();
+        if (!this.exited) this.transport.kill();
         this.rejectAll(new Error("UCI engine closed"));
       }
     }
@@ -4516,9 +4581,10 @@
       for (const listener of this.subscribers) {
         try {
           listener(line);
-        } catch {}
+        } catch (e) {
+        }
       }
-      for (let i = this.waiters.length - 1;i >= 0; i--) {
+      for (let i = this.waiters.length - 1; i >= 0; i--) {
         const waiter = this.waiters[i];
         if (waiter.predicate(line)) {
           clearTimeout(waiter.timer);
@@ -4534,22 +4600,22 @@
         waiter.reject(error);
       }
     }
-  }
+  };
 
   // src/engine/uciParser.ts
   function tokenAfter(tokens, key) {
     const i = tokens.indexOf(key);
-    return i >= 0 ? tokens[i + 1] : undefined;
+    return i >= 0 ? tokens[i + 1] : void 0;
   }
   function parseInfo(line) {
-    if (!line.startsWith("info "))
-      return null;
+    var _a2;
+    if (!line.startsWith("info ")) return null;
     const tokens = line.split(/\s+/);
     const depth = Number(tokenAfter(tokens, "depth"));
-    const multipvRaw = tokenAfter(tokens, "multipv") ?? "1";
+    const multipvRaw = (_a2 = tokenAfter(tokens, "multipv")) != null ? _a2 : "1";
     const multipv = Number(multipvRaw);
     const scoreIndex = tokens.indexOf("score");
-    const scoreKind = scoreIndex >= 0 ? tokens[scoreIndex + 1] : undefined;
+    const scoreKind = scoreIndex >= 0 ? tokens[scoreIndex + 1] : void 0;
     const scoreValue = Number(scoreIndex >= 0 ? tokens[scoreIndex + 2] : NaN);
     let score = null;
     if (scoreKind === "cp" && Number.isFinite(scoreValue)) {
@@ -4564,58 +4630,55 @@
     }
     const lower = tokens.includes("lowerbound");
     const upper = tokens.includes("upperbound");
-    const bound = lower ? "lower" : upper ? "upper" : undefined;
+    const bound = lower ? "lower" : upper ? "upper" : void 0;
     return {
       multipv,
       depth,
       score,
       pv,
       raw: line,
-      exact: bound === undefined,
+      exact: bound === void 0,
       ...bound ? { bound } : {}
     };
   }
   function parseBestmove(line) {
-    if (!line.startsWith("bestmove "))
-      return null;
-    return line.split(/\s+/)[1] ?? null;
+    var _a2;
+    if (!line.startsWith("bestmove ")) return null;
+    return (_a2 = line.split(/\s+/)[1]) != null ? _a2 : null;
   }
   function collectAnalysis(lines, expected = 3) {
-    const byDepth = new Map;
+    const byDepth = /* @__PURE__ */ new Map();
     let bestmove = null;
     let infoLineCount = 0;
     for (const raw of lines) {
       const line = parseInfo(raw);
       if (line) {
         infoLineCount++;
-        if (!(line.multipv >= 1 && line.multipv <= 3))
-          continue;
-        if (line.exact !== false && line.bound === undefined) {
+        if (!(line.multipv >= 1 && line.multipv <= 3)) continue;
+        if (line.exact !== false && line.bound === void 0) {
           let byIndex = byDepth.get(line.depth);
           if (!byIndex) {
-            byIndex = new Map;
+            byIndex = /* @__PURE__ */ new Map();
             byDepth.set(line.depth, byIndex);
           }
           byIndex.set(line.multipv, line);
         }
       }
       const move = parseBestmove(raw);
-      if (move)
-        bestmove = move;
+      if (move) bestmove = move;
     }
-    const count = Number.isInteger(expected) && expected >= 1 ? expected : 3;
+    const count2 = Number.isInteger(expected) && expected >= 1 ? expected : 3;
     const depths = [...byDepth.keys()].sort((a, b) => b - a);
     let chosen = [];
     for (const depth of depths) {
       const byIndex = byDepth.get(depth);
       const batch = [];
-      for (let index = 1;index <= count; index++) {
+      for (let index = 1; index <= count2; index++) {
         const item = byIndex.get(index);
-        if (!item)
-          break;
+        if (!item) break;
         batch.push(item);
       }
-      if (batch.length === count) {
+      if (batch.length === count2) {
         chosen = batch;
         break;
       }
@@ -4624,19 +4687,20 @@
   }
 
   // src/server/playBatch.ts
-  class PlayBatchCollector {
-    expected;
-    batch = [];
-    maxDepth = 0;
+  var PlayBatchCollector = class {
     constructor(expected) {
-      this.expected = expected;
+      __publicField(this, "expected", expected);
+      __publicField(this, "batch", []);
+      /** Highest valid depth seen; lower depths are late replies from an old search. */
+      __publicField(this, "maxDepth", 0);
     }
+    /** Returns a snapshot only for a complete, coherent, exact batch. */
     push(info) {
-      if (!info || !Number.isInteger(info.multipv) || info.multipv < 1 || info.multipv > this.expected || !Number.isInteger(info.depth) || info.depth < 1 || info.exact === false || info.bound !== undefined || !info.score || !Number.isFinite(info.score.value)) {
+      if (!info || !Number.isInteger(info.multipv) || info.multipv < 1 || info.multipv > this.expected || !Number.isInteger(info.depth) || info.depth < 1 || // Bound scores are inequalities, never definitive candidates.
+      info.exact === false || info.bound !== void 0 || !info.score || !Number.isFinite(info.score.value)) {
         return null;
       }
-      if (info.depth < this.maxDepth)
-        return null;
+      if (info.depth < this.maxDepth) return null;
       if (info.depth > this.maxDepth) {
         this.maxDepth = info.depth;
         this.batch = [];
@@ -4646,14 +4710,13 @@
         return null;
       }
       this.batch.push(info);
-      if (info.multipv !== this.expected)
-        return null;
+      if (info.multipv !== this.expected) return null;
       const seen = new Set(this.batch.map((item) => item.multipv));
       if (seen.size !== this.batch.length) {
         this.batch = [];
         return null;
       }
-      for (let index = 1;index <= this.expected; index++) {
+      for (let index = 1; index <= this.expected; index++) {
         if (!seen.has(index)) {
           this.batch = [];
           return null;
@@ -4670,24 +4733,23 @@
     get size() {
       return this.batch.length;
     }
-  }
+  };
 
   // src/server/analysisService.ts
   var MAX_PENDING_JOBS = 4;
   var defaultLocateEngine = () => null;
-  class AnalysisQueueFullError extends Error {
+  var AnalysisQueueFullError = class extends Error {
     constructor() {
-      super("صف تحلیل پر است.");
+      super("\u0635\u0641 \u062A\u062D\u0644\u06CC\u0644 \u067E\u0631 \u0627\u0633\u062A.");
       this.name = "AnalysisQueueFullError";
     }
-  }
-
-  class AnalysisServiceClosedError extends Error {
+  };
+  var AnalysisServiceClosedError = class extends Error {
     constructor() {
-      super("سرویس تحلیل بسته شده است.");
+      super("\u0633\u0631\u0648\u06CC\u0633 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0633\u062A\u0647 \u0634\u062F\u0647 \u0627\u0633\u062A.");
       this.name = "AnalysisServiceClosedError";
     }
-  }
+  };
   var LIVE_ANALYSIS_OPTIONS = {
     multipv: 3,
     depth: null,
@@ -4697,44 +4759,43 @@
   };
   function clamp(value, fallback, min, max) {
     const n = Number(value);
-    if (!Number.isFinite(n))
-      return fallback;
+    if (!Number.isFinite(n)) return fallback;
     return Math.max(min, Math.min(max, Math.round(n)));
   }
   function clampMovetime(value) {
-    return clamp(value, 1200, 300, 3000);
+    return clamp(value, 1200, 300, 3e3);
   }
-  var CANCELLED_MESSAGE = "تحلیل توسط کاربر متوقف شد.";
-  var HANDSHAKE_TIMEOUT_MS = 20000;
+  var CANCELLED_MESSAGE = "\u062A\u062D\u0644\u06CC\u0644 \u062A\u0648\u0633\u0637 \u06A9\u0627\u0631\u0628\u0631 \u0645\u062A\u0648\u0642\u0641 \u0634\u062F.";
+  var HANDSHAKE_TIMEOUT_MS = 2e4;
   function buildPositionCommand(request) {
-    if (request.positionCommand !== undefined) {
+    var _a2;
+    if (request.positionCommand !== void 0) {
       return validatePositionCommandInput(request.positionCommand).command;
     }
     const fen = validateFenInput(request.fen);
-    const moves = validateMoveListInput(request.moves ?? [], fen);
-    return `position fen ${fen}${moves.length ? ` moves ${moves.join(" ")}` : ""}`;
+    const moves = validateMoveListInput((_a2 = request.moves) != null ? _a2 : [], fen);
+    return "position fen ".concat(fen).concat(moves.length ? " moves ".concat(moves.join(" ")) : "");
   }
-
-  class AnalysisService {
-    engineFactory;
-    engine = null;
-    location = null;
-    initPromise = null;
-    activeSearch = null;
-    tail = Promise.resolve();
-    pending = 0;
-    closed = false;
-    closing = null;
-    closeGeneration = 0;
-    lastError = null;
-    stopToken = 0;
-    locateEngine;
+  var AnalysisService = class {
     constructor(engineFactory = (path) => new UciEngine(path), locateEngine) {
-      this.engineFactory = engineFactory;
+      __publicField(this, "engineFactory", engineFactory);
+      __publicField(this, "engine", null);
+      __publicField(this, "location", null);
+      __publicField(this, "initPromise", null);
+      __publicField(this, "activeSearch", null);
+      __publicField(this, "tail", Promise.resolve());
+      __publicField(this, "pending", 0);
+      __publicField(this, "closed", false);
+      __publicField(this, "closing", null);
+      __publicField(this, "closeGeneration", 0);
+      __publicField(this, "lastError", null);
+      __publicField(this, "stopToken", 0);
+      __publicField(this, "locateEngine");
       this.locateEngine = typeof locateEngine === "function" ? locateEngine : () => defaultLocateEngine();
     }
     async status() {
-      const location = this.location ?? this.locateEngine();
+      var _a2;
+      const location = (_a2 = this.location) != null ? _a2 : this.locateEngine();
       let connected = false;
       let engineVersion = null;
       if (location) {
@@ -4742,7 +4803,7 @@
           const engine = await this.getEngine();
           connected = true;
           engineVersion = engine.engineVersion();
-        } catch {
+        } catch (e) {
           connected = false;
         }
       }
@@ -4751,6 +4812,7 @@
         connected,
         engine: location,
         error: this.lastError,
+        // Bun is absent in the Tauri webview; report the runtime honestly.
         bun: typeof Bun === "undefined" ? "webview" : Bun.version,
         engineVersion
       };
@@ -4759,13 +4821,21 @@
       const engine = await this.getEngine();
       return engine.engineVersion();
     }
+    /** Live MultiPV=3 analysis (phase 3 behaviour, preserved). */
     async analyze(request) {
       const token = this.stopToken;
-      return this.enqueue(() => this.runSearch(request, {
-        ...LIVE_ANALYSIS_OPTIONS,
-        movetime: clampMovetime(request.movetime)
-      }, token));
+      return this.enqueue(
+        () => this.runSearch(
+          request,
+          {
+            ...LIVE_ANALYSIS_OPTIONS,
+            movetime: clampMovetime(request.movetime)
+          },
+          token
+        )
+      );
     }
+    /** Game analysis: MultiPV=1 with explicit depth and mobile-friendly limits. */
     async analyzeExact(request) {
       const options = {
         multipv: 1,
@@ -4783,12 +4853,16 @@
         }
       });
     }
+    /**
+     * Full-power play search on the shared engine. Threads/Hash/depth/movetime
+     * are never touched; only MultiPV is widened for candidate generation.
+     */
     async playSearch(request) {
       const token = this.stopToken;
       return this.enqueue(async () => {
+        var _a2;
         const engine = await this.getEngine();
-        if (token !== this.stopToken)
-          throw new Error(CANCELLED_MESSAGE);
+        if (token !== this.stopToken) throw new Error(CANCELLED_MESSAGE);
         let safetyTimer = null;
         let safetyStopped = false;
         let stable = false;
@@ -4798,37 +4872,42 @@
         let unsubscribe = null;
         let stopSent = false;
         const requestStop = () => {
-          if (stopSent)
-            return;
+          if (stopSent) return;
           stopSent = true;
           try {
             engine.send("stop");
-          } catch {}
+          } catch (e) {
+          }
         };
         try {
           if (this.activeSearch) {
             engine.send("stop");
             try {
               await this.activeSearch;
-            } catch {}
+            } catch (e) {
+            }
             this.activeSearch = null;
           }
-          if (token !== this.stopToken)
-            throw new Error(CANCELLED_MESSAGE);
-          engine.send(`setoption name MultiPV value ${clamp(request.multipv, 4, 1, 256)}`);
-          await engine.request("isready", (line) => line === "readyok", HANDSHAKE_TIMEOUT_MS, "readyok-after-options");
-          if (token !== this.stopToken)
-            throw new Error(CANCELLED_MESSAGE);
+          if (token !== this.stopToken) throw new Error(CANCELLED_MESSAGE);
+          engine.send(
+            "setoption name MultiPV value ".concat(clamp(request.multipv, 4, 1, 256))
+          );
+          await engine.request(
+            "isready",
+            (line) => line === "readyok",
+            HANDSHAKE_TIMEOUT_MS,
+            "readyok-after-options"
+          );
+          if (token !== this.stopToken) throw new Error(CANCELLED_MESSAGE);
           unsubscribe = engine.subscribe((line) => {
+            var _a3;
             const info = parseInfo(line);
-            if (!info)
-              return;
+            if (!info) return;
             const completed = collector.push(info);
-            if (!completed)
-              return;
+            if (!completed) return;
             lastComplete = completed;
             iterations++;
-            if (request.onCompleteBatch?.(lastComplete) === true) {
+            if (((_a3 = request.onCompleteBatch) == null ? void 0 : _a3.call(request, lastComplete)) === true) {
               stable = true;
               requestStop();
             }
@@ -4836,35 +4915,36 @@
           engine.send(request.positionCommand);
           collector.reset();
           lastComplete = [];
-          const search = engine.request("go infinite", (line) => line.startsWith("bestmove "), 300000, "bestmove");
+          const search = engine.request(
+            "go infinite",
+            (line) => line.startsWith("bestmove "),
+            3e5,
+            "bestmove"
+          );
           this.activeSearch = search;
           safetyTimer = setTimeout(() => {
-            if (token !== this.stopToken)
-              return;
+            if (token !== this.stopToken) return;
             safetyStopped = true;
             requestStop();
-          }, request.safetyMs ?? 1e4);
+          }, (_a2 = request.safetyMs) != null ? _a2 : 1e4);
           if (token !== this.stopToken) {
             requestStop();
             try {
               await search;
-            } catch {}
+            } catch (e) {
+            }
             throw new Error(CANCELLED_MESSAGE);
           }
           let bestmoveLine;
           try {
             bestmoveLine = await search;
           } finally {
-            if (this.activeSearch === search)
-              this.activeSearch = null;
-            if (safetyTimer !== null)
-              clearTimeout(safetyTimer);
-            if (unsubscribe !== null)
-              unsubscribe();
+            if (this.activeSearch === search) this.activeSearch = null;
+            if (safetyTimer !== null) clearTimeout(safetyTimer);
+            if (unsubscribe !== null) unsubscribe();
             unsubscribe = null;
           }
-          if (token !== this.stopToken)
-            throw new Error(CANCELLED_MESSAGE);
+          if (token !== this.stopToken) throw new Error(CANCELLED_MESSAGE);
           return {
             ok: true,
             fen: request.fen,
@@ -4878,29 +4958,29 @@
           };
         } finally {
           collector.reset();
-          if (unsubscribe !== null)
-            unsubscribe();
-          if (safetyTimer !== null)
-            clearTimeout(safetyTimer);
+          if (unsubscribe !== null) unsubscribe();
+          if (safetyTimer !== null) clearTimeout(safetyTimer);
           await this.restoreLiveOptions();
         }
       });
     }
+    /** Stop the current search and invalidate queued searches from this token. */
     async stop() {
       this.stopToken++;
-      if (!this.engine || !this.activeSearch)
-        return;
+      if (!this.engine || !this.activeSearch) return;
       try {
         this.engine.send("stop");
-      } catch {}
+      } catch (e) {
+      }
       try {
         await this.activeSearch;
-      } catch {}
+      } catch (e) {
+      }
       this.activeSearch = null;
     }
+    /** Idempotent, concurrency-safe shutdown; no job may spawn after it. */
     async close() {
-      if (this.closing)
-        return this.closing;
+      if (this.closing) return this.closing;
       this.closed = true;
       this.closeGeneration++;
       this.stopToken++;
@@ -4909,81 +4989,69 @@
         const engine = this.engine;
         this.engine = null;
         this.initPromise = null;
-        if (engine)
-          await engine.close().catch(() => {
-            return;
-          });
+        if (engine) await engine.close().catch(() => void 0);
       })();
       return this.closing;
     }
     enqueue(run) {
-      if (this.closed)
-        return Promise.reject(new AnalysisServiceClosedError);
+      if (this.closed) return Promise.reject(new AnalysisServiceClosedError());
       if (this.pending >= MAX_PENDING_JOBS) {
-        return Promise.reject(new AnalysisQueueFullError);
+        return Promise.reject(new AnalysisQueueFullError());
       }
       this.pending++;
       const guardedRun = () => {
-        if (this.closed)
-          throw new AnalysisServiceClosedError;
+        if (this.closed) throw new AnalysisServiceClosedError();
         return run();
       };
       const result = this.tail.then(guardedRun, guardedRun);
-      this.tail = result.then(() => {
-        this.pending--;
-      }, () => {
-        this.pending--;
-      });
+      this.tail = result.then(
+        () => {
+          this.pending--;
+        },
+        () => {
+          this.pending--;
+        }
+      );
       return result;
     }
     async getEngine() {
-      if (this.closed)
-        throw new AnalysisServiceClosedError;
-      if (this.engine?.isRunning())
-        return this.engine;
-      if (this.initPromise)
-        return this.initPromise;
+      var _a2;
+      if (this.closed) throw new AnalysisServiceClosedError();
+      if ((_a2 = this.engine) == null ? void 0 : _a2.isRunning()) return this.engine;
+      if (this.initPromise) return this.initPromise;
       const generation = this.closeGeneration;
       const alive = () => !this.closed && generation === this.closeGeneration;
       this.initPromise = (async () => {
         const location = this.locateEngine();
         if (!location) {
-          throw new Error("Stockfish یافت نشد. ابتدا نصب کنید: pkg install stockfish " + "یا مسیر را با CHESSAI_ENGINE_PATH مشخص کنید.");
+          throw new Error(
+            "Stockfish \u06CC\u0627\u0641\u062A \u0646\u0634\u062F. \u0627\u0628\u062A\u062F\u0627 \u0646\u0635\u0628 \u06A9\u0646\u06CC\u062F: pkg install stockfish \u06CC\u0627 \u0645\u0633\u06CC\u0631 \u0631\u0627 \u0628\u0627 CHESSAI_ENGINE_PATH \u0645\u0634\u062E\u0635 \u06A9\u0646\u06CC\u062F."
+          );
         }
-        if (!alive())
-          throw new AnalysisServiceClosedError;
+        if (!alive()) throw new AnalysisServiceClosedError();
         this.location = location;
         const engine = this.engineFactory(location.path);
         try {
           await engine.request("uci", (l) => l === "uciok", HANDSHAKE_TIMEOUT_MS, "uciok");
           if (!alive()) {
-            await engine.close().catch(() => {
-              return;
-            });
-            throw new AnalysisServiceClosedError;
+            await engine.close().catch(() => void 0);
+            throw new AnalysisServiceClosedError();
           }
           await engine.request("isready", (l) => l === "readyok", HANDSHAKE_TIMEOUT_MS, "readyok");
           if (!alive()) {
-            await engine.close().catch(() => {
-              return;
-            });
-            throw new AnalysisServiceClosedError;
+            await engine.close().catch(() => void 0);
+            throw new AnalysisServiceClosedError();
           }
           this.lastError = null;
           await this.applyOptions(engine, LIVE_ANALYSIS_OPTIONS);
           if (!alive()) {
-            await engine.close().catch(() => {
-              return;
-            });
-            throw new AnalysisServiceClosedError;
+            await engine.close().catch(() => void 0);
+            throw new AnalysisServiceClosedError();
           }
           this.engine = engine;
         } catch (error) {
-          if (error instanceof AnalysisServiceClosedError)
-            throw error;
-          await engine.close().catch(() => {
-            return;
-          });
+          if (error instanceof AnalysisServiceClosedError) throw error;
+          await engine.close().catch(() => void 0);
           throw error;
         }
         return engine;
@@ -4997,40 +5065,44 @@
       }
     }
     async applyOptions(engine, options) {
-      engine.send(`setoption name MultiPV value ${options.multipv}`);
-      engine.send(`setoption name Threads value ${options.threads}`);
-      engine.send(`setoption name Hash value ${options.hash}`);
-      await engine.request("isready", (l) => l === "readyok", HANDSHAKE_TIMEOUT_MS, "readyok-after-options");
+      engine.send("setoption name MultiPV value ".concat(options.multipv));
+      engine.send("setoption name Threads value ".concat(options.threads));
+      engine.send("setoption name Hash value ".concat(options.hash));
+      await engine.request(
+        "isready",
+        (l) => l === "readyok",
+        HANDSHAKE_TIMEOUT_MS,
+        "readyok-after-options"
+      );
     }
     async restoreLiveOptions() {
-      if (!this.engine?.isRunning())
-        return;
+      var _a2;
+      if (!((_a2 = this.engine) == null ? void 0 : _a2.isRunning())) return;
       try {
         await this.applyOptions(this.engine, LIVE_ANALYSIS_OPTIONS);
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        this.lastError = message;
+        const message2 = error instanceof Error ? error.message : String(error);
+        this.lastError = message2;
         const engine = this.engine;
         this.engine = null;
         this.initPromise = null;
-        await engine.close().catch(() => {
-          return;
-        });
-        throw new Error(`تنظیمات تحلیل زنده بازگردانده نشد: ${message}`);
+        await engine.close().catch(() => void 0);
+        throw new Error("\u062A\u0646\u0638\u06CC\u0645\u0627\u062A \u062A\u062D\u0644\u06CC\u0644 \u0632\u0646\u062F\u0647 \u0628\u0627\u0632\u06AF\u0631\u062F\u0627\u0646\u062F\u0647 \u0646\u0634\u062F: ".concat(message2));
       }
     }
     async runSearch(request, options, token) {
+      var _a2;
       const started = Date.now();
       const engine = await this.getEngine();
-      if (token !== this.stopToken)
-        throw new Error(CANCELLED_MESSAGE);
+      if (token !== this.stopToken) throw new Error(CANCELLED_MESSAGE);
       const positionCommand = buildPositionCommand(request);
       try {
         if (this.activeSearch) {
           engine.send("stop");
           try {
             await this.activeSearch;
-          } catch {}
+          } catch (e) {
+          }
           this.activeSearch = null;
         }
         if (token !== this.stopToken) {
@@ -5046,8 +5118,13 @@
         try {
           engine.send(positionCommand);
           captured.length = 0;
-          const go = options.depth === null ? `go movetime ${options.movetime}` : `go depth ${options.depth} movetime ${options.movetime}`;
-          search = engine.request(go, (line) => line.startsWith("bestmove "), options.movetime + 15000, "bestmove");
+          const go = options.depth === null ? "go movetime ".concat(options.movetime) : "go depth ".concat(options.depth, " movetime ").concat(options.movetime);
+          search = engine.request(
+            go,
+            (line) => line.startsWith("bestmove "),
+            options.movetime + 15e3,
+            "bestmove"
+          );
           this.activeSearch = search;
         } catch (error) {
           unsubscribe();
@@ -5057,27 +5134,29 @@
           engine.send("stop");
           try {
             await search;
-          } catch {}
-          if (this.activeSearch === search)
-            this.activeSearch = null;
+          } catch (e) {
+          }
+          if (this.activeSearch === search) this.activeSearch = null;
           unsubscribe();
           throw new Error(CANCELLED_MESSAGE);
         }
         try {
           await search;
         } finally {
-          if (this.activeSearch === search)
-            this.activeSearch = null;
+          if (this.activeSearch === search) this.activeSearch = null;
           unsubscribe();
         }
         if (token !== this.stopToken) {
           throw new Error(CANCELLED_MESSAGE);
         }
         const snapshot = collectAnalysis(captured, options.multipv);
-        const depth = snapshot.lines.reduce((max, line) => Math.max(max, line.depth), 0);
+        const depth = snapshot.lines.reduce(
+          (max, line) => Math.max(max, line.depth),
+          0
+        );
         return {
           ok: true,
-          fen: request.fen ?? null,
+          fen: (_a2 = request.fen) != null ? _a2 : null,
           bestmove: snapshot.bestmove,
           depth,
           lines: snapshot.lines,
@@ -5090,11 +5169,12 @@
         throw error;
       }
     }
-  }
+  };
 
   // src/classification/config.ts
   var ANALYSIS_ALGORITHM_VERSION = "4.2.0";
   var CLASSIFICATION_CONFIG = {
+    /** loss < bestMax → best/excellent; < goodMax → good; etc. */
     thresholds: {
       bestMax: 5,
       excellentMax: 20,
@@ -5102,20 +5182,30 @@
       inaccuracyMax: 100,
       mistakeMax: 200
     },
+    /** Mate is compared with this large scale; smaller mate distance is better. */
     mateBase: 1e5,
+    /** A win is mate-for-player or at least this many centipawns. */
     winCp: 300,
+    /** A position is no longer winning for the player below this cp value. */
     noWinCp: 50,
+    /** Below this value the "win" became a lost position, so prefer blunder. */
     missedWinAfterMinCp: -300,
+    /** Only call a best move Brilliant with a clear swing and enough depth. */
     brilliant: {
       beforeMaxCp: 50,
       beforeMinCp: -300,
       afterMinCp: 150,
       minSwingCp: 200
     },
+    /** Accuracy = 100 * exp(-averageClampedLoss / accuracyScale). */
     accuracyScale: 200,
-    accuracyLossCap: 1000,
-    reportedLossCap: 2000,
+    /** Per-move clamp before averaging; mate losses use this cap. */
+    accuracyLossCap: 1e3,
+    /** Loss reported to the UI is capped so mate scores stay readable. */
+    reportedLossCap: 2e3,
+    /** Below this depth relative to the request, classification is uncertain. */
     depthTolerance: 2,
+    /** Do not keep more than this many FEN cache entries in RAM. */
     fenCacheLimit: 256
   };
   var ANALYSIS_MODES = {
@@ -5145,27 +5235,23 @@
     try {
       new Chess(fen);
       return true;
-    } catch {
+    } catch (e) {
       return false;
     }
   }
   function keyFor(fen, settings, engineVersion, historyKey, gameKey) {
-    return `${engineVersion}\x00${settingsKey(settings)}\x00${gameKey}\x00${historyKey}\x00${fen}`;
+    return "".concat(engineVersion, "\0").concat(settingsKey(settings), "\0").concat(gameKey, "\0").concat(historyKey, "\0").concat(fen);
   }
-
-  class FenCache {
-    limit;
-    entries = new Map;
+  var FenCache = class {
     constructor(limit = CLASSIFICATION_CONFIG.fenCacheLimit) {
-      this.limit = limit;
+      __publicField(this, "limit", limit);
+      __publicField(this, "entries", /* @__PURE__ */ new Map());
     }
     get(fen, settings, engineVersion, requestedDepth, historyKey = "", gameKey = "") {
-      if (!isValidFen(fen))
-        return null;
+      if (!isValidFen(fen)) return null;
       const key = keyFor(fen, settings, engineVersion, historyKey, gameKey);
       const entry = this.entries.get(key);
-      if (!entry)
-        return null;
+      if (!entry) return null;
       const usable = entry.fen === fen && entry.gameKey === gameKey && entry.historyKey === historyKey && entry.settingsKey === settingsKey(settings) && entry.engineVersion === engineVersion && Number.isFinite(entry.depth) && entry.depth >= requestedDepth - CLASSIFICATION_CONFIG.depthTolerance;
       if (!usable) {
         this.entries.delete(key);
@@ -5176,8 +5262,7 @@
       return entry;
     }
     set(fen, settings, engineVersion, value, historyKey = "", gameKey = "") {
-      if (!isValidFen(fen) || !Number.isFinite(value.depth))
-        return null;
+      if (!isValidFen(fen) || !Number.isFinite(value.depth)) return null;
       const entry = {
         ...value,
         fen,
@@ -5192,8 +5277,7 @@
       this.entries.set(key, entry);
       while (this.entries.size > this.limit) {
         const oldest = this.entries.keys().next();
-        if (oldest.done)
-          break;
+        if (oldest.done) break;
         this.entries.delete(oldest.value);
       }
       return entry;
@@ -5204,31 +5288,29 @@
     get size() {
       return this.entries.size;
     }
-  }
+  };
 
   // src/classification/scoring.ts
-  function toWhiteScore(score, sideToMove) {
-    const sign = sideToMove === "w" ? 1 : -1;
+  function toWhiteScore(score, sideToMove2) {
+    const sign = sideToMove2 === "w" ? 1 : -1;
     return { kind: score.kind, value: score.value * sign };
   }
   function comparableWhite(score) {
-    if (score.kind === "cp")
-      return score.value;
+    if (score.kind === "cp") return score.value;
     const magnitude = CLASSIFICATION_CONFIG.mateBase - Math.abs(score.value);
     return score.value > 0 ? magnitude : -magnitude;
   }
   function playerValue(score, color) {
     return comparableWhite(score) * (color === "w" ? 1 : -1);
   }
-  function comparableForSide(score, sideToMove) {
-    return playerValue(toWhiteScore(score, sideToMove), sideToMove);
+  function comparableForSide(score, sideToMove2) {
+    return playerValue(toWhiteScore(score, sideToMove2), sideToMove2);
   }
   function centipawnLoss(bestWhite, actualWhite, color) {
     const best = playerValue(bestWhite, color);
     const actual = playerValue(actualWhite, color);
     const loss = Math.max(0, best - actual);
-    if (!Number.isFinite(loss))
-      return CLASSIFICATION_CONFIG.reportedLossCap;
+    if (!Number.isFinite(loss)) return CLASSIFICATION_CONFIG.reportedLossCap;
     return Math.min(CLASSIFICATION_CONFIG.reportedLossCap, Math.round(loss));
   }
   function isWinningValue(value) {
@@ -5238,8 +5320,7 @@
     return value <= CLASSIFICATION_CONFIG.noWinCp;
   }
   function sameMove(uci, expected) {
-    if (!uci || !expected)
-      return false;
+    if (!uci || !expected) return false;
     const normalize = (move) => move.trim().toLowerCase();
     return normalize(uci) === normalize(expected);
   }
@@ -5261,44 +5342,43 @@
     let explanation;
     if (isForced) {
       quality = "forced";
-      explanation = "تنها حرکت قانونی در این موقعیت بود؛ هیچ پیشنهاد دیگری وجود نداشت.";
+      explanation = "\u062A\u0646\u0647\u0627 \u062D\u0631\u06A9\u062A \u0642\u0627\u0646\u0648\u0646\u06CC \u062F\u0631 \u0627\u06CC\u0646 \u0645\u0648\u0642\u0639\u06CC\u062A \u0628\u0648\u062F\u061B \u0647\u06CC\u0686 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u062F\u06CC\u06AF\u0631\u06CC \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0634\u062A.";
     } else if (typeof input.bookSource === "string" && input.bookSource.trim()) {
       quality = "book";
-      explanation = `این حرکت مطابق منبع افتتاحیهٔ ${input.bookSource.trim()} است.`;
+      explanation = "\u0627\u06CC\u0646 \u062D\u0631\u06A9\u062A \u0645\u0637\u0627\u0628\u0642 \u0645\u0646\u0628\u0639 \u0627\u0641\u062A\u062A\u0627\u062D\u06CC\u0647\u0654 ".concat(input.bookSource.trim(), " \u0627\u0633\u062A.");
     } else if (isWinningValue(beforePlayer) && isNoLongerWinning(afterPlayer) && afterPlayer >= config.missedWinAfterMinCp) {
       quality = "missed-win";
-      explanation = `با این حرکت فرصت برد از دست رفت؛ ارزیابی بازیکن از ${round(beforePlayer)} ` + `به ${round(afterPlayer)} سانتیپاون تغییر کرد.`;
+      explanation = "\u0628\u0627 \u0627\u06CC\u0646 \u062D\u0631\u06A9\u062A \u0641\u0631\u0635\u062A \u0628\u0631\u062F \u0627\u0632 \u062F\u0633\u062A \u0631\u0641\u062A\u061B \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0628\u0627\u0632\u06CC\u06A9\u0646 \u0627\u0632 ".concat(round(beforePlayer), " ") + "\u0628\u0647 ".concat(round(afterPlayer), " \u0633\u0627\u0646\u062A\u06CC\u067E\u0627\u0648\u0646 \u062A\u063A\u06CC\u06CC\u0631 \u06A9\u0631\u062F.");
     } else if (isBest && depthOk && beforePlayer >= config.brilliant.beforeMinCp && beforePlayer <= config.brilliant.beforeMaxCp && afterPlayer >= config.brilliant.afterMinCp && afterPlayer - beforePlayer >= config.brilliant.minSwingCp) {
       quality = "brilliant";
-      explanation = `حرکت با بهترین پیشنهاد موتور مطابقت داشت و ارزیابی بازیکن ` + `${round(afterPlayer - beforePlayer)} سانتیپاون بهبود یافت؛ ` + "بهصورت محافظهکارانه «درخشان» ثبت شد.";
+      explanation = "\u062D\u0631\u06A9\u062A \u0628\u0627 \u0628\u0647\u062A\u0631\u06CC\u0646 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0645\u0648\u062A\u0648\u0631 \u0645\u0637\u0627\u0628\u0642\u062A \u062F\u0627\u0634\u062A \u0648 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0628\u0627\u0632\u06CC\u06A9\u0646 " + "".concat(round(afterPlayer - beforePlayer), " \u0633\u0627\u0646\u062A\u06CC\u067E\u0627\u0648\u0646 \u0628\u0647\u0628\u0648\u062F \u06CC\u0627\u0641\u062A\u061B ") + "\u0628\u0647\u0635\u0648\u0631\u062A \u0645\u062D\u0627\u0641\u0638\u0647\u06A9\u0627\u0631\u0627\u0646\u0647 \xAB\u062F\u0631\u062E\u0634\u0627\u0646\xBB \u062B\u0628\u062A \u0634\u062F.";
     } else if (loss < config.thresholds.bestMax && isBest) {
       quality = "best";
-      explanation = "این حرکت بهترین انتخاب موتور بود.";
+      explanation = "\u0627\u06CC\u0646 \u062D\u0631\u06A9\u062A \u0628\u0647\u062A\u0631\u06CC\u0646 \u0627\u0646\u062A\u062E\u0627\u0628 \u0645\u0648\u062A\u0648\u0631 \u0628\u0648\u062F.";
     } else if (loss < config.thresholds.excellentMax) {
       quality = "excellent";
-      explanation = `این حرکت عالی بود و تنها ${round(loss)} سانتیپاون با بهترین ادامه فاصله داشت.`;
+      explanation = "\u0627\u06CC\u0646 \u062D\u0631\u06A9\u062A \u0639\u0627\u0644\u06CC \u0628\u0648\u062F \u0648 \u062A\u0646\u0647\u0627 ".concat(round(loss), " \u0633\u0627\u0646\u062A\u06CC\u067E\u0627\u0648\u0646 \u0628\u0627 \u0628\u0647\u062A\u0631\u06CC\u0646 \u0627\u062F\u0627\u0645\u0647 \u0641\u0627\u0635\u0644\u0647 \u062F\u0627\u0634\u062A.");
     } else if (loss < config.thresholds.goodMax) {
       quality = "good";
-      explanation = `این حرکت خوب بود (${round(loss)} سانتیپاون فاصله از بهترین ادامه).`;
+      explanation = "\u0627\u06CC\u0646 \u062D\u0631\u06A9\u062A \u062E\u0648\u0628 \u0628\u0648\u062F (".concat(round(loss), " \u0633\u0627\u0646\u062A\u06CC\u067E\u0627\u0648\u0646 \u0641\u0627\u0635\u0644\u0647 \u0627\u0632 \u0628\u0647\u062A\u0631\u06CC\u0646 \u0627\u062F\u0627\u0645\u0647).");
     } else if (loss < config.thresholds.inaccuracyMax) {
       quality = "inaccuracy";
-      explanation = `این حرکت نادقیق بود و ${round(loss)} سانتیپاون از برتری بازیکن کاست.`;
+      explanation = "\u0627\u06CC\u0646 \u062D\u0631\u06A9\u062A \u0646\u0627\u062F\u0642\u06CC\u0642 \u0628\u0648\u062F \u0648 ".concat(round(loss), " \u0633\u0627\u0646\u062A\u06CC\u067E\u0627\u0648\u0646 \u0627\u0632 \u0628\u0631\u062A\u0631\u06CC \u0628\u0627\u0632\u06CC\u06A9\u0646 \u06A9\u0627\u0633\u062A.");
     } else if (loss < config.thresholds.mistakeMax) {
       quality = "mistake";
-      explanation = `این حرکت اشتباه بود و ${round(loss)} سانتیپاون از دید بازیکن از دست رفت.`;
+      explanation = "\u0627\u06CC\u0646 \u062D\u0631\u06A9\u062A \u0627\u0634\u062A\u0628\u0627\u0647 \u0628\u0648\u062F \u0648 ".concat(round(loss), " \u0633\u0627\u0646\u062A\u06CC\u067E\u0627\u0648\u0646 \u0627\u0632 \u062F\u06CC\u062F \u0628\u0627\u0632\u06CC\u06A9\u0646 \u0627\u0632 \u062F\u0633\u062A \u0631\u0641\u062A.");
     } else {
       quality = "blunder";
-      explanation = `این حرکت اشتباه بزرگ بود و ${round(loss)} سانتیپاون از برتری بازیکن از دست رفت.`;
+      explanation = "\u0627\u06CC\u0646 \u062D\u0631\u06A9\u062A \u0627\u0634\u062A\u0628\u0627\u0647 \u0628\u0632\u0631\u06AF \u0628\u0648\u062F \u0648 ".concat(round(loss), " \u0633\u0627\u0646\u062A\u06CC\u067E\u0627\u0648\u0646 \u0627\u0632 \u0628\u0631\u062A\u0631\u06CC \u0628\u0627\u0632\u06CC\u06A9\u0646 \u0627\u0632 \u062F\u0633\u062A \u0631\u0641\u062A.");
     }
     const notes = [];
     if (!depthOk && !isForced) {
-      notes.push("عمق تحلیل کمتر از حد انتظار بود؛ دستهبندی موقت است.");
+      notes.push("\u0639\u0645\u0642 \u062A\u062D\u0644\u06CC\u0644 \u06A9\u0645\u062A\u0631 \u0627\u0632 \u062D\u062F \u0627\u0646\u062A\u0638\u0627\u0631 \u0628\u0648\u062F\u061B \u062F\u0633\u062A\u0647\u0628\u0646\u062F\u06CC \u0645\u0648\u0642\u062A \u0627\u0633\u062A.");
     }
     if (!input.bestMove && !isForced) {
-      notes.push("پاسخ bestmove از موتور دریافت نشد؛ دستهبندی فقط براساس ارزیابی موجود است.");
+      notes.push("\u067E\u0627\u0633\u062E bestmove \u0627\u0632 \u0645\u0648\u062A\u0648\u0631 \u062F\u0631\u06CC\u0627\u0641\u062A \u0646\u0634\u062F\u061B \u062F\u0633\u062A\u0647\u0628\u0646\u062F\u06CC \u0641\u0642\u0637 \u0628\u0631\u0627\u0633\u0627\u0633 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0645\u0648\u062C\u0648\u062F \u0627\u0633\u062A.");
     }
-    if (notes.length > 0)
-      explanation = `${notes.join(" ")} ${explanation}`;
+    if (notes.length > 0) explanation = "".concat(notes.join(" "), " ").concat(explanation);
     return { quality, uncertain, explanation };
   }
 
@@ -5309,8 +5389,7 @@
   }
   function accuracyFor(moves, color) {
     const own = moves.filter((move) => move.color === color);
-    if (own.length === 0)
-      return 100;
+    if (own.length === 0) return 100;
     const total = own.reduce((sum, move) => {
       const loss = Number.isFinite(move.cpLoss) ? Math.max(0, move.cpLoss) : CLASSIFICATION_CONFIG.reportedLossCap;
       return sum + Math.min(CLASSIFICATION_CONFIG.accuracyLossCap, loss);
@@ -5334,33 +5413,28 @@
   }
 
   // src/storage/analysisRecord.ts
-  class AnalysisConflictError extends Error {
+  var AnalysisConflictError = class extends Error {
     constructor() {
-      super("تحلیل جدیدتر دیگری برای این بازی ذخیره شده است.");
+      super("\u062A\u062D\u0644\u06CC\u0644 \u062C\u062F\u06CC\u062F\u062A\u0631 \u062F\u06CC\u06AF\u0631\u06CC \u0628\u0631\u0627\u06CC \u0627\u06CC\u0646 \u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0634\u062F\u0647 \u0627\u0633\u062A.");
       this.name = "AnalysisConflictError";
     }
-  }
-  var MISMATCH_MESSAGES = {
-    signature: "نتیجه تحلیل مربوط به محتوای دیگری از این بازی است.",
-    settings: "نتیجه تحلیل با تنظیمات دیگری ایجاد شده است.",
-    engineVersion: "نتیجه تحلیل با نسخه دیگری از موتور ایجاد شده است."
   };
-
-  class AnalysisMismatchError extends Error {
-    reason;
-    constructor(reason, message = MISMATCH_MESSAGES[reason]) {
-      super(message);
-      this.reason = reason;
+  var MISMATCH_MESSAGES = {
+    signature: "\u0646\u062A\u06CC\u062C\u0647 \u062A\u062D\u0644\u06CC\u0644 \u0645\u0631\u0628\u0648\u0637 \u0628\u0647 \u0645\u062D\u062A\u0648\u0627\u06CC \u062F\u06CC\u06AF\u0631\u06CC \u0627\u0632 \u0627\u06CC\u0646 \u0628\u0627\u0632\u06CC \u0627\u0633\u062A.",
+    settings: "\u0646\u062A\u06CC\u062C\u0647 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627 \u062A\u0646\u0638\u06CC\u0645\u0627\u062A \u062F\u06CC\u06AF\u0631\u06CC \u0627\u06CC\u062C\u0627\u062F \u0634\u062F\u0647 \u0627\u0633\u062A.",
+    engineVersion: "\u0646\u062A\u06CC\u062C\u0647 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627 \u0646\u0633\u062E\u0647 \u062F\u06CC\u06AF\u0631\u06CC \u0627\u0632 \u0645\u0648\u062A\u0648\u0631 \u0627\u06CC\u062C\u0627\u062F \u0634\u062F\u0647 \u0627\u0633\u062A."
+  };
+  var AnalysisMismatchError = class extends Error {
+    constructor(reason, message2 = MISMATCH_MESSAGES[reason]) {
+      super(message2);
+      __publicField(this, "reason", reason);
       this.name = "AnalysisMismatchError";
     }
-  }
+  };
   function analysisMismatchReason(stored, expectedSignature, expectedSettings, expectedEngineVersion) {
-    if (stored.gameSignature !== expectedSignature)
-      return "signature";
-    if (settingsKey(stored.settings) !== settingsKey(expectedSettings))
-      return "settings";
-    if (stored.engineVersion !== expectedEngineVersion)
-      return "engineVersion";
+    if (stored.gameSignature !== expectedSignature) return "signature";
+    if (settingsKey(stored.settings) !== settingsKey(expectedSettings)) return "settings";
+    if (stored.engineVersion !== expectedEngineVersion) return "engineVersion";
     return null;
   }
 
@@ -5368,13 +5442,14 @@
   function clone(value) {
     return JSON.parse(JSON.stringify(value));
   }
-
-  class MemoryAnalysisStore {
-    records = new Map;
+  var MemoryAnalysisStore = class {
+    constructor() {
+      __publicField(this, "records", /* @__PURE__ */ new Map());
+    }
     async save(record) {
       const existing = this.records.get(record.gameId);
       if (existing && Date.parse(existing.createdAt) > Date.parse(record.createdAt)) {
-        throw new AnalysisConflictError;
+        throw new AnalysisConflictError();
       }
       this.records.set(record.gameId, clone(record));
       return clone(record);
@@ -5389,56 +5464,58 @@
     async clear() {
       this.records.clear();
     }
-  }
+  };
 
   // src/storage/pgn.ts
-  class PgnValidationError extends Error {
-    constructor(message) {
-      super(message);
+  var PgnValidationError = class extends Error {
+    constructor(message2) {
+      super(message2);
       this.name = "PgnValidationError";
     }
-  }
-  var ALLOWED_RESULTS = new Set(["*", "1-0", "0-1", "1/2-1/2"]);
+  };
+  var ALLOWED_RESULTS = /* @__PURE__ */ new Set(["*", "1-0", "0-1", "1/2-1/2"]);
   function message(error) {
     return error instanceof Error ? error.message : String(error);
   }
   function todayAsPgnDate() {
-    return new Date().toISOString().slice(0, 10).replaceAll("-", ".");
+    return (/* @__PURE__ */ new Date()).toISOString().slice(0, 10).replace(/-/g, ".");
   }
   function clean(value) {
     return typeof value === "string" ? value.trim() : "";
   }
   function normalizeResult(value, strict) {
     const result = clean(value);
-    if (!result || result === "?")
-      return "*";
-    if (ALLOWED_RESULTS.has(result))
-      return result;
+    if (!result || result === "?") return "*";
+    if (ALLOWED_RESULTS.has(result)) return result;
     if (strict) {
-      throw new PgnValidationError("نتیجه بازی نامعتبر است. یکی از مقادیر 1-0، 0-1، 1/2-1/2 یا * انتخاب کنید.");
+      throw new PgnValidationError(
+        "\u0646\u062A\u06CC\u062C\u0647 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A. \u06CC\u06A9\u06CC \u0627\u0632 \u0645\u0642\u0627\u062F\u06CC\u0631 1-0\u060C 0-1\u060C 1/2-1/2 \u06CC\u0627 * \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F."
+      );
     }
     return "*";
   }
-  function parsePgn(pgn) {
-    if (typeof pgn !== "string" || !pgn.trim()) {
-      throw new PgnValidationError("فایل PGN خالی است.");
+  function parsePgn(pgn2) {
+    if (typeof pgn2 !== "string" || !pgn2.trim()) {
+      throw new PgnValidationError("\u0641\u0627\u06CC\u0644 PGN \u062E\u0627\u0644\u06CC \u0627\u0633\u062A.");
     }
-    const game = new ChessGame;
+    const game2 = new ChessGame();
     try {
-      game.importPgn(pgn);
+      game2.importPgn(pgn2);
     } catch (error) {
-      throw new PgnValidationError(`PGN نامعتبر است و قابل ثبت نیست. ${message(error)}`);
+      throw new PgnValidationError(
+        "PGN \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A \u0648 \u0642\u0627\u0628\u0644 \u062B\u0628\u062A \u0646\u06CC\u0633\u062A. ".concat(message(error))
+      );
     }
-    if (game.getHistory().length === 0) {
-      throw new PgnValidationError("PGN معتبر است اما هیچ حرکتی ندارد.");
+    if (game2.getHistory().length === 0) {
+      throw new PgnValidationError("PGN \u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A \u0627\u0645\u0627 \u0647\u06CC\u0686 \u062D\u0631\u06A9\u062A\u06CC \u0646\u062F\u0627\u0631\u062F.");
     }
-    return game;
+    return game2;
   }
   function validateResult(result) {
     return normalizeResult(result, true);
   }
-  function payloadFromGame(game, overrides = {}, strictResult = false) {
-    const original = game.getHeaders();
+  function payloadFromGame(game2, overrides = {}, strictResult = false) {
+    const original = game2.getHeaders();
     const date = clean(overrides.date) || original.Date || todayAsPgnDate();
     const fields = {
       Event: clean(overrides.event) || original.Event || "ChessAI",
@@ -5446,41 +5523,43 @@
       Date: date === "????.??.??" ? todayAsPgnDate() : date,
       White: clean(overrides.white) || original.White || "?",
       Black: clean(overrides.black) || original.Black || "?",
-      Result: normalizeResult(overrides.result === undefined ? original.Result : overrides.result, strictResult)
+      Result: normalizeResult(
+        overrides.result === void 0 ? original.Result : overrides.result,
+        strictResult
+      )
     };
     for (const [key, value] of Object.entries(fields)) {
-      game.setHeader(key, value);
+      game2.setHeader(key, value);
     }
-    const moves = game.getHistory();
+    const moves = game2.getHistory();
     return {
-      pgn: game.exportFullPgn(),
-      fen: game.getFen(),
-      startFen: game.snapshot().startFen,
+      pgn: game2.exportFullPgn(),
+      fen: game2.getFen(),
+      startFen: game2.snapshot().startFen,
       moves,
-      headers: game.getHeaders(),
+      headers: game2.getHeaders(),
       white: fields.White,
       black: fields.Black,
       result: fields.Result,
       moveCount: moves.length
     };
   }
-  function payloadFromPgn(pgn) {
-    return payloadFromGame(parsePgn(pgn));
+  function payloadFromPgn(pgn2) {
+    return payloadFromGame(parsePgn(pgn2));
   }
   function sameMoves(a, b) {
-    if (a.length !== b.length)
-      return false;
+    if (a.length !== b.length) return false;
     return a.every((move, index) => {
+      var _a2, _b;
       const other = b[index];
-      return other !== undefined && move.uci === other.uci && move.from === other.from && move.to === other.to && (move.promotion ?? "") === (other.promotion ?? "");
+      return other !== void 0 && move.uci === other.uci && move.from === other.from && move.to === other.to && ((_a2 = move.promotion) != null ? _a2 : "") === ((_b = other.promotion) != null ? _b : "");
     });
   }
 
   // src/server/gameAnalysisService.ts
   function clamp2(value, fallback, min, max) {
     const n = Number(value);
-    if (!Number.isFinite(n))
-      return fallback;
+    if (!Number.isFinite(n)) return fallback;
     return Math.max(min, Math.min(max, Math.round(n)));
   }
   function sideToMove(fen) {
@@ -5495,7 +5574,7 @@
     return index >= 0 ? positionCommand.slice(index + marker.length) : "";
   }
   function analysisKeyOf(gameId, signature) {
-    return `${gameId ?? ""}\x00${signature ?? ""}`;
+    return "".concat(gameId != null ? gameId : "", "\0").concat(signature != null ? signature : "");
   }
   var EMPTY_PROGRESS = {
     jobId: null,
@@ -5508,37 +5587,36 @@
     error: null,
     result: null
   };
-
-  class GameAnalysisService {
-    analysis;
-    store;
-    cache;
-    progress = { ...EMPTY_PROGRESS };
-    jobId = null;
-    cancelled = false;
-    currentGameId = null;
-    gameVerifier = null;
+  var GameAnalysisService = class {
+    constructor(analysis2, store = new MemoryAnalysisStore(), cache = new FenCache()) {
+      __publicField(this, "analysis", analysis2);
+      __publicField(this, "store", store);
+      __publicField(this, "cache", cache);
+      __publicField(this, "progress", { ...EMPTY_PROGRESS });
+      __publicField(this, "jobId", null);
+      __publicField(this, "cancelled", false);
+      __publicField(this, "currentGameId", null);
+      /** Optional server-side guard: the saved game must still match the job. */
+      __publicField(this, "gameVerifier", null);
+    }
+    /** Wired by the server to GameStore; never supplied by a client. */
     setGameVerifier(verifier) {
       this.gameVerifier = verifier;
-    }
-    constructor(analysis, store = new MemoryAnalysisStore, cache = new FenCache) {
-      this.analysis = analysis;
-      this.store = store;
-      this.cache = cache;
     }
     status() {
       return { ...this.progress };
     }
     async start(input) {
-      let game;
+      var _a2, _b;
+      let game2;
       try {
-        game = parsePgn(input.pgn);
+        game2 = parsePgn(input.pgn);
       } catch (error) {
         return { ok: false, error: errorMessage2(error) };
       }
-      const moves = game.getHistory();
+      const moves = game2.getHistory();
       if (moves.length === 0) {
-        return { ok: false, error: "این بازی هیچ حرکتی برای تحلیل ندارد." };
+        return { ok: false, error: "\u0627\u06CC\u0646 \u0628\u0627\u0632\u06CC \u0647\u06CC\u0686 \u062D\u0631\u06A9\u062A\u06CC \u0628\u0631\u0627\u06CC \u062A\u062D\u0644\u06CC\u0644 \u0646\u062F\u0627\u0631\u062F." };
       }
       let settings;
       try {
@@ -5550,12 +5628,13 @@
         this.cancelled = true;
         try {
           await this.analysis.stop();
-        } catch {}
+        } catch (e) {
+        }
       }
       const jobId = randomId();
       this.jobId = jobId;
       this.cancelled = false;
-      this.currentGameId = input.gameId ?? null;
+      this.currentGameId = (_a2 = input.gameId) != null ? _a2 : null;
       this.progress = {
         jobId,
         active: true,
@@ -5567,14 +5646,13 @@
         error: null,
         result: null
       };
-      this.run(jobId, game, moves, settings, input.gameId ?? null, input.gameSignature);
+      void this.run(jobId, game2, moves, settings, (_b = input.gameId) != null ? _b : null, input.gameSignature);
       return { ok: true, jobId, settings };
     }
+    /** Cancel the active job. A gameId limits cancellation to that game. */
     async stop(gameId) {
-      if (gameId && this.currentGameId !== gameId)
-        return false;
-      if (!this.progress.active)
-        return false;
+      if (gameId && this.currentGameId !== gameId) return false;
+      if (!this.progress.active) return false;
       this.cancelled = true;
       this.cache.clear();
       this.progress = {
@@ -5587,12 +5665,13 @@
       };
       try {
         await this.analysis.stop();
-      } catch {}
+      } catch (e) {
+      }
       return true;
     }
+    /** Used when a saved game is deleted or the UI switches games. */
     clear(gameId) {
-      if (gameId && this.currentGameId !== gameId)
-        return;
+      if (gameId && this.currentGameId !== gameId) return;
       this.cancelled = true;
       this.jobId = null;
       this.currentGameId = null;
@@ -5602,22 +5681,27 @@
     async loadForGame(gameId, gameSignature, settings) {
       const stored = await this.store.get(gameId);
       if (!stored) {
-        throw new Error("تحلیل ذخیرهای برای این بازی یافت نشد.");
+        throw new Error("\u062A\u062D\u0644\u06CC\u0644 \u0630\u062E\u06CC\u0631\u0647\u0627\u06CC \u0628\u0631\u0627\u06CC \u0627\u06CC\u0646 \u0628\u0627\u0632\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F.");
       }
       const version = await this.analysis.engineVersion();
-      const reason = analysisMismatchReason(stored, gameSignature, settings ?? stored.settings, version);
-      if (reason)
-        throw new AnalysisMismatchError(reason);
+      const reason = analysisMismatchReason(
+        stored,
+        gameSignature,
+        settings != null ? settings : stored.settings,
+        version
+      );
+      if (reason) throw new AnalysisMismatchError(reason);
       return stored;
     }
     resolveSettings(input) {
+      var _a2;
       const base = settingsForMode(input.mode);
-      const override = input.settings ?? {};
+      const override = (_a2 = input.settings) != null ? _a2 : {};
       return {
         mode: base.mode,
         algorithmVersion: base.algorithmVersion,
         depth: clamp2(override.depth, base.depth, 1, 40),
-        movetime: clamp2(override.movetime, base.movetime, 300, 3000),
+        movetime: clamp2(override.movetime, base.movetime, 300, 3e3),
         threads: clamp2(override.threads, base.threads, 1, 4),
         hash: clamp2(override.hash, base.hash, 16, 256)
       };
@@ -5627,9 +5711,15 @@
     }
     async evaluate(position, settings, engineVersion, gameKey) {
       const historyKey = historyKeyOf(position.uciPositionCommand);
-      const cached = this.cache.get(position.fen, settings, engineVersion, settings.depth, historyKey, gameKey);
-      if (cached)
-        return cached;
+      const cached = this.cache.get(
+        position.fen,
+        settings,
+        engineVersion,
+        settings.depth,
+        historyKey,
+        gameKey
+      );
+      if (cached) return cached;
       const result = await this.analysis.analyzeExact({
         positionCommand: position.uciPositionCommand,
         fen: position.fen,
@@ -5640,45 +5730,61 @@
       });
       const line = result.lines[0];
       if (!line) {
-        throw new Error("موتور هیچ ارزیابی معتبری برای این موقعیت ارسال نکرد.");
+        throw new Error("\u0645\u0648\u062A\u0648\u0631 \u0647\u06CC\u0686 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0645\u0639\u062A\u0628\u0631\u06CC \u0628\u0631\u0627\u06CC \u0627\u06CC\u0646 \u0645\u0648\u0642\u0639\u06CC\u062A \u0627\u0631\u0633\u0627\u0644 \u0646\u06A9\u0631\u062F.");
       }
-      const stored = this.cache.set(position.fen, settings, engineVersion, {
-        score: line.score,
-        bestmove: result.bestmove,
-        pv: line.pv,
-        depth: result.depth,
-        elapsedMs: result.elapsedMs
-      }, historyKey, gameKey);
+      const stored = this.cache.set(
+        position.fen,
+        settings,
+        engineVersion,
+        {
+          score: line.score,
+          bestmove: result.bestmove,
+          pv: line.pv,
+          depth: result.depth,
+          elapsedMs: result.elapsedMs
+        },
+        historyKey,
+        gameKey
+      );
       if (!stored) {
-        throw new Error("FEN تحلیل نامعتبر بود.");
+        throw new Error("FEN \u062A\u062D\u0644\u06CC\u0644 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0628\u0648\u062F.");
       }
       return stored;
     }
-    async run(jobId, game, moves, settings, gameId, gameSignature) {
+    async run(jobId, game2, moves, settings, gameId, gameSignature) {
       try {
         const engineVersion = await this.analysis.engineVersion();
-        if (!this.isCurrent(jobId))
-          return;
+        if (!this.isCurrent(jobId)) return;
         this.cache.clear();
         let saved = false;
         let saveError = null;
         const gameKey = analysisKeyOf(gameId, gameSignature);
         const analyses = [];
-        for (let i = 0;i < moves.length; i++) {
-          if (!this.isCurrent(jobId))
-            return;
+        for (let i = 0; i < moves.length; i++) {
+          if (!this.isCurrent(jobId)) return;
           const move = moves[i];
-          game.goToPly(i);
-          const before = await this.evaluate(game.getEnginePosition(), settings, engineVersion, gameKey);
+          game2.goToPly(i);
+          const before = await this.evaluate(
+            game2.getEnginePosition(),
+            settings,
+            engineVersion,
+            gameKey
+          );
           const beforeFen = before.fen;
-          const legalMoveCount = game.snapshot().legalMoves.length;
-          if (!this.isCurrent(jobId))
-            return;
-          game.goToPly(i + 1);
-          const after = await this.evaluate(game.getEnginePosition(), settings, engineVersion, gameKey);
-          if (!this.isCurrent(jobId))
-            return;
-          const beforeWhite = toWhiteScore(before.score, sideToMove(beforeFen));
+          const legalMoveCount = game2.snapshot().legalMoves.length;
+          if (!this.isCurrent(jobId)) return;
+          game2.goToPly(i + 1);
+          const after = await this.evaluate(
+            game2.getEnginePosition(),
+            settings,
+            engineVersion,
+            gameKey
+          );
+          if (!this.isCurrent(jobId)) return;
+          const beforeWhite = toWhiteScore(
+            before.score,
+            sideToMove(beforeFen)
+          );
           const afterWhite = toWhiteScore(after.score, sideToMove(after.fen));
           const loss = centipawnLoss(beforeWhite, afterWhite, move.color);
           const pv = before.bestmove && before.pv[0] !== before.bestmove ? [before.bestmove, ...before.pv] : before.pv;
@@ -5722,7 +5828,7 @@
           };
         }
         if (analyses.length !== moves.length) {
-          throw new Error("تحلیل بازی کامل نشد؛ نتیجهای ثبت نشد.");
+          throw new Error("\u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC \u06A9\u0627\u0645\u0644 \u0646\u0634\u062F\u061B \u0646\u062A\u06CC\u062C\u0647\u0627\u06CC \u062B\u0628\u062A \u0646\u0634\u062F.");
         }
         const result = {
           gameId,
@@ -5730,7 +5836,7 @@
           engineVersion,
           moves: analyses,
           summary: summarizeMoves(analyses),
-          createdAt: new Date().toISOString()
+          createdAt: (/* @__PURE__ */ new Date()).toISOString()
         };
         if (gameId && gameSignature) {
           const record = {
@@ -5739,25 +5845,21 @@
             gameSignature
           };
           const stillCurrent = this.gameVerifier ? await this.gameVerifier(gameId, gameSignature) : true;
-          if (!this.isCurrent(jobId))
-            return;
+          if (!this.isCurrent(jobId)) return;
           if (!stillCurrent) {
-            saveError = "بازی در حین تحلیل تغییر کرد؛ نتیجه قدیمی ذخیره نشد.";
+            saveError = "\u0628\u0627\u0632\u06CC \u062F\u0631 \u062D\u06CC\u0646 \u062A\u062D\u0644\u06CC\u0644 \u062A\u063A\u06CC\u06CC\u0631 \u06A9\u0631\u062F\u061B \u0646\u062A\u06CC\u062C\u0647 \u0642\u062F\u06CC\u0645\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0646\u0634\u062F.";
           } else {
             try {
-              if (!this.isCurrent(jobId))
-                return;
+              if (!this.isCurrent(jobId)) return;
               await this.store.save(record);
               saved = true;
             } catch (error) {
-              if (!this.isCurrent(jobId))
-                return;
-              saveError = `نتیجه تحلیل ذخیره نشد: ${errorMessage2(error)}`;
+              if (!this.isCurrent(jobId)) return;
+              saveError = "\u0646\u062A\u06CC\u062C\u0647 \u062A\u062D\u0644\u06CC\u0644 \u0630\u062E\u06CC\u0631\u0647 \u0646\u0634\u062F: ".concat(errorMessage2(error));
             }
           }
         }
-        if (!this.isCurrent(jobId))
-          return;
+        if (!this.isCurrent(jobId)) return;
         this.progress = {
           ...this.progress,
           active: false,
@@ -5767,8 +5869,7 @@
           result
         };
       } catch (error) {
-        if (!this.isCurrent(jobId))
-          return;
+        if (!this.isCurrent(jobId)) return;
         this.progress = {
           ...this.progress,
           active: false,
@@ -5779,14 +5880,17 @@
         };
       }
     }
-  }
+  };
 
   // src/shared/playStrength.ts
   var PLAY_LEVEL_MIN = 400;
   var PLAY_LEVEL_MAX = 3150;
   var PLAY_LEVEL_STEP = 50;
   var PLAY_MULTIPV = 16;
-  var PLAY_LEVELS = Array.from({ length: (PLAY_LEVEL_MAX - PLAY_LEVEL_MIN) / PLAY_LEVEL_STEP + 1 }, (_, index) => PLAY_LEVEL_MIN + index * PLAY_LEVEL_STEP);
+  var PLAY_LEVELS = Array.from(
+    { length: (PLAY_LEVEL_MAX - PLAY_LEVEL_MIN) / PLAY_LEVEL_STEP + 1 },
+    (_, index) => PLAY_LEVEL_MIN + index * PLAY_LEVEL_STEP
+  );
   function isPlayLevel(value) {
     return value === "max" || typeof value === "number" && Number.isInteger(value) && value >= PLAY_LEVEL_MIN && value <= PLAY_LEVEL_MAX && (value - PLAY_LEVEL_MIN) % PLAY_LEVEL_STEP === 0;
   }
@@ -5797,72 +5901,75 @@
     const n = Math.max(2, candidateCount);
     const uniform = 1 / n;
     const canonicalUniform = 1 / PLAY_MULTIPV;
-    const q = Math.max(0, Math.min(1, (targetProbability(level) - canonicalUniform) / (1 - canonicalUniform)));
+    const q = Math.max(
+      0,
+      Math.min(1, (targetProbability(level) - canonicalUniform) / (1 - canonicalUniform))
+    );
     return uniform + q * (1 - uniform);
   }
   function probabilityOfBest(deltas, temperature) {
     let total = 0;
-    for (const delta of deltas)
-      total += Math.exp(-delta / temperature);
+    for (const delta of deltas) total += Math.exp(-delta / temperature);
     return 1 / total;
   }
   function solveTemperatureForDeltas(deltas, wanted) {
     let low = 0.01;
     let high = 1e5;
-    for (let iteration = 0;iteration < 200; iteration++) {
+    for (let iteration = 0; iteration < 200; iteration++) {
       const middle = (low + high) / 2;
-      if (probabilityOfBest(deltas, middle) > wanted)
-        low = middle;
-      else
-        high = middle;
+      if (probabilityOfBest(deltas, middle) > wanted) low = middle;
+      else high = middle;
     }
     return Math.sqrt(low * high);
   }
-  function candidateValue(score, sideToMove) {
-    return comparableForSide(score, sideToMove);
+  function candidateValue(score, sideToMove2) {
+    return comparableForSide(score, sideToMove2);
   }
   function isPlayCandidate(candidate) {
     return typeof candidate.uci === "string" && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(candidate.uci) && Array.isArray(candidate.pv) && candidate.pv.length > 0 && Number.isFinite(candidateValue(candidate.score, "w")) && Number.isInteger(candidate.multipv);
   }
-  function selectPlayMove(candidates, level, sideToMove, bestmove, random = Math.random) {
-    const clean = candidates.filter(isPlayCandidate);
-    if (clean.length === 0)
-      return null;
+  function selectPlayMove(candidates, level, sideToMove2, bestmove, random = Math.random) {
+    const clean2 = candidates.filter(isPlayCandidate);
+    if (clean2.length === 0) return null;
     if (level === "max") {
-      if (!bestmove)
-        return null;
-      const byUci = new Map(clean.map((item) => [item.uci, item]));
+      if (!bestmove) return null;
+      const byUci = new Map(clean2.map((item) => [item.uci, item]));
       const chosenCandidate = byUci.get(bestmove);
-      const ranked = clean.map((item) => ({
+      const ranked = clean2.map((item) => ({
         ...item,
-        value: candidateValue(item.score, sideToMove),
+        value: candidateValue(item.score, sideToMove2),
         weight: 0
       })).sort((a, b) => b.value - a.value);
-      const rest = ranked.filter((item) => item.uci !== bestmove);
+      const rest2 = ranked.filter((item) => item.uci !== bestmove);
       const first = chosenCandidate ? [
         {
           ...chosenCandidate,
-          value: candidateValue(chosenCandidate.score, sideToMove),
+          value: candidateValue(chosenCandidate.score, sideToMove2),
           weight: 1
         }
       ] : [];
-      const ordered = [...first, ...rest].slice(0, 3);
+      const ordered2 = [...first, ...rest2].slice(0, 3);
       return {
         chosen: bestmove,
-        ranked: ordered,
-        arrows: [bestmove, ...rest.map((item) => item.uci)].slice(0, 3),
+        ranked: ordered2,
+        arrows: [bestmove, ...rest2.map((item) => item.uci)].slice(0, 3),
         pBestActual: chosenCandidate ? 1 : 0,
         temperature: null
       };
     }
-    const valued = clean.map((item) => ({
+    const valued = clean2.map((item) => ({
       ...item,
-      value: candidateValue(item.score, sideToMove),
+      value: candidateValue(item.score, sideToMove2),
       weight: 0
     })).sort((a, b) => b.value - a.value);
     const top = valued[0].value;
-    const deltas = valued.map((item) => Math.max(0, Math.min(2000, top - item.value)));
-    const effectiveTemperature = solveTemperatureForDeltas(deltas, normalizedTarget(level, clean.length));
+    const deltas = valued.map(
+      (item) => Math.max(0, Math.min(2e3, top - item.value))
+    );
+    const effectiveTemperature = solveTemperatureForDeltas(
+      deltas,
+      normalizedTarget(level, clean2.length)
+    );
     const weights = deltas.map((delta) => Math.exp(-delta / effectiveTemperature));
     const total = weights.reduce((sum, weight) => sum + weight, 0);
     valued.forEach((item, index) => {
@@ -5870,7 +5977,7 @@
     });
     let roll = Math.min(0.999999, Math.max(0, random())) * total;
     let chosenIndex = valued.length - 1;
-    for (let index = 0;index < valued.length; index++) {
+    for (let index = 0; index < valued.length; index++) {
       roll -= weights[index];
       if (roll <= 0) {
         chosenIndex = index;
@@ -5914,51 +6021,48 @@
     return error instanceof Error ? error.message : String(error);
   }
   function positionFrom(input) {
+    var _a2;
     const fen = validateFenInput(input.fen);
     const chess = new Chess(fen);
-    const moves = validateMoveListInput(input.moves ?? [], fen);
+    const moves = validateMoveListInput((_a2 = input.moves) != null ? _a2 : [], fen);
     for (const uci of moves) {
       chess.move({
         from: uci.slice(0, 2),
         to: uci.slice(2, 4),
-        promotion: uci.length === 5 ? uci[4] : undefined
+        promotion: uci.length === 5 ? uci[4] : void 0
       });
     }
     const legalCount = chess.moves({ verbose: true }).length;
     if (legalCount === 0) {
-      throw new Error("هیچ حرکت قانونی در این موقعیت وجود ندارد.");
+      throw new Error("\u0647\u06CC\u0686 \u062D\u0631\u06A9\u062A \u0642\u0627\u0646\u0648\u0646\u06CC \u062F\u0631 \u0627\u06CC\u0646 \u0645\u0648\u0642\u0639\u06CC\u062A \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F.");
     }
-    const tail = moves.length > 0 ? ` moves ${moves.join(" ")}` : "";
+    const tail = moves.length > 0 ? " moves ".concat(moves.join(" ")) : "";
     return {
       currentFen: chess.fen(),
       moves,
-      command: `position fen ${fen}${tail}`,
+      command: "position fen ".concat(fen).concat(tail),
       sideToMove: chess.turn(),
       legalCount
     };
   }
-
-  class PlayService {
-    analysis;
-    safetyMs;
-    status = { ...EMPTY_STATUS };
-    jobId = null;
-    cancelled = false;
-    lastTop = [];
-    stableStreak = 0;
-    constructor(analysis, safetyMs = DEFAULT_SAFETY_MS) {
-      this.analysis = analysis;
-      this.safetyMs = safetyMs;
+  var PlayService = class {
+    constructor(analysis2, safetyMs = DEFAULT_SAFETY_MS) {
+      __publicField(this, "analysis", analysis2);
+      __publicField(this, "safetyMs", safetyMs);
+      __publicField(this, "status", { ...EMPTY_STATUS });
+      __publicField(this, "jobId", null);
+      __publicField(this, "cancelled", false);
+      __publicField(this, "lastTop", []);
+      __publicField(this, "stableStreak", 0);
     }
     getStatus() {
       return { ...this.status };
     }
     async start(input) {
       if (!isPlayLevel(input.level)) {
-        return { ok: false, error: "سطح قدرت نامعتبر است." };
+        return { ok: false, error: "\u0633\u0637\u062D \u0642\u062F\u0631\u062A \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A." };
       }
-      if (this.status.active)
-        await this.stop();
+      if (this.status.active) await this.stop();
       let position;
       try {
         position = positionFrom(input);
@@ -5966,7 +6070,7 @@
         return { ok: false, error: errorMessage3(error) };
       }
       await this.analysis.stop();
-      const jobId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      const jobId = "".concat(Date.now(), "-").concat(Math.random().toString(36).slice(2));
       this.jobId = jobId;
       this.cancelled = false;
       this.lastTop = [];
@@ -5989,10 +6093,14 @@
         multipv,
         safetyMs: this.safetyMs,
         onCompleteBatch: (batch) => {
-          if (this.jobId !== jobId || this.cancelled)
-            return false;
+          if (this.jobId !== jobId || this.cancelled) return false;
           this.status = { ...this.status, processed: this.status.processed + 1 };
-          const top = [...batch].sort((a, b) => this.scoreNumber(b, position.sideToMove) - this.scoreNumber(a, position.sideToMove) || b.depth - a.depth).slice(0, 3).map((item) => item.pv[0] ?? "");
+          const top = [...batch].sort(
+            (a, b) => this.scoreNumber(b, position.sideToMove) - this.scoreNumber(a, position.sideToMove) || b.depth - a.depth
+          ).slice(0, 3).map((item) => {
+            var _a2;
+            return (_a2 = item.pv[0]) != null ? _a2 : "";
+          });
           if (top.length === 3 && top.every((uci, index) => uci === this.lastTop[index])) {
             this.stableStreak++;
           } else {
@@ -6002,21 +6110,25 @@
           return this.status.processed >= MIN_COMPLETE_BATCHES && this.stableStreak >= STABLE_BATCHES;
         }
       });
-      search.then((response) => {
-        if (this.jobId === jobId)
-          this.finish(position, input.level, response);
-      }, (error) => {
-        if (this.jobId === jobId)
-          this.fail(errorMessage3(error));
-      });
+      void search.then(
+        (response) => {
+          if (this.jobId === jobId) void this.finish(position, input.level, response);
+        },
+        (error) => {
+          if (this.jobId === jobId) this.fail(errorMessage3(error));
+        }
+      );
       return { ok: true, jobId };
     }
-    scoreNumber(line, sideToMove) {
-      return comparableForSide(line.score, sideToMove);
+    /**
+     * Ranking-only number, never a displayed score. Delegates to the single
+     * sign-preserving conversion so a losing mate cannot outrank a winning one.
+     */
+    scoreNumber(line, sideToMove2) {
+      return comparableForSide(line.score, sideToMove2);
     }
     async stop() {
-      if (!this.status.active)
-        return false;
+      if (!this.status.active) return false;
       this.cancelled = true;
       this.status = {
         ...this.status,
@@ -6029,13 +6141,13 @@
       await this.analysis.stop();
       return true;
     }
-    fail(message) {
+    fail(message2) {
       this.status = {
         ...this.status,
         active: false,
         done: true,
         stable: false,
-        error: message,
+        error: message2,
         result: {
           chosen: null,
           arrows: [],
@@ -6045,24 +6157,32 @@
           level: "max",
           bestmove: null,
           iterations: this.status.processed,
-          error: message,
+          error: message2,
           safetyStopped: false
         }
       };
     }
     async finish(position, level, response) {
+      var _a2, _b, _c, _d;
       let selection = null;
-      let finalError = response.lines.length > 0 ? null : "هیچ بستهٔ کامل تحلیل یافت نشد.";
+      let finalError = response.lines.length > 0 ? null : "\u0647\u06CC\u0686 \u0628\u0633\u062A\u0647\u0654 \u06A9\u0627\u0645\u0644 \u062A\u062D\u0644\u06CC\u0644 \u06CC\u0627\u0641\u062A \u0646\u0634\u062F.";
       if (!finalError) {
-        const candidates = response.lines.map((item) => ({
-          uci: item.pv[0] ?? "",
-          score: item.score,
-          pv: item.pv,
-          multipv: item.multipv
-        }));
-        selection = selectPlayMove(candidates, level, position.sideToMove, response.bestmove);
-        if (!selection)
-          finalError = "هیچ کاندیدای قانونی معتبری یافت نشد.";
+        const candidates = response.lines.map((item) => {
+          var _a3;
+          return {
+            uci: (_a3 = item.pv[0]) != null ? _a3 : "",
+            score: item.score,
+            pv: item.pv,
+            multipv: item.multipv
+          };
+        });
+        selection = selectPlayMove(
+          candidates,
+          level,
+          position.sideToMove,
+          response.bestmove
+        );
+        if (!selection) finalError = "\u0647\u06CC\u0686 \u06A9\u0627\u0646\u062F\u06CC\u062F\u0627\u06CC \u0642\u0627\u0646\u0648\u0646\u06CC \u0645\u0639\u062A\u0628\u0631\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F.";
       }
       if (selection) {
         try {
@@ -6071,10 +6191,10 @@
           chess.move({
             from: uci.slice(0, 2),
             to: uci.slice(2, 4),
-            promotion: uci.length === 5 ? uci[4] : undefined
+            promotion: uci.length === 5 ? uci[4] : void 0
           });
-        } catch {
-          finalError = "حرکت انتخابشده قانونی نبود؛ اجرا نشد.";
+        } catch (e) {
+          finalError = "\u062D\u0631\u06A9\u062A \u0627\u0646\u062A\u062E\u0627\u0628\u0634\u062F\u0647 \u0642\u0627\u0646\u0648\u0646\u06CC \u0646\u0628\u0648\u062F\u061B \u0627\u062C\u0631\u0627 \u0646\u0634\u062F.";
           selection = null;
         }
       }
@@ -6085,11 +6205,11 @@
         stable: response.stable && !this.cancelled,
         error: finalError,
         result: {
-          chosen: selection?.chosen ?? null,
-          arrows: selection?.arrows ?? [],
+          chosen: (_a2 = selection == null ? void 0 : selection.chosen) != null ? _a2 : null,
+          arrows: (_b = selection == null ? void 0 : selection.arrows) != null ? _b : [],
           stable: response.stable && !this.cancelled,
-          pBestActual: selection?.pBestActual ?? null,
-          temperature: selection?.temperature ?? null,
+          pBestActual: (_c = selection == null ? void 0 : selection.pBestActual) != null ? _c : null,
+          temperature: (_d = selection == null ? void 0 : selection.temperature) != null ? _d : null,
           level,
           bestmove: response.bestmove,
           iterations: response.iterations,
@@ -6098,16 +6218,16 @@
         }
       };
     }
+    /** No engine to close: the shared AnalysisService owns it. */
     async close() {
-      if (this.status.active)
-        await this.stop();
+      if (this.status.active) await this.stop();
       this.status = { ...EMPTY_STATUS };
       this.jobId = null;
       this.cancelled = false;
       this.lastTop = [];
       this.stableStreak = 0;
     }
-  }
+  };
 
   // src/engine/tauriEngineTransport.ts
   var EVENTS = {
@@ -6116,8 +6236,7 @@
     exit: "engine://exit"
   };
   function isLinePayload(value) {
-    if (typeof value !== "object" || value === null)
-      return false;
+    if (typeof value !== "object" || value === null) return false;
     const payload = value;
     return typeof payload.id === "number" && typeof payload.line === "string";
   }
@@ -6129,7 +6248,8 @@
     let killed = false;
     const pending = [];
     const unlisteners = [];
-    let settleExit = () => {};
+    let settleExit = () => {
+    };
     const exited = new Promise((resolve) => {
       settleExit = resolve;
     });
@@ -6137,8 +6257,9 @@
       while (unlisteners.length > 0) {
         const unlisten = unlisteners.pop();
         try {
-          unlisten?.();
-        } catch {}
+          unlisten == null ? void 0 : unlisten();
+        } catch (e) {
+        }
       }
       settleExit();
     };
@@ -6147,30 +6268,35 @@
     });
     const ready = (async () => {
       try {
-        unlisteners.push(await bridge.listen(EVENTS.line, (event) => {
-          if (id !== null && isSameEngine(event.payload, id) && isLinePayload(event.payload)) {
-            handlers.onLine(event.payload.line);
-          }
-        }));
-        unlisteners.push(await bridge.listen(EVENTS.stderr, (event) => {
-          if (id !== null && isSameEngine(event.payload, id) && isLinePayload(event.payload)) {
-            handlers.onStderrLine(event.payload.line);
-          }
-        }));
-        unlisteners.push(await bridge.listen(EVENTS.exit, (event) => {
-          if (id !== null && isSameEngine(event.payload, id))
-            cleanup();
-        }));
+        unlisteners.push(
+          await bridge.listen(EVENTS.line, (event) => {
+            if (id !== null && isSameEngine(event.payload, id) && isLinePayload(event.payload)) {
+              handlers.onLine(event.payload.line);
+            }
+          })
+        );
+        unlisteners.push(
+          await bridge.listen(EVENTS.stderr, (event) => {
+            if (id !== null && isSameEngine(event.payload, id) && isLinePayload(event.payload)) {
+              handlers.onStderrLine(event.payload.line);
+            }
+          })
+        );
+        unlisteners.push(
+          await bridge.listen(EVENTS.exit, (event) => {
+            if (id !== null && isSameEngine(event.payload, id)) cleanup();
+          })
+        );
         id = await bridge.invoke("engine_spawn", { path });
       } catch (error) {
         handlers.onError(error instanceof Error ? error : new Error(String(error)));
         cleanup();
         return;
       }
-      for (const command of pending.splice(0))
-        writeNow(command);
+      for (const command of pending.splice(0)) void writeNow(command);
       if (killed) {
-        bridge.invoke("engine_kill", { id }).catch(() => {}).then(() => cleanup());
+        void bridge.invoke("engine_kill", { id }).catch(() => {
+        }).then(() => cleanup());
       }
     })();
     return {
@@ -6180,13 +6306,13 @@
           pending.push(command);
           return;
         }
-        writeNow(command);
+        void writeNow(command);
       },
       kill() {
         killed = true;
-        if (id === null)
-          return;
-        bridge.invoke("engine_kill", { id }).catch(() => {}).then(() => cleanup());
+        if (id === null) return;
+        void bridge.invoke("engine_kill", { id }).catch(() => {
+        }).then(() => cleanup());
       },
       waitForExit() {
         return ready.then(() => exited);
@@ -6199,30 +6325,36 @@
   function normalizePlayerColor(value) {
     return value === "b" ? "b" : "w";
   }
-  function squareFromViewIndex(index, playerColor) {
+  function squareFromViewIndex(index, playerColor2) {
+    var _a2;
     const safe = Number.isFinite(index) ? Math.max(0, Math.min(63, Math.floor(index))) : 0;
     const row = Math.floor(safe / 8);
     const column = safe % 8;
-    const rank = playerColor === "w" ? 8 - row : row + 1;
-    const file = BOARD_FILES[playerColor === "w" ? column : 7 - column] ?? "a";
-    return `${file}${rank}`;
+    const rank2 = playerColor2 === "w" ? 8 - row : row + 1;
+    const file2 = (_a2 = BOARD_FILES[playerColor2 === "w" ? column : 7 - column]) != null ? _a2 : "a";
+    return "".concat(file2).concat(rank2);
   }
-  function orderedSquares(playerColor) {
-    return Array.from({ length: 64 }, (_, index) => squareFromViewIndex(index, playerColor));
+  function orderedSquares(playerColor2) {
+    return Array.from(
+      { length: 64 },
+      (_, index) => squareFromViewIndex(index, playerColor2)
+    );
   }
-  function squareCenter(square, playerColor) {
-    const file = BOARD_FILES.indexOf(square[0] ?? "a");
-    const rank = Number(square[1] ?? "1");
-    const column = playerColor === "w" ? file : 7 - file;
-    const row = playerColor === "w" ? 8 - rank : rank - 1;
+  function squareCenter(square, playerColor2) {
+    var _a2, _b;
+    const file2 = BOARD_FILES.indexOf((_a2 = square[0]) != null ? _a2 : "a");
+    const rank2 = Number((_b = square[1]) != null ? _b : "1");
+    const column = playerColor2 === "w" ? file2 : 7 - file2;
+    const row = playerColor2 === "w" ? 8 - rank2 : rank2 - 1;
     return { x: column * 100 + 50, y: row * 100 + 50 };
   }
-  function coordinateFor(square, playerColor) {
-    const file = square[0] ?? "";
-    const rank = Number(square[1]);
+  function coordinateFor(square, playerColor2) {
+    var _a2;
+    const file2 = (_a2 = square[0]) != null ? _a2 : "";
+    const rank2 = Number(square[1]);
     return {
-      file: rank === (playerColor === "w" ? 1 : 8) ? file : null,
-      rank: file === (playerColor === "w" ? "a" : "h") ? String(rank) : null
+      file: rank2 === (playerColor2 === "w" ? 1 : 8) ? file2 : null,
+      rank: file2 === (playerColor2 === "w" ? "a" : "h") ? String(rank2) : null
     };
   }
   function boardOrientationFromRecord(record) {
@@ -6242,14 +6374,14 @@
   async function bodyOf(request) {
     try {
       const body = await request.json();
-      if (body && typeof body === "object" && !Array.isArray(body))
-        return body;
-    } catch {}
-    throw new PgnValidationError("درخواست ارسالشده نامعتبر است.");
+      if (body && typeof body === "object" && !Array.isArray(body)) return body;
+    } catch (e) {
+    }
+    throw new PgnValidationError("\u062F\u0631\u062E\u0648\u0627\u0633\u062A \u0627\u0631\u0633\u0627\u0644\u0634\u062F\u0647 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A.");
   }
   function savedInput(body) {
-    const game = parsePgn(body.pgn);
-    const payload = payloadFromGame(game, {
+    const game2 = parsePgn(body.pgn);
+    const payload = payloadFromGame(game2, {
       white: body.white,
       black: body.black,
       result: validateResult(body.result),
@@ -6258,9 +6390,8 @@
       date: body.date
     }, true);
     const moves = Array.isArray(body.moves) ? body.moves : payload.moves;
-    if (!sameMoves(moves, payload.moves))
-      throw new PgnValidationError("حرکات ارسالشده با PGN مطابقت ندارند.");
-    const clock = normalizeSavedClock(body.clock);
+    if (!sameMoves(moves, payload.moves)) throw new PgnValidationError("\u062D\u0631\u06A9\u0627\u062A \u0627\u0631\u0633\u0627\u0644\u0634\u062F\u0647 \u0628\u0627 PGN \u0645\u0637\u0627\u0628\u0642\u062A \u0646\u062F\u0627\u0631\u0646\u062F.");
+    const clock2 = normalizeSavedClock(body.clock);
     const result = {
       white: payload.white,
       black: payload.black,
@@ -6272,19 +6403,14 @@
       headers: payload.headers,
       playerColor: normalizePlayerColor(body.playerColor),
       ...body.boardOrientation === "w" || body.boardOrientation === "b" ? { boardOrientation: body.boardOrientation } : {},
-      ...clock ? { clock } : {}
+      ...clock2 ? { clock: clock2 } : {}
     };
     const name = normalizeGameName(body.name);
-    if (name)
-      result.name = name;
-    if (body.playMode === "pvp" || body.playMode === "ai")
-      result.playMode = body.playMode;
-    if (body.playHumanColor === "w" || body.playHumanColor === "b")
-      result.playHumanColor = body.playHumanColor;
-    if (isPlayLevel(body.playPlayerLevel))
-      result.playPlayerLevel = body.playPlayerLevel;
-    if (isPlayLevel(body.playOpponentLevel))
-      result.playOpponentLevel = body.playOpponentLevel;
+    if (name) result.name = name;
+    if (body.playMode === "pvp" || body.playMode === "ai") result.playMode = body.playMode;
+    if (body.playHumanColor === "w" || body.playHumanColor === "b") result.playHumanColor = body.playHumanColor;
+    if (isPlayLevel(body.playPlayerLevel)) result.playPlayerLevel = body.playPlayerLevel;
+    if (isPlayLevel(body.playOpponentLevel)) result.playOpponentLevel = body.playOpponentLevel;
     return result;
   }
   function createTauriApiClient(bridge) {
@@ -6297,89 +6423,80 @@
     });
     const games = new TauriGameStore(bridge);
     const analysisStore = new TauriAnalysisStore(bridge);
-    const analysis = new AnalysisService((path) => new UciEngine(path, (p, handlers) => createTauriEngineTransport(p, handlers, bridge)), () => enginePath ? { path: enginePath, source: "android-bundle" } : null);
-    const gameAnalysis = new GameAnalysisService(analysis, analysisStore);
-    gameAnalysis.setGameVerifier(async (id, signature) => (await games.get(id))?.signature === signature);
-    const play = new PlayService(analysis);
+    const analysis2 = new AnalysisService((path) => new UciEngine(path, (p, handlers) => createTauriEngineTransport(p, handlers, bridge)), () => enginePath ? { path: enginePath, source: "android-bundle" } : null);
+    const gameAnalysis = new GameAnalysisService(analysis2, analysisStore);
+    gameAnalysis.setGameVerifier(async (id, signature) => {
+      var _a2;
+      return ((_a2 = await games.get(id)) == null ? void 0 : _a2.signature) === signature;
+    });
+    const play = new PlayService(analysis2);
     return {
       async request(path, init = {}) {
+        var _a2, _b;
         await ready;
         const request = new Request(new URL(path, "http://app.local"), init);
         const url = new URL(request.url);
         const method = request.method.toUpperCase();
         const route = url.pathname;
         try {
-          if (route === "/api/status" && method === "GET")
-            return json(await analysis.status());
+          if (route === "/api/status" && method === "GET") return json(await analysis2.status());
           if (route === "/api/wake-lock/status" && method === "GET") {
             const available = "wakeLock" in navigator;
-            return json({ ok: true, wakeLock: { available, held: Boolean(wakeSentinel && !wakeSentinel.released), detail: available ? "قفل بیداری Android آماده است." : "این دستگاه قفل بیداری صفحه را پشتیبانی نمی‌کند." } });
+            return json({ ok: true, wakeLock: { available, held: Boolean(wakeSentinel && !wakeSentinel.released), detail: available ? "\u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC Android \u0622\u0645\u0627\u062F\u0647 \u0627\u0633\u062A." : "\u0627\u06CC\u0646 \u062F\u0633\u062A\u06AF\u0627\u0647 \u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC \u0635\u0641\u062D\u0647 \u0631\u0627 \u067E\u0634\u062A\u06CC\u0628\u0627\u0646\u06CC \u0646\u0645\u06CC\u200C\u06A9\u0646\u062F." } });
           }
           if (route === "/api/wake-lock/acquire" && method === "POST") {
             const manager = navigator.wakeLock;
-            if (!manager)
-              return json({ ok: true, wakeLock: { available: false, held: false, detail: "قفل بیداری در دسترس نیست؛ تحلیل ادامه دارد." } });
+            if (!manager) return json({ ok: true, wakeLock: { available: false, held: false, detail: "\u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0646\u06CC\u0633\u062A\u061B \u062A\u062D\u0644\u06CC\u0644 \u0627\u062F\u0627\u0645\u0647 \u062F\u0627\u0631\u062F." } });
             try {
               wakeSentinel = await manager.request("screen");
-              wakeSentinel.addEventListener?.("release", () => {
+              (_a2 = wakeSentinel.addEventListener) == null ? void 0 : _a2.call(wakeSentinel, "release", () => {
                 wakeSentinel = null;
               });
-              return json({ ok: true, wakeLock: { available: true, held: true, detail: "قفل بیداری Android فعال است." } });
+              return json({ ok: true, wakeLock: { available: true, held: true, detail: "\u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC Android \u0641\u0639\u0627\u0644 \u0627\u0633\u062A." } });
             } catch (error) {
-              return json({ ok: true, wakeLock: { available: true, held: false, detail: `قفل بیداری فعال نشد: ${errorText(error)}` } });
+              return json({ ok: true, wakeLock: { available: true, held: false, detail: "\u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC \u0641\u0639\u0627\u0644 \u0646\u0634\u062F: ".concat(errorText(error)) } });
             }
           }
           if (route === "/api/wake-lock/release" && method === "POST") {
-            if (wakeSentinel && !wakeSentinel.released)
-              await wakeSentinel.release();
+            if (wakeSentinel && !wakeSentinel.released) await wakeSentinel.release();
             wakeSentinel = null;
-            return json({ ok: true, wakeLock: { available: "wakeLock" in navigator, held: false, detail: "قفل بیداری آزاد شد." } });
+            return json({ ok: true, wakeLock: { available: "wakeLock" in navigator, held: false, detail: "\u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC \u0622\u0632\u0627\u062F \u0634\u062F." } });
           }
           if (route === "/api/analyze" && method === "POST") {
             const b = await bodyOf(request);
-            return json(await analysis.analyze({ positionCommand: typeof b.positionCommand === "string" ? b.positionCommand : undefined, fen: typeof b.fen === "string" ? b.fen : undefined, moves: Array.isArray(b.moves) ? b.moves : undefined, movetime: b.movetime }));
+            return json(await analysis2.analyze({ positionCommand: typeof b.positionCommand === "string" ? b.positionCommand : void 0, fen: typeof b.fen === "string" ? b.fen : void 0, moves: Array.isArray(b.moves) ? b.moves : void 0, movetime: b.movetime }));
           }
           if (route === "/api/stop" && method === "POST") {
-            await analysis.stop();
+            await analysis2.stop();
             return json({ ok: true, stopped: true });
           }
-          if (route === "/api/game-analysis/settings" && method === "GET")
-            return json({ ok: true, settings: settingsForMode(url.searchParams.get("mode")), engineVersion: await analysis.engineVersion() });
-          if (route === "/api/game-analysis/status" && method === "GET")
-            return json({ ok: true, progress: gameAnalysis.status() });
+          if (route === "/api/game-analysis/settings" && method === "GET") return json({ ok: true, settings: settingsForMode(url.searchParams.get("mode")), engineVersion: await analysis2.engineVersion() });
+          if (route === "/api/game-analysis/status" && method === "GET") return json({ ok: true, progress: gameAnalysis.status() });
           if (route === "/api/game-analysis/start" && method === "POST") {
             const b = await bodyOf(request);
             const id = typeof b.gameId === "string" ? b.gameId : null;
             const record = id ? await games.get(id) : null;
-            if (id && !record)
-              return json({ ok: false, error: "بازی یافت نشد." }, 404);
-            const pgn = record?.pgn ?? b.pgn;
-            if (typeof pgn !== "string")
-              throw new PgnValidationError("PGN ارسالشده نامعتبر است.");
-            const started = await gameAnalysis.start({ pgn, gameId: id, gameSignature: record?.signature, mode: b.mode });
+            if (id && !record) return json({ ok: false, error: "\u0628\u0627\u0632\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F." }, 404);
+            const pgn2 = (_b = record == null ? void 0 : record.pgn) != null ? _b : b.pgn;
+            if (typeof pgn2 !== "string") throw new PgnValidationError("PGN \u0627\u0631\u0633\u0627\u0644\u0634\u062F\u0647 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A.");
+            const started = await gameAnalysis.start({ pgn: pgn2, gameId: id, gameSignature: record == null ? void 0 : record.signature, mode: b.mode });
             return json(started.ok ? { ok: true, ...started } : started, started.ok ? 200 : 400);
           }
-          if (route === "/api/game-analysis/stop" && method === "POST")
-            return json({ ok: true, stopped: await gameAnalysis.stop() });
+          if (route === "/api/game-analysis/stop" && method === "POST") return json({ ok: true, stopped: await gameAnalysis.stop() });
           if (route === "/api/game-analysis/result" && method === "GET") {
             const id = url.searchParams.get("gameId");
-            if (!id)
-              return json({ ok: true, result: gameAnalysis.status().result });
+            if (!id) return json({ ok: true, result: gameAnalysis.status().result });
             const record = await games.get(id);
-            if (!record)
-              return json({ ok: false, error: "بازی یافت نشد." }, 404);
+            if (!record) return json({ ok: false, error: "\u0628\u0627\u0632\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F." }, 404);
             const requestedMode = url.searchParams.get("mode");
-            return json({ ok: true, result: await gameAnalysis.loadForGame(id, record.signature, requestedMode ? settingsForMode(requestedMode) : undefined), cached: true });
+            return json({ ok: true, result: await gameAnalysis.loadForGame(id, record.signature, requestedMode ? settingsForMode(requestedMode) : void 0), cached: true });
           }
-          if (route === "/api/games" && method === "GET")
-            return json({ ok: true, games: await games.list() });
+          if (route === "/api/games" && method === "GET") return json({ ok: true, games: await games.list() });
           if (route === "/api/games" && method === "POST") {
             const input = savedInput(await bodyOf(request));
-            if (!input.name)
-              input.name = defaultGameName(new Date().toISOString());
+            if (!input.name) input.name = defaultGameName((/* @__PURE__ */ new Date()).toISOString());
             const saved = await games.save(input);
-            if (!saved.ok)
-              return json({ ok: false, error: "این بازی قبلاً ذخیره شده است.", existingId: saved.existingId }, 409);
+            if (!saved.ok) return json({ ok: false, error: "\u0627\u06CC\u0646 \u0628\u0627\u0632\u06CC \u0642\u0628\u0644\u0627\u064B \u0630\u062E\u06CC\u0631\u0647 \u0634\u062F\u0647 \u0627\u0633\u062A.", existingId: saved.existingId }, 409);
             return json({ ok: true, game: saved.game }, 201);
           }
           if (route === "/api/pgn/import" && method === "POST") {
@@ -6390,61 +6507,51 @@
           if (match) {
             const id = decodeURIComponent(match[1]);
             const suffix = match[2];
-            const game = await games.get(id);
+            const game2 = await games.get(id);
             if (method === "GET" && suffix === "pgn") {
-              if (!game)
-                return json({ ok: false, error: "بازی یافت نشد." }, 404);
-              return new Response(game.pgn, { headers: { "Content-Type": "application/x-chess-pgn; charset=utf-8", "Content-Disposition": `attachment; filename="game-${id.slice(0, 8)}.pgn"` } });
+              if (!game2) return json({ ok: false, error: "\u0628\u0627\u0632\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F." }, 404);
+              return new Response(game2.pgn, { headers: { "Content-Type": "application/x-chess-pgn; charset=utf-8", "Content-Disposition": 'attachment; filename="game-'.concat(id.slice(0, 8), '.pgn"') } });
             }
             if (method === "GET" && suffix === "analysis") {
-              if (!game)
-                return json({ ok: false, error: "بازی یافت نشد." }, 404);
+              if (!game2) return json({ ok: false, error: "\u0628\u0627\u0632\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F." }, 404);
               const stored = await analysisStore.get(id);
-              if (!stored)
-                return json({ ok: false, error: "تحلیل ذخیرهشده یافت نشد." }, 404);
+              if (!stored) return json({ ok: false, error: "\u062A\u062D\u0644\u06CC\u0644 \u0630\u062E\u06CC\u0631\u0647\u0634\u062F\u0647 \u06CC\u0627\u0641\u062A \u0646\u0634\u062F." }, 404);
               const requestedMode = url.searchParams.get("mode");
               const settings = requestedMode ? settingsForMode(requestedMode) : stored.settings;
-              const mismatch = analysisMismatchReason(stored, game.signature, settings, await analysis.engineVersion());
-              if (mismatch)
-                return json({ ok: false, code: "analysis_mismatch", reason: mismatch, error: new AnalysisMismatchError(mismatch).message }, 409);
+              const mismatch = analysisMismatchReason(stored, game2.signature, settings, await analysis2.engineVersion());
+              if (mismatch) return json({ ok: false, code: "analysis_mismatch", reason: mismatch, error: new AnalysisMismatchError(mismatch).message }, 409);
               return json({ ok: true, result: stored, cached: true });
             }
-            if (method === "GET")
-              return game ? json({ ok: true, game }) : json({ ok: false, error: "بازی یافت نشد." }, 404);
+            if (method === "GET") return game2 ? json({ ok: true, game: game2 }) : json({ ok: false, error: "\u0628\u0627\u0632\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F." }, 404);
             if (method === "PATCH") {
               const b = await bodyOf(request);
-              const renamed = await games.rename(id, b.name, { expectedUpdatedAt: typeof b.expectedUpdatedAt === "string" ? b.expectedUpdatedAt : undefined });
-              if (!renamed.ok)
-                return json({ ok: false, code: renamed.reason === "conflict" ? "game_conflict" : undefined, error: renamed.reason === "invalid-name" ? "نام بازی نامعتبر است." : "بازی یافت نشد." }, renamed.reason === "conflict" ? 409 : renamed.reason === "invalid-name" ? 400 : 404);
+              const renamed = await games.rename(id, b.name, { expectedUpdatedAt: typeof b.expectedUpdatedAt === "string" ? b.expectedUpdatedAt : void 0 });
+              if (!renamed.ok) return json({ ok: false, code: renamed.reason === "conflict" ? "game_conflict" : void 0, error: renamed.reason === "invalid-name" ? "\u0646\u0627\u0645 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A." : "\u0628\u0627\u0632\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F." }, renamed.reason === "conflict" ? 409 : renamed.reason === "invalid-name" ? 400 : 404);
               return json({ ok: true, game: renamed.game, unchanged: renamed.unchanged });
             }
             if (method === "PUT") {
               const b = await bodyOf(request);
-              const updated = await games.update(id, savedInput(b), { expectedUpdatedAt: typeof b.expectedUpdatedAt === "string" ? b.expectedUpdatedAt : undefined });
-              if (!updated.ok)
-                return json({ ok: false, code: updated.reason === "conflict" ? "game_conflict" : undefined, error: "بازی یافت نشد." }, updated.reason === "conflict" ? 409 : 404);
+              const updated = await games.update(id, savedInput(b), { expectedUpdatedAt: typeof b.expectedUpdatedAt === "string" ? b.expectedUpdatedAt : void 0 });
+              if (!updated.ok) return json({ ok: false, code: updated.reason === "conflict" ? "game_conflict" : void 0, error: "\u0628\u0627\u0632\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F." }, updated.reason === "conflict" ? 409 : 404);
               return json({ ok: true, game: updated.game, unchanged: updated.unchanged });
             }
             if (method === "DELETE") {
               await gameAnalysis.clear(id);
               const deleted = await games.delete(id);
               await analysisStore.delete(id);
-              return deleted ? json({ ok: true, deleted: true }) : json({ ok: false, error: "بازی یافت نشد." }, 404);
+              return deleted ? json({ ok: true, deleted: true }) : json({ ok: false, error: "\u0628\u0627\u0632\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F." }, 404);
             }
-            return json({ ok: false, error: "روش درخواست مجاز نیست." }, 405);
+            return json({ ok: false, error: "\u0631\u0648\u0634 \u062F\u0631\u062E\u0648\u0627\u0633\u062A \u0645\u062C\u0627\u0632 \u0646\u06CC\u0633\u062A." }, 405);
           }
           if (route === "/api/play/start" && method === "POST") {
             const b = await bodyOf(request);
-            if (!isPlayLevel(b.level))
-              return json({ ok: false, error: "سطح قدرت نامعتبر است." }, 400);
-            await analysis.stop();
+            if (!isPlayLevel(b.level)) return json({ ok: false, error: "\u0633\u0637\u062D \u0642\u062F\u0631\u062A \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A." }, 400);
+            await analysis2.stop();
             const started = await play.start({ fen: typeof b.fen === "string" ? b.fen : "", moves: Array.isArray(b.moves) ? b.moves : [], level: b.level });
             return json(started.ok ? { ok: true, ...started } : started, started.ok ? 200 : 400);
           }
-          if (route === "/api/play/status" && method === "GET")
-            return json({ ok: true, progress: play.getStatus() });
-          if (route === "/api/play/stop" && method === "POST")
-            return json({ ok: true, stopped: await play.stop() });
+          if (route === "/api/play/status" && method === "GET") return json({ ok: true, progress: play.getStatus() });
+          if (route === "/api/play/stop" && method === "POST") return json({ ok: true, stopped: await play.stop() });
           if (route === "/api/play/exit" && method === "POST") {
             await play.close();
             return json({ ok: true, closed: true });
@@ -6469,7 +6576,7 @@
   }
   function saveRequest(session) {
     const id = saveTargetId(session);
-    return id ? { method: "PUT", url: `/api/games/${encodeURIComponent(id)}` } : { method: "POST", url: "/api/games" };
+    return id ? { method: "PUT", url: "/api/games/".concat(encodeURIComponent(id)) } : { method: "POST", url: "/api/games" };
   }
   function enterReview(session, id) {
     return { activeGameId: id, playGameId: null, playEnabled: false };
@@ -6488,65 +6595,61 @@
   }
 
   // src/shared/focusColor.ts
-  var MISTAKE_QUALITIES = new Set([
+  var MISTAKE_QUALITIES = /* @__PURE__ */ new Set([
     "inaccuracy",
     "mistake",
     "blunder",
     "missed-win"
   ]);
-  function toFocusWhite(score, sideToMove) {
-    return toWhiteScore(score, sideToMove);
+  function toFocusWhite(score, sideToMove2) {
+    return toWhiteScore(score, sideToMove2);
   }
-  function focusValue(score, sideToMove, targetColor) {
-    return playerValue(toFocusWhite(score, sideToMove), targetColor);
+  function focusValue(score, sideToMove2, targetColor2) {
+    return playerValue(toFocusWhite(score, sideToMove2), targetColor2);
   }
-  function focusScoreText(score, sideToMove, targetColor) {
-    const value = focusValue(score, sideToMove, targetColor);
+  function focusScoreText(score, sideToMove2, targetColor2) {
+    const value = focusValue(score, sideToMove2, targetColor2);
     if (score.kind === "mate") {
       const plies = Math.max(1, Math.abs(score.value));
-      return value > 0 ? `مات در ${plies} پلای — به نفع هدف` : `مات در ${plies} پلای — علیه هدف`;
+      return value > 0 ? "\u0645\u0627\u062A \u062F\u0631 ".concat(plies, " \u067E\u0644\u0627\u06CC \u2014 \u0628\u0647 \u0646\u0641\u0639 \u0647\u062F\u0641") : "\u0645\u0627\u062A \u062F\u0631 ".concat(plies, " \u067E\u0644\u0627\u06CC \u2014 \u0639\u0644\u06CC\u0647 \u0647\u062F\u0641");
     }
-    return `${value > 0 ? "+" : ""}${(value / 100).toFixed(2)}`;
+    return "".concat(value > 0 ? "+" : "").concat((value / 100).toFixed(2));
   }
-  function focusVerdict(score, sideToMove, targetColor) {
+  function focusVerdict(score, sideToMove2, targetColor2) {
     if (score.kind === "mate") {
-      return focusValue(score, sideToMove, targetColor) > 0 ? "mate-for" : "mate-against";
+      return focusValue(score, sideToMove2, targetColor2) > 0 ? "mate-for" : "mate-against";
     }
-    const value = focusValue(score, sideToMove, targetColor);
+    const value = focusValue(score, sideToMove2, targetColor2);
     const { winCp, noWinCp } = CLASSIFICATION_CONFIG;
-    if (value >= winCp)
-      return "winning";
-    if (value >= noWinCp)
-      return "advantage";
-    if (value <= -winCp)
-      return "lost";
-    if (value <= -noWinCp)
-      return "hard";
+    if (value >= winCp) return "winning";
+    if (value >= noWinCp) return "advantage";
+    if (value <= -winCp) return "lost";
+    if (value <= -noWinCp) return "hard";
     return "balanced";
   }
   function focusAdvice(verdict) {
     switch (verdict) {
       case "winning":
-        return "مسیر برنده طبق ارزیابی Stockfish";
+        return "\u0645\u0633\u06CC\u0631 \u0628\u0631\u0646\u062F\u0647 \u0637\u0628\u0642 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC Stockfish";
       case "advantage":
-        return "برتری نسبی؛ بهترین ادامهٔ موجود";
+        return "\u0628\u0631\u062A\u0631\u06CC \u0646\u0633\u0628\u06CC\u061B \u0628\u0647\u062A\u0631\u06CC\u0646 \u0627\u062F\u0627\u0645\u0647\u0654 \u0645\u0648\u062C\u0648\u062F";
       case "balanced":
-        return "موقعیت مساوی؛ حفظ تعادل و تلاش برای فرصت";
+        return "\u0645\u0648\u0642\u0639\u06CC\u062A \u0645\u0633\u0627\u0648\u06CC\u061B \u062D\u0641\u0638 \u062A\u0639\u0627\u062F\u0644 \u0648 \u062A\u0644\u0627\u0634 \u0628\u0631\u0627\u06CC \u0641\u0631\u0635\u062A";
       case "hard":
-        return "موقعیت دشوار؛ بهترین تلاش برای بازگشت";
+        return "\u0645\u0648\u0642\u0639\u06CC\u062A \u062F\u0634\u0648\u0627\u0631\u061B \u0628\u0647\u062A\u0631\u06CC\u0646 \u062A\u0644\u0627\u0634 \u0628\u0631\u0627\u06CC \u0628\u0627\u0632\u06AF\u0634\u062A";
       case "lost":
-        return "با بازی بهینهٔ موتور، پیروزی یافت نشد";
+        return "\u0628\u0627 \u0628\u0627\u0632\u06CC \u0628\u0647\u06CC\u0646\u0647\u0654 \u0645\u0648\u062A\u0648\u0631\u060C \u067E\u06CC\u0631\u0648\u0632\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F";
       case "mate-for":
-        return "مات به نفع رنگ هدف";
+        return "\u0645\u0627\u062A \u0628\u0647 \u0646\u0641\u0639 \u0631\u0646\u06AF \u0647\u062F\u0641";
       case "mate-against":
-        return "خطر مات؛ بهترین دفاع لازم است";
+        return "\u062E\u0637\u0631 \u0645\u0627\u062A\u061B \u0628\u0647\u062A\u0631\u06CC\u0646 \u062F\u0641\u0627\u0639 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A";
     }
   }
-  function isTargetMistake(move, targetColor) {
-    return move.color === targetColor && MISTAKE_QUALITIES.has(move.quality);
+  function isTargetMistake(move, targetColor2) {
+    return move.color === targetColor2 && MISTAKE_QUALITIES.has(move.quality);
   }
   function focusColorLabel(color) {
-    return color === "w" ? "سفید" : "سیاه";
+    return color === "w" ? "\u0633\u0641\u06CC\u062F" : "\u0633\u06CC\u0627\u0647";
   }
 
   // src/shared/navigation.ts
@@ -6558,6 +6661,7 @@
     const atEnd = !Number.isFinite(input.moveCount) || input.cursor >= input.moveCount;
     return {
       first: atStart,
+      // Leaving a preview is always possible, even at the first move.
       prev: atStart && !input.inPreview,
       next: atEnd,
       last: atEnd
@@ -6565,22 +6669,22 @@
   }
 
   // web/boardPattern.ts
-  function isLightSquare(fileIndex, rank) {
-    return (fileIndex + rank) % 2 === 0;
+  function isLightSquare(fileIndex, rank2) {
+    return (fileIndex + rank2) % 2 === 0;
   }
-  function grainClass(fileIndex, rank) {
-    return `grain-${(fileIndex * 3 + rank * 5) % 4}`;
+  function grainClass(fileIndex, rank2) {
+    return "grain-".concat((fileIndex * 3 + rank2 * 5) % 4);
   }
 
   // web/app.ts
   var tauriBridge = tauriBridgeFromWindow();
+  var _a;
   if (tauriBridge) {
     setApiClient(createTauriApiClient(tauriBridge));
-    const wakeLockLabel = settingWakeLock.closest("label")?.querySelector("span");
-    if (wakeLockLabel)
-      wakeLockLabel.textContent = "روشن ماندن صفحه هنگام تحلیل بازی";
+    const wakeLockLabel = (_a = settingWakeLock.closest("label")) == null ? void 0 : _a.querySelector("span");
+    if (wakeLockLabel) wakeLockLabel.textContent = "\u0631\u0648\u0634\u0646 \u0645\u0627\u0646\u062F\u0646 \u0635\u0641\u062D\u0647 \u0647\u0646\u06AF\u0627\u0645 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC";
   }
-  var game = new ChessGame;
+  var game = new ChessGame();
   var el = (id) => document.getElementById(id);
   var boardEl = el("board");
   var boardColumn = el("board-column");
@@ -6678,7 +6782,7 @@
   function storedGameAnalysisMode() {
     try {
       return localStorage.getItem(GAME_ANALYSIS_MODE_KEY) === "deep" ? "deep" : "fast";
-    } catch {
+    } catch (e) {
       return "fast";
     }
   }
@@ -6686,7 +6790,7 @@
   function storedPlayerColor() {
     try {
       return normalizePlayerColor(localStorage.getItem(PLAYER_COLOR_KEY));
-    } catch {
+    } catch (e) {
       return "w";
     }
   }
@@ -6703,7 +6807,7 @@
     try {
       const raw = localStorage.getItem(TARGET_COLOR_KEY);
       return raw === "w" || raw === "b" ? raw : fallback;
-    } catch {
+    } catch (e) {
       return fallback;
     }
   }
@@ -6714,14 +6818,14 @@
     try {
       const raw = localStorage.getItem(BOARD_SKIN_KEY);
       return BOARD_SKINS.includes(raw) ? raw : "classic";
-    } catch {
+    } catch (e) {
       return "classic";
     }
   }
   var boardSkin = storedBoardSkin();
   function pieceSrc(color, type) {
-    const folder = boardSkin === "legacy" ? "pieces" : `skins/${boardSkin}`;
-    return `/assets/${folder}/${color}${type}.svg`;
+    const folder = boardSkin === "legacy" ? "pieces" : "skins/".concat(boardSkin);
+    return "/assets/".concat(folder, "/").concat(color).concat(type, ".svg");
   }
   var PLAY_ENABLED_KEY = "chessai.play.enabled";
   var PLAY_PLAYER_LEVEL_KEY = "chessai.play.playerLevel";
@@ -6731,11 +6835,10 @@
   function storedPlayLevel(key, fallback) {
     try {
       const raw = localStorage.getItem(key);
-      if (raw === "max")
-        return "max";
+      if (raw === "max") return "max";
       const value = Number(raw);
       return isPlayLevel(value) ? value : fallback;
-    } catch {
+    } catch (e) {
       return fallback;
     }
   }
@@ -6765,7 +6868,7 @@
     try {
       const raw = localStorage.getItem(PLAY_HUMAN_COLOR_KEY);
       return raw === "b" ? "b" : "w";
-    } catch {
+    } catch (e) {
       return "w";
     }
   }
@@ -6773,7 +6876,7 @@
   function storedPlayMode() {
     try {
       return localStorage.getItem(PLAY_MODE_KEY) === "pvp" ? "pvp" : "ai";
-    } catch {
+    } catch (e) {
       return "ai";
     }
   }
@@ -6782,8 +6885,8 @@
     settingPlayMode.value = playMode;
     playHumanColorField.hidden = playMode === "pvp";
     settingPlayHumanColor.hidden = playMode === "pvp";
-    playPlayerLevelLabel.textContent = playMode === "pvp" ? "قدرت مهره سفید (سطح هدف تقریبی)" : "قدرت بازیکن (سطح هدف تقریبی)";
-    playOpponentLevelLabel.textContent = playMode === "pvp" ? "قدرت مهره سیاه (سطح هدف تقریبی)" : "قدرت حریف (سطح هدف تقریبی)";
+    playPlayerLevelLabel.textContent = playMode === "pvp" ? "\u0642\u062F\u0631\u062A \u0645\u0647\u0631\u0647 \u0633\u0641\u06CC\u062F (\u0633\u0637\u062D \u0647\u062F\u0641 \u062A\u0642\u0631\u06CC\u0628\u06CC)" : "\u0642\u062F\u0631\u062A \u0628\u0627\u0632\u06CC\u06A9\u0646 (\u0633\u0637\u062D \u0647\u062F\u0641 \u062A\u0642\u0631\u06CC\u0628\u06CC)";
+    playOpponentLevelLabel.textContent = playMode === "pvp" ? "\u0642\u062F\u0631\u062A \u0645\u0647\u0631\u0647 \u0633\u06CC\u0627\u0647 (\u0633\u0637\u062D \u0647\u062F\u0641 \u062A\u0642\u0631\u06CC\u0628\u06CC)" : "\u0642\u062F\u0631\u062A \u062D\u0631\u06CC\u0641 (\u0633\u0637\u062D \u0647\u062F\u0641 \u062A\u0642\u0631\u06CC\u0628\u06CC)";
   }
   var playBusy = false;
   var playPolling = false;
@@ -6795,19 +6898,22 @@
   function persistPlayLevel(key, value) {
     try {
       localStorage.setItem(key, String(value));
-    } catch {}
+    } catch (e) {
+    }
   }
   function persistPlayEnabled(enabled) {
     try {
       localStorage.setItem(PLAY_ENABLED_KEY, enabled ? "1" : "0");
-    } catch {}
+    } catch (e) {
+    }
   }
   function fillPlayLevelSelect(select, value) {
-    select.innerHTML = [...PLAY_LEVELS].map((level) => `<option value="${level}">${persianDigits(level)}</option>`).join("") + `<option value="max">حداکثر قدرت Stockfish</option>`;
+    select.innerHTML = [...PLAY_LEVELS].map((level) => '<option value="'.concat(level, '">').concat(persianDigits(level), "</option>")).join("") + '<option value="max">\u062D\u062F\u0627\u06A9\u062B\u0631 \u0642\u062F\u0631\u062A Stockfish</option>';
     select.value = String(value);
   }
   function playLevelForTurn() {
-    const turn = playGame?.snapshot().turn ?? "w";
+    var _a2;
+    const turn = (_a2 = playGame == null ? void 0 : playGame.snapshot().turn) != null ? _a2 : "w";
     if (playMode === "pvp") {
       return turn === "w" ? playPlayerLevel : playOpponentLevel;
     }
@@ -6816,33 +6922,37 @@
   function persistTargetColor(color) {
     try {
       localStorage.setItem(TARGET_COLOR_KEY, color);
-    } catch {}
+    } catch (e) {
+    }
   }
   var CLOCK_CONFIG_KEY = "chessai.clockConfig";
   var WAKE_LOCK_KEY = "chessai.wakeLock";
   function storedClockConfig() {
+    var _a2;
     try {
-      return normalizeClockConfig(JSON.parse(localStorage.getItem(CLOCK_CONFIG_KEY) ?? "null"));
-    } catch {
+      return normalizeClockConfig(JSON.parse((_a2 = localStorage.getItem(CLOCK_CONFIG_KEY)) != null ? _a2 : "null"));
+    } catch (e) {
       return normalizeClockConfig(null);
     }
   }
   function storedWakeLockEnabled() {
     try {
       return localStorage.getItem(WAKE_LOCK_KEY) === "1";
-    } catch {
+    } catch (e) {
       return false;
     }
   }
   function persistClockConfig(config) {
     try {
       localStorage.setItem(CLOCK_CONFIG_KEY, JSON.stringify(config));
-    } catch {}
+    } catch (e) {
+    }
   }
   function persistWakeLockEnabled(enabled) {
     try {
       localStorage.setItem(WAKE_LOCK_KEY, enabled ? "1" : "0");
-    } catch {}
+    } catch (e) {
+    }
   }
   var preferredClockConfig = storedClockConfig();
   var clock = createClock(preferredClockConfig, Date.now());
@@ -6851,7 +6961,7 @@
   var clockTimer = null;
   var wakeLockEnabled = storedWakeLockEnabled();
   var wakeLockHeld = false;
-  var wakeLockDetail = "در حال بررسی…";
+  var wakeLockDetail = "\u062F\u0631 \u062D\u0627\u0644 \u0628\u0631\u0631\u0633\u06CC\u2026";
   var EMPTY_GAME_ANALYSIS_PROGRESS = {
     jobId: null,
     active: false,
@@ -6871,36 +6981,35 @@
   var gameAnalysisPolling = false;
   var cachedAnalysisSeq = 0;
   var FILES = "abcdefgh";
-  var DIGITS2 = "۰۱۲۳۴۵۶۷۸۹";
+  var DIGITS2 = "\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9";
   var PIECE_LABELS = {
-    wp: "سرباز سفید",
-    wn: "اسب سفید",
-    wb: "فیل سفید",
-    wr: "رخ سفید",
-    wq: "وزیر سفید",
-    wk: "شاه سفید",
-    bp: "سرباز سیاه",
-    bn: "اسب سیاه",
-    bb: "فیل سیاه",
-    br: "رخ سیاه",
-    bq: "وزیر سیاه",
-    bk: "شاه سیاه"
+    wp: "\u0633\u0631\u0628\u0627\u0632 \u0633\u0641\u06CC\u062F",
+    wn: "\u0627\u0633\u0628 \u0633\u0641\u06CC\u062F",
+    wb: "\u0641\u06CC\u0644 \u0633\u0641\u06CC\u062F",
+    wr: "\u0631\u062E \u0633\u0641\u06CC\u062F",
+    wq: "\u0648\u0632\u06CC\u0631 \u0633\u0641\u06CC\u062F",
+    wk: "\u0634\u0627\u0647 \u0633\u0641\u06CC\u062F",
+    bp: "\u0633\u0631\u0628\u0627\u0632 \u0633\u06CC\u0627\u0647",
+    bn: "\u0627\u0633\u0628 \u0633\u06CC\u0627\u0647",
+    bb: "\u0641\u06CC\u0644 \u0633\u06CC\u0627\u0647",
+    br: "\u0631\u062E \u0633\u06CC\u0627\u0647",
+    bq: "\u0648\u0632\u06CC\u0631 \u0633\u06CC\u0627\u0647",
+    bk: "\u0634\u0627\u0647 \u0633\u06CC\u0627\u0647"
   };
   function escapeHtml(value) {
     return value.replace(/[&<>"']/g, (char) => {
-      if (char === "&")
-        return "&amp;";
-      if (char === "<")
-        return "&lt;";
-      if (char === ">")
-        return "&gt;";
-      if (char === '"')
-        return "&quot;";
+      if (char === "&") return "&amp;";
+      if (char === "<") return "&lt;";
+      if (char === ">") return "&gt;";
+      if (char === '"') return "&quot;";
       return "&#39;";
     });
   }
   function persianDigits(value) {
-    return String(value).replace(/[0-9]/g, (digit) => DIGITS2[Number(digit)] ?? digit);
+    return String(value).replace(/[0-9]/g, (digit) => {
+      var _a2;
+      return (_a2 = DIGITS2[Number(digit)]) != null ? _a2 : digit;
+    });
   }
   function formatSavedDate(iso) {
     try {
@@ -6911,24 +7020,24 @@
         hour: "2-digit",
         minute: "2-digit"
       }).format(new Date(iso));
-    } catch {
+    } catch (e) {
       return iso;
     }
   }
   function currentNames() {
     const active = savedGames.find((item) => item.id === activeGameId);
     return {
-      white: active?.white || saveWhite.value.trim() || "سفید",
-      black: active?.black || saveBlack.value.trim() || "سیاه"
+      white: (active == null ? void 0 : active.white) || saveWhite.value.trim() || "\u0633\u0641\u06CC\u062F",
+      black: (active == null ? void 0 : active.black) || saveBlack.value.trim() || "\u0633\u06CC\u0627\u0647"
     };
   }
   function reviewText(snapshot) {
     const active = savedGames.find((item) => item.id === activeGameId);
     const ply = snapshot.cursor;
     const move = ply > 0 ? snapshot.moves[ply - 1] : null;
-    const moveLabel = move ? `${persianDigits(Math.ceil(ply / 2))}${ply % 2 === 1 ? "." : "..."} ${move.san}` : "ابتدای بازی";
-    const prefix = active ? `بازبینی: ${active.white} – ${active.black} · ${active.result}` : "بازبینی PGN";
-    return `${prefix} · ${moveLabel} · حرکت ${persianDigits(ply)} از ${persianDigits(snapshot.moves.length)}`;
+    const moveLabel = move ? "".concat(persianDigits(Math.ceil(ply / 2))).concat(ply % 2 === 1 ? "." : "...", " ").concat(move.san) : "\u0627\u0628\u062A\u062F\u0627\u06CC \u0628\u0627\u0632\u06CC";
+    const prefix = active ? "\u0628\u0627\u0632\u0628\u06CC\u0646\u06CC: ".concat(active.white, " \u2013 ").concat(active.black, " \xB7 ").concat(active.result) : "\u0628\u0627\u0632\u0628\u06CC\u0646\u06CC PGN";
+    return "".concat(prefix, " \xB7 ").concat(moveLabel, " \xB7 \u062D\u0631\u06A9\u062A ").concat(persianDigits(ply), " \u0627\u0632 ").concat(persianDigits(snapshot.moves.length));
   }
   function showSavedMessage(text, isError = false) {
     savedMessage.textContent = text;
@@ -6936,40 +7045,40 @@
     savedMessage.hidden = false;
   }
   async function apiErrorMessage(response) {
+    var _a2;
     try {
       const data = await response.json();
-      return data.error ?? "خطای نامشخص سرور محلی.";
-    } catch {
-      return "خطای نامشخص سرور محلی.";
+      return (_a2 = data.error) != null ? _a2 : "\u062E\u0637\u0627\u06CC \u0646\u0627\u0645\u0634\u062E\u0635 \u0633\u0631\u0648\u0631 \u0645\u062D\u0644\u06CC.";
+    } catch (e) {
+      return "\u062E\u0637\u0627\u06CC \u0646\u0627\u0645\u0634\u062E\u0635 \u0633\u0631\u0648\u0631 \u0645\u062D\u0644\u06CC.";
     }
   }
-  function sideName(side) {
-    return side === "w" ? "سفید" : "سیاه";
+  function sideName(side2) {
+    return side2 === "w" ? "\u0633\u0641\u06CC\u062F" : "\u0633\u06CC\u0627\u0647";
   }
   var QUALITY_LABELS = {
-    brilliant: "درخشان",
-    best: "بهترین",
-    excellent: "عالی",
-    good: "خوب",
-    inaccuracy: "نادقیق",
-    mistake: "اشتباه",
-    blunder: "اشتباه بزرگ",
-    "missed-win": "فرصت برد ازدسترفته",
-    book: "تئوری",
-    forced: "اجباری"
+    brilliant: "\u062F\u0631\u062E\u0634\u0627\u0646",
+    best: "\u0628\u0647\u062A\u0631\u06CC\u0646",
+    excellent: "\u0639\u0627\u0644\u06CC",
+    good: "\u062E\u0648\u0628",
+    inaccuracy: "\u0646\u0627\u062F\u0642\u06CC\u0642",
+    mistake: "\u0627\u0634\u062A\u0628\u0627\u0647",
+    blunder: "\u0627\u0634\u062A\u0628\u0627\u0647 \u0628\u0632\u0631\u06AF",
+    "missed-win": "\u0641\u0631\u0635\u062A \u0628\u0631\u062F \u0627\u0632\u062F\u0633\u062A\u0631\u0641\u062A\u0647",
+    book: "\u062A\u0626\u0648\u0631\u06CC",
+    forced: "\u0627\u062C\u0628\u0627\u0631\u06CC"
   };
   function qualityClass(quality) {
-    return `q-${quality}`;
+    return "q-".concat(quality);
   }
   function whiteScoreText(score) {
     if (score.kind === "mate") {
-      return score.value > 0 ? `+M${Math.abs(score.value)}` : `-M${Math.abs(score.value)}`;
+      return score.value > 0 ? "+M".concat(Math.abs(score.value)) : "-M".concat(Math.abs(score.value));
     }
-    return `${score.value > 0 ? "+" : ""}${(score.value / 100).toFixed(2)}`;
+    return "".concat(score.value > 0 ? "+" : "").concat((score.value / 100).toFixed(2));
   }
   function whiteScorePercent(score) {
-    if (score.kind === "mate")
-      return score.value > 0 ? 94 : 6;
+    if (score.kind === "mate") return score.value > 0 ? 94 : 6;
     return Math.max(6, Math.min(94, 50 + score.value * 0.035));
   }
   function showGameAnalysisMessage(text, isError = false) {
@@ -6990,23 +7099,26 @@
   }
   function resetGameAnalysis(stopActive = true) {
     cachedAnalysisSeq++;
-    if (stopActive && gameAnalysisProgress.active)
-      stopGameAnalysis();
+    if (stopActive && gameAnalysisProgress.active) void stopGameAnalysis();
     stopGameAnalysisPolling();
     gameAnalysisResult = null;
     gameAnalysisProgress = { ...EMPTY_GAME_ANALYSIS_PROGRESS };
     clearGameAnalysisMessage();
   }
   function findPiece(board, square) {
-    const file = FILES.indexOf(square[0] ?? "a");
-    const rank = Number(square[1] ?? "1");
-    return board[8 - rank]?.[file] ?? null;
+    var _a2, _b, _c, _d;
+    const file2 = FILES.indexOf((_a2 = square[0]) != null ? _a2 : "a");
+    const rank2 = Number((_b = square[1]) != null ? _b : "1");
+    return (_d = (_c = board[8 - rank2]) == null ? void 0 : _c[file2]) != null ? _d : null;
   }
   function displayBoard(source = playEnabled && playGame ? playGame : game) {
-    if (!previewFen)
-      return source.getBoard();
+    if (!previewFen) return source.getBoard();
     const temp = new Chess(previewFen);
-    return temp.board().map((row) => row.map((piece) => piece ? { square: piece.square, type: piece.type, color: piece.color } : null));
+    return temp.board().map(
+      (row) => row.map(
+        (piece) => piece ? { square: piece.square, type: piece.type, color: piece.color } : null
+      )
+    );
   }
   function uciToSan(fen, moves) {
     try {
@@ -7017,33 +7129,32 @@
         sans.push(played.san);
       }
       return sans.join(" ");
-    } catch {
+    } catch (e) {
       return moves.join(" ");
     }
   }
-  function scoreText(score, sideToMove) {
+  function scoreText(score, sideToMove2) {
     if (score.kind === "mate") {
-      const whiteMate = sideToMove === "w" ? score.value : -score.value;
+      const whiteMate = sideToMove2 === "w" ? score.value : -score.value;
       return {
-        white: whiteMate > 0 ? `+M${whiteMate}` : `-M${Math.abs(whiteMate)}`,
-        plain: `M${score.value}`
+        white: whiteMate > 0 ? "+M".concat(whiteMate) : "-M".concat(Math.abs(whiteMate)),
+        plain: "M".concat(score.value)
       };
     }
-    const whiteCp = sideToMove === "w" ? score.value : -score.value;
+    const whiteCp = sideToMove2 === "w" ? score.value : -score.value;
     const sign = whiteCp > 0 ? "+" : "";
     return {
-      white: `${sign}${(whiteCp / 100).toFixed(2)}`,
-      plain: `${score.value > 0 ? "+" : ""}${(score.value / 100).toFixed(2)}`
+      white: "".concat(sign).concat((whiteCp / 100).toFixed(2)),
+      plain: "".concat(score.value > 0 ? "+" : "").concat((score.value / 100).toFixed(2))
     };
   }
-  function evalPercent(score, sideToMove) {
-    if (!score)
-      return 50;
+  function evalPercent(score, sideToMove2) {
+    if (!score) return 50;
     if (score.kind === "mate") {
-      const whiteMate = sideToMove === "w" ? score.value : -score.value;
+      const whiteMate = sideToMove2 === "w" ? score.value : -score.value;
       return whiteMate > 0 ? 94 : 6;
     }
-    const whiteCp = sideToMove === "w" ? score.value : -score.value;
+    const whiteCp = sideToMove2 === "w" ? score.value : -score.value;
     return Math.max(6, Math.min(94, 50 + whiteCp * 0.035));
   }
   function clearSelection() {
@@ -7055,24 +7166,23 @@
     previewPv = [];
     previewTitle = "";
   }
-  function clockText(side) {
+  function clockText(side2) {
     const view = clockView(clock, Date.now());
-    return persianDigits(formatClock(side === "w" ? view.whiteMs : view.blackMs));
+    return persianDigits(formatClock(side2 === "w" ? view.whiteMs : view.blackMs));
   }
   function updateClockLabels() {
     const view = clockView(clock, Date.now());
-    document.querySelectorAll("[data-clock]").forEach((node) => {
-      const side = node.dataset.clock === "b" ? "b" : "w";
-      const ms = side === "w" ? view.whiteMs : view.blackMs;
-      node.textContent = persianDigits(formatClock(ms));
-      node.classList.toggle("running", view.running && view.active === side);
-      node.classList.toggle("low", ms <= 20000 && ms > 0);
-      node.classList.toggle("flagged", ms <= 0);
+    document.querySelectorAll("[data-clock]").forEach((node2) => {
+      const side2 = node2.dataset.clock === "b" ? "b" : "w";
+      const ms = side2 === "w" ? view.whiteMs : view.blackMs;
+      node2.textContent = persianDigits(formatClock(ms));
+      node2.classList.toggle("running", view.running && view.active === side2);
+      node2.classList.toggle("low", ms <= 2e4 && ms > 0);
+      node2.classList.toggle("flagged", ms <= 0);
     });
   }
   function applyClockWinner() {
-    if (!clock.winner)
-      return;
+    if (!clock.winner) return;
     clockWinner = clock.winner;
     clockPausedByUser = true;
     saveResult.value = clockWinner === "w" ? "1-0" : "0-1";
@@ -7086,8 +7196,7 @@
   }
   function syncClockActivity(snapshot) {
     if (!shouldClockRun(snapshot) || clockPausedByUser) {
-      if (clock.running)
-        clock = pauseClock(clock, Date.now());
+      if (clock.running) clock = pauseClock(clock, Date.now());
       return;
     }
     if (!clock.running) {
@@ -7101,8 +7210,7 @@
     renderAll();
   }
   function tickClock() {
-    if (!clock.running || clock.deadlineAt === null)
-      return;
+    if (!clock.running || clock.deadlineAt === null) return;
     const view = clockView(clock, Date.now());
     updateClockLabels();
     if (view.active && (view.active === "w" ? view.whiteMs : view.blackMs) <= 0) {
@@ -7110,8 +7218,7 @@
     }
   }
   function startClockTicker() {
-    if (clockTimer !== null)
-      return;
+    if (clockTimer !== null) return;
     clockTimer = window.setInterval(tickClock, 200);
   }
   function selectedClockConfig() {
@@ -7125,7 +7232,7 @@
   function updateTimeControlUi() {
     customTimeField.hidden = newGameTime.value !== "custom";
     const config = selectedClockConfig();
-    timeControlSummary.textContent = `${persianDigits(Math.round(config.initialSeconds / 60))} دقیقه + ${persianDigits(config.incrementSeconds)} ثانیه`;
+    timeControlSummary.textContent = "".concat(persianDigits(Math.round(config.initialSeconds / 60)), " \u062F\u0642\u06CC\u0642\u0647 + ").concat(persianDigits(config.incrementSeconds), " \u062B\u0627\u0646\u06CC\u0647");
   }
   function renderWakeLockStatus(view) {
     if (view) {
@@ -7133,237 +7240,196 @@
       wakeLockDetail = view.detail;
     }
     settingWakeLock.checked = wakeLockEnabled;
-    wakeLockStatus.textContent = wakeLockEnabled ? wakeLockDetail : `غیرفعال — ${wakeLockDetail}`;
-    wakeLockStatus.className = `wake-lock-status${wakeLockHeld ? " active" : ""}`;
+    wakeLockStatus.textContent = wakeLockEnabled ? wakeLockDetail : "\u063A\u06CC\u0631\u0641\u0639\u0627\u0644 \u2014 ".concat(wakeLockDetail);
+    wakeLockStatus.className = "wake-lock-status".concat(wakeLockHeld ? " active" : "");
   }
   async function refreshWakeLockStatus() {
+    var _a2;
     try {
       const response = await api.wakeLockStatus();
       const data = await response.json();
-      renderWakeLockStatus(data.wakeLock ?? null);
-    } catch {
-      wakeLockDetail = "وضعیت قفل بیداری در دسترس نیست؛ تحلیل بدون آن ادامه مییابد.";
+      renderWakeLockStatus((_a2 = data.wakeLock) != null ? _a2 : null);
+    } catch (e) {
+      wakeLockDetail = "\u0648\u0636\u0639\u06CC\u062A \u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0646\u06CC\u0633\u062A\u061B \u062A\u062D\u0644\u06CC\u0644 \u0628\u062F\u0648\u0646 \u0622\u0646 \u0627\u062F\u0627\u0645\u0647 \u0645\u06CC\u06CC\u0627\u0628\u062F.";
       renderWakeLockStatus(null);
     }
   }
   async function setWakeLock(active) {
-    if (active && !wakeLockEnabled)
-      return;
+    if (active && !wakeLockEnabled) return;
     try {
       const response = await api.setWakeLock(active);
       const data = await response.json();
-      if (data.wakeLock)
-        renderWakeLockStatus(data.wakeLock);
-    } catch {}
+      if (data.wakeLock) renderWakeLockStatus(data.wakeLock);
+    } catch (e) {
+    }
   }
   function renderPlayers(snapshot) {
     const turn = snapshot.turn;
-    const statusFor = (side) => snapshot.isCheckmate && turn === side ? "کیش و مات" : snapshot.inCheck && turn === side ? "کیش" : "";
+    const statusFor = (side2) => snapshot.isCheckmate && turn === side2 ? "\u06A9\u06CC\u0634 \u0648 \u0645\u0627\u062A" : snapshot.inCheck && turn === side2 ? "\u06A9\u06CC\u0634" : "";
     const names = currentNames();
     blackPlayer.classList.toggle("active", turn === "b" && !previewFen);
     whitePlayer.classList.toggle("active", turn === "w" && !previewFen);
-    blackPlayer.innerHTML = `
-    <span class="avatar black-avatar">♟</span>
-    <div class="player-info"><strong>${escapeHtml(names.black)}</strong><span class="player-time" data-clock="b" dir="ltr">${clockText("b")}</span></div>
-    <span class="player-state">${statusFor("b")}</span>`;
-    whitePlayer.innerHTML = `
-    <span class="avatar white-avatar">♙</span>
-    <div class="player-info"><strong>${escapeHtml(names.white)}</strong><span class="player-time" data-clock="w" dir="ltr">${clockText("w")}</span></div>
-    <span class="player-state">${statusFor("w")}</span>`;
+    blackPlayer.innerHTML = '\n    <span class="avatar black-avatar">\u265F</span>\n    <div class="player-info"><strong>'.concat(escapeHtml(names.black), '</strong><span class="player-time" data-clock="b" dir="ltr">').concat(clockText("b"), '</span></div>\n    <span class="player-state">').concat(statusFor("b"), "</span>");
+    whitePlayer.innerHTML = '\n    <span class="avatar white-avatar">\u2659</span>\n    <div class="player-info"><strong>'.concat(escapeHtml(names.white), '</strong><span class="player-time" data-clock="w" dir="ltr">').concat(clockText("w"), '</span></div>\n    <span class="player-state">').concat(statusFor("w"), "</span>");
     updateClockLabels();
   }
   function renderStatus(snapshot) {
     if (previewFen) {
-      statusEl.textContent = `در حال مشاهده: ${previewTitle}`;
+      statusEl.textContent = "\u062F\u0631 \u062D\u0627\u0644 \u0645\u0634\u0627\u0647\u062F\u0647: ".concat(previewTitle);
       statusEl.className = "status preview";
       return;
     }
     if (clockWinner) {
-      statusEl.textContent = `پایان زمان — ${sideName(clockWinner)} برنده`;
+      statusEl.textContent = "\u067E\u0627\u06CC\u0627\u0646 \u0632\u0645\u0627\u0646 \u2014 ".concat(sideName(clockWinner), " \u0628\u0631\u0646\u062F\u0647");
       statusEl.className = "status timeout";
       return;
     }
-    let text = `نوبت ${sideName(snapshot.turn)}`;
-    if (snapshot.status === "check")
-      text = `کیش — نوبت ${sideName(snapshot.turn)}`;
-    else if (snapshot.status === "checkmate")
-      text = `کیش و مات — ${sideName(snapshot.turn === "w" ? "b" : "w")} برنده`;
-    else if (snapshot.status === "stalemate")
-      text = "پات — تساوی";
-    else if (snapshot.status === "draw")
-      text = "تساوی";
+    let text = "\u0646\u0648\u0628\u062A ".concat(sideName(snapshot.turn));
+    if (snapshot.status === "check") text = "\u06A9\u06CC\u0634 \u2014 \u0646\u0648\u0628\u062A ".concat(sideName(snapshot.turn));
+    else if (snapshot.status === "checkmate") text = "\u06A9\u06CC\u0634 \u0648 \u0645\u0627\u062A \u2014 ".concat(sideName(snapshot.turn === "w" ? "b" : "w"), " \u0628\u0631\u0646\u062F\u0647");
+    else if (snapshot.status === "stalemate") text = "\u067E\u0627\u062A \u2014 \u062A\u0633\u0627\u0648\u06CC";
+    else if (snapshot.status === "draw") text = "\u062A\u0633\u0627\u0648\u06CC";
     statusEl.textContent = text;
-    statusEl.className = `status ${snapshot.status}`;
+    statusEl.className = "status ".concat(snapshot.status);
   }
   function renderBoard(snapshot, overlayArrows) {
+    var _a2, _b, _c, _d, _e;
     const board = displayBoard();
     const targetSquares = new Set(targets.map((move) => move.slice(2, 4)));
     const last = !previewFen && snapshot.currentMoveIndex >= 0 ? snapshot.moves[snapshot.currentMoveIndex] : null;
     const checkSquare = (() => {
-      if (!snapshot.inCheck || previewFen)
-        return null;
-      for (let r = 0;r < 8; r++) {
-        for (let f = 0;f < 8; f++) {
-          const piece = board[r]?.[f];
-          if (piece?.type === "k" && piece.color === snapshot.turn)
-            return piece.square;
+      var _a3;
+      if (!snapshot.inCheck || previewFen) return null;
+      for (let r = 0; r < 8; r++) {
+        for (let f = 0; f < 8; f++) {
+          const piece = (_a3 = board[r]) == null ? void 0 : _a3[f];
+          if ((piece == null ? void 0 : piece.type) === "k" && piece.color === snapshot.turn) return piece.square;
         }
       }
       return null;
     })();
     let html = "";
     for (const square of orderedSquares(playerColor)) {
-      const fileIndex = FILES.indexOf(square[0] ?? "a");
-      const rank = Number(square[1] ?? "1");
-      const piece = board[8 - rank]?.[fileIndex] ?? null;
-      const classes = ["square", isLightSquare(fileIndex, rank) ? "light" : "dark", grainClass(fileIndex, rank)];
-      if (selected === square)
-        classes.push("selected");
-      if (targetSquares.has(square))
-        classes.push("target");
-      if (last && (last.from === square || last.to === square))
-        classes.push("last-move");
-      if (checkSquare === square)
-        classes.push("check");
+      const fileIndex = FILES.indexOf((_a2 = square[0]) != null ? _a2 : "a");
+      const rank2 = Number((_b = square[1]) != null ? _b : "1");
+      const piece = (_d = (_c = board[8 - rank2]) == null ? void 0 : _c[fileIndex]) != null ? _d : null;
+      const classes = ["square", isLightSquare(fileIndex, rank2) ? "light" : "dark", grainClass(fileIndex, rank2)];
+      if (selected === square) classes.push("selected");
+      if (targetSquares.has(square)) classes.push("target");
+      if (last && (last.from === square || last.to === square)) classes.push("last-move");
+      if (checkSquare === square) classes.push("check");
       const labels = coordinateFor(square, playerColor);
       const coordinate = [
-        labels.file ? `<span class="coord file">${labels.file}</span>` : "",
-        labels.rank ? `<span class="coord rank">${labels.rank}</span>` : ""
+        labels.file ? '<span class="coord file">'.concat(labels.file, "</span>") : "",
+        labels.rank ? '<span class="coord rank">'.concat(labels.rank, "</span>") : ""
       ].join("");
-      html += `<div class="${classes.join(" ")}" data-square="${square}">
-      ${piece ? `<img src="${pieceSrc(piece.color, piece.type)}" alt="${PIECE_LABELS[`${piece.color}${piece.type}`] ?? "مهره"}" draggable="false">` : ""}
-      ${coordinate}
-    </div>`;
+      html += '<div class="'.concat(classes.join(" "), '" data-square="').concat(square, '">\n      ').concat(piece ? '<img src="'.concat(pieceSrc(piece.color, piece.type), '" alt="').concat((_e = PIECE_LABELS["".concat(piece.color).concat(piece.type)]) != null ? _e : "\u0645\u0647\u0631\u0647", '" draggable="false">') : "", "\n      ").concat(coordinate, "\n    </div>");
     }
-    boardEl.innerHTML = html + (overlayArrows ?? renderArrows(snapshot));
+    boardEl.innerHTML = html + (overlayArrows != null ? overlayArrows : renderArrows(snapshot));
   }
   function renderArrows(snapshot) {
-    if (!showArrows || previewFen || !analysis?.ok)
-      return "";
-    const moves = analysisArrowMoves(analysis.lines, snapshot.fen, analysis.fen);
-    if (moves.length === 0)
-      return "";
+    if (!showArrows || previewFen || !(analysis == null ? void 0 : analysis.ok)) return "";
+    const moves = analysisArrowMoves(
+      analysis.lines,
+      snapshot.fen,
+      analysis.fen
+    );
+    if (moves.length === 0) return "";
     const colors = ["#4ade80", "#facc15", "#60a5fa"];
     const offsets = [0, -12, 12];
-    const defs = colors.map((color, i) => `<marker id="arrow-${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${color}" opacity="0.95"/></marker>`).join("");
+    const defs = colors.map((color, i) => '<marker id="arrow-'.concat(i, '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="').concat(color, '" opacity="0.95"/></marker>')).join("");
     const lines = moves.map((move, i) => {
+      var _a2;
       const from = squareCenter(move.slice(0, 2), playerColor);
       const to = squareCenter(move.slice(2, 4), playerColor);
       const dx = to.x - from.x;
       const dy = to.y - from.y;
       const length = Math.hypot(dx, dy) || 1;
-      const offset = offsets[i] ?? 0;
+      const offset = (_a2 = offsets[i]) != null ? _a2 : 0;
       const ox = -dy / length * offset;
       const oy = dx / length * offset;
-      return `<line x1="${from.x + ox}" y1="${from.y + oy}" x2="${to.x + ox}" y2="${to.y + oy}" stroke="${colors[i]}" stroke-width="12" stroke-linecap="round" opacity="0.9" marker-end="url(#arrow-${i})"/>`;
+      return '<line x1="'.concat(from.x + ox, '" y1="').concat(from.y + oy, '" x2="').concat(to.x + ox, '" y2="').concat(to.y + oy, '" stroke="').concat(colors[i], '" stroke-width="12" stroke-linecap="round" opacity="0.9" marker-end="url(#arrow-').concat(i, ')"/>');
     }).join("");
-    return `<svg class="arrows" viewBox="0 0 800 800" aria-hidden="true"><defs>${defs}</defs>${lines}</svg>`;
+    return '<svg class="arrows" viewBox="0 0 800 800" aria-hidden="true"><defs>'.concat(defs, "</defs>").concat(lines, "</svg>");
   }
   function moveMarker(ply) {
-    const analyzed = gameAnalysisResult?.moves[ply - 1];
-    if (!analyzed)
-      return "";
-    return `<span class="move-marker ${qualityClass(analyzed.quality)}" title="${QUALITY_LABELS[analyzed.quality]}">●</span>`;
+    const analyzed = gameAnalysisResult == null ? void 0 : gameAnalysisResult.moves[ply - 1];
+    if (!analyzed) return "";
+    return '<span class="move-marker '.concat(qualityClass(analyzed.quality), '" title="').concat(QUALITY_LABELS[analyzed.quality], '">\u25CF</span>');
   }
   function renderMoveList(snapshot) {
     const moves = snapshot.moves;
     if (moves.length === 0) {
-      moveListEl.innerHTML = `<div class="empty">هنوز حرکتی ثبت نشده است.</div>`;
+      moveListEl.innerHTML = '<div class="empty">\u0647\u0646\u0648\u0632 \u062D\u0631\u06A9\u062A\u06CC \u062B\u0628\u062A \u0646\u0634\u062F\u0647 \u0627\u0633\u062A.</div>';
       return;
     }
     let html = "";
-    for (let i = 0;i < moves.length; i += 2) {
+    for (let i = 0; i < moves.length; i += 2) {
       const white = moves[i];
       const black = moves[i + 1];
-      html += `<div class="move-row">
-      <span class="move-no">${persianDigits(i / 2 + 1)}.</span>
-      ${white ? `<button class="move ${snapshot.cursor === i + 1 ? "current" : ""}" data-ply="${i + 1}">${moveMarker(i + 1)}${escapeHtml(white.san)}</button>` : "<span></span>"}
-      ${black ? `<button class="move ${snapshot.cursor === i + 2 ? "current" : ""}" data-ply="${i + 2}">${moveMarker(i + 2)}${escapeHtml(black.san)}</button>` : "<span></span>"}
-    </div>`;
+      html += '<div class="move-row">\n      <span class="move-no">'.concat(persianDigits(i / 2 + 1), ".</span>\n      ").concat(white ? '<button class="move '.concat(snapshot.cursor === i + 1 ? "current" : "", '" data-ply="').concat(i + 1, '">').concat(moveMarker(i + 1)).concat(escapeHtml(white.san), "</button>") : "<span></span>", "\n      ").concat(black ? '<button class="move '.concat(snapshot.cursor === i + 2 ? "current" : "", '" data-ply="').concat(i + 2, '">').concat(moveMarker(i + 2)).concat(escapeHtml(black.san), "</button>") : "<span></span>", "\n    </div>");
     }
     moveListEl.innerHTML = html;
   }
   function renderEval(snapshot) {
-    const candidate = gameAnalysisResult && !previewFen && snapshot.cursor > 0 ? gameAnalysisResult.moves[snapshot.cursor - 1] : undefined;
-    const reviewed = candidate?.afterFen === snapshot.fen ? candidate : undefined;
+    var _a2;
+    const candidate = gameAnalysisResult && !previewFen && snapshot.cursor > 0 ? gameAnalysisResult.moves[snapshot.cursor - 1] : void 0;
+    const reviewed = (candidate == null ? void 0 : candidate.afterFen) === snapshot.fen ? candidate : void 0;
     if (reviewed) {
-      evalWhite.style.height = `${whiteScorePercent(reviewed.afterWhite)}%`;
+      evalWhite.style.height = "".concat(whiteScorePercent(reviewed.afterWhite), "%");
       evalLabel.textContent = whiteScoreText(reviewed.afterWhite);
       return;
     }
     if (!analysis || !analysis.ok || analysis.lines.length === 0) {
       evalWhite.style.height = "50%";
-      evalLabel.textContent = "—";
+      evalLabel.textContent = "\u2014";
       return;
     }
-    const sideToMove = new Chess(analysis.fen ?? snapshot.fen).turn();
+    const sideToMove2 = new Chess((_a2 = analysis.fen) != null ? _a2 : snapshot.fen).turn();
     const top = analysis.lines[0];
-    const percent = evalPercent(top.score, sideToMove);
-    evalWhite.style.height = `${percent}%`;
-    evalLabel.textContent = scoreText(top.score, sideToMove).white;
+    const percent = evalPercent(top.score, sideToMove2);
+    evalWhite.style.height = "".concat(percent, "%");
+    evalLabel.textContent = scoreText(top.score, sideToMove2).white;
   }
   function renderAnalysis(snapshot) {
+    var _a2;
     renderEval(snapshot);
-    if (!showAnalysis)
-      return;
+    if (!showAnalysis) return;
     if (analyzing) {
-      analysisBody.innerHTML = `<div class="analyzing"><span class="spinner"></span> در حال تحلیل با Stockfish…</div>`;
+      analysisBody.innerHTML = '<div class="analyzing"><span class="spinner"></span> \u062F\u0631 \u062D\u0627\u0644 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627 Stockfish\u2026</div>';
       return;
     }
     if (!analysis) {
-      analysisBody.innerHTML = `<div class="empty">برای شروع تحلیل، یک حرکت ثبت کنید.</div>`;
+      analysisBody.innerHTML = '<div class="empty">\u0628\u0631\u0627\u06CC \u0634\u0631\u0648\u0639 \u062A\u062D\u0644\u06CC\u0644\u060C \u06CC\u06A9 \u062D\u0631\u06A9\u062A \u062B\u0628\u062A \u06A9\u0646\u06CC\u062F.</div>';
       return;
     }
     if (!analysis.ok) {
-      analysisBody.innerHTML = `<div class="engine-error"><strong>خطای موتور</strong><p>${escapeHtml(analysis.error)}</p></div>`;
+      analysisBody.innerHTML = '<div class="engine-error"><strong>\u062E\u0637\u0627\u06CC \u0645\u0648\u062A\u0648\u0631</strong><p>'.concat(escapeHtml(analysis.error), "</p></div>");
       return;
     }
     if (analysis.lines.length === 0) {
-      analysisBody.innerHTML = `<div class="empty">پاسخی از موتور دریافت نشد.</div>`;
+      analysisBody.innerHTML = '<div class="empty">\u067E\u0627\u0633\u062E\u06CC \u0627\u0632 \u0645\u0648\u062A\u0648\u0631 \u062F\u0631\u06CC\u0627\u0641\u062A \u0646\u0634\u062F.</div>';
       return;
     }
-    const baseFen = analysis.fen ?? game.getFen();
-    const sideToMove = new Chess(baseFen).turn();
+    const baseFen = (_a2 = analysis.fen) != null ? _a2 : game.getFen();
+    const sideToMove2 = new Chess(baseFen).turn();
     const best = analysis.lines[0];
-    const labels = ["بهترین حرکت", "پیشنهاد دوم", "پیشنهاد سوم"];
+    const labels = ["\u0628\u0647\u062A\u0631\u06CC\u0646 \u062D\u0631\u06A9\u062A", "\u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u062F\u0648\u0645", "\u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0633\u0648\u0645"];
     const colors = ["green", "yellow", "blue"];
-    const targetTurn = sideToMove === targetColor;
-    const bestVerdict = focusVerdict(best.score, sideToMove, targetColor);
+    const targetTurn = sideToMove2 === targetColor;
+    const bestVerdict = focusVerdict(best.score, sideToMove2, targetColor);
     const cards = analysis.lines.slice(0, 3).map((line, index) => {
-      const first = line.pv[0] ?? analysis.bestmove ?? "—";
+      var _a3, _b;
+      const first = (_b = (_a3 = line.pv[0]) != null ? _a3 : analysis.bestmove) != null ? _b : "\u2014";
       const san = uciToSan(baseFen, line.pv);
-      const score = scoreText(line.score, sideToMove);
-      const verdict = focusVerdict(line.score, sideToMove, targetColor);
-      return `<button class="suggestion ${colors[index]}" data-pv="${line.pv.join(" ")}">
-        <span class="rank-dot"></span>
-        <span class="suggestion-main">
-          <strong>${labels[index]}</strong>
-          <span class="pv">${san || first}</span>
-          <small>عمق ${line.depth}</small>
-          <small class="focus-line">دید ${focusColorLabel(targetColor)}: ${escapeHtml(focusScoreText(line.score, sideToMove, targetColor))} · ${escapeHtml(focusAdvice(verdict))}</small>
-        </span>
-        <span class="score">${score.white}</span>
-      </button>`;
+      const score = scoreText(line.score, sideToMove2);
+      const verdict = focusVerdict(line.score, sideToMove2, targetColor);
+      return '<button class="suggestion '.concat(colors[index], '" data-pv="').concat(line.pv.join(" "), '">\n        <span class="rank-dot"></span>\n        <span class="suggestion-main">\n          <strong>').concat(labels[index], '</strong>\n          <span class="pv">').concat(san || first, "</span>\n          <small>\u0639\u0645\u0642 ").concat(line.depth, '</small>\n          <small class="focus-line">\u062F\u06CC\u062F ').concat(focusColorLabel(targetColor), ": ").concat(escapeHtml(focusScoreText(line.score, sideToMove2, targetColor)), " \xB7 ").concat(escapeHtml(focusAdvice(verdict)), '</small>\n        </span>\n        <span class="score">').concat(score.white, "</span>\n      </button>");
     }).join("");
-    analysisBody.innerHTML = `
-    <div class="focus-note" data-target="${targetColor}">
-      رنگ هدف: <strong>${focusColorLabel(targetColor)}</strong> ·
-      ${targetTurn ? "نوبت رنگ هدف — پیشنهادها مستقیماً برای رنگ هدفاند" : "نوبت حریف — پیشنهادها حرکات حریفاند و دید رنگ هدف در نوار نشان داده میشود"}
-      <span class="focus-verdict">${escapeHtml(focusAdvice(bestVerdict))}</span>
-    </div>
-    <div class="analysis-summary">
-      <div><span class="label">ارزیابی</span><strong>${scoreText(best.score, sideToMove).white}</strong></div>
-      <div><span class="label">دید هدف</span><strong>${escapeHtml(focusScoreText(best.score, sideToMove, targetColor))}</strong></div>
-      <div><span class="label">برتری</span><strong>${best.score.kind === "mate" ? "مات" : best.score.value > 0 ? sideToMove : sideToMove === "w" ? "سیاه" : "سفید"}</strong></div>
-      <div><span class="label">عمق</span><strong>${analysis.depth}</strong></div>
-      <div><span class="label">زمان</span><strong>${analysis.elapsedMs}ms</strong></div>
-    </div>
-    <div class="best-line">بهترین: <strong>${uciToSan(baseFen, best.pv)}</strong></div>
-    <div class="suggestions">${cards}</div>
-    <div class="engine-path">${analysis.enginePath}</div>`;
+    analysisBody.innerHTML = '\n    <div class="focus-note" data-target="'.concat(targetColor, '">\n      \u0631\u0646\u06AF \u0647\u062F\u0641: <strong>').concat(focusColorLabel(targetColor), "</strong> \xB7\n      ").concat(targetTurn ? "\u0646\u0648\u0628\u062A \u0631\u0646\u06AF \u0647\u062F\u0641 \u2014 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u0647\u0627 \u0645\u0633\u062A\u0642\u06CC\u0645\u0627\u064B \u0628\u0631\u0627\u06CC \u0631\u0646\u06AF \u0647\u062F\u0641\u0627\u0646\u062F" : "\u0646\u0648\u0628\u062A \u062D\u0631\u06CC\u0641 \u2014 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u0647\u0627 \u062D\u0631\u06A9\u0627\u062A \u062D\u0631\u06CC\u0641\u0627\u0646\u062F \u0648 \u062F\u06CC\u062F \u0631\u0646\u06AF \u0647\u062F\u0641 \u062F\u0631 \u0646\u0648\u0627\u0631 \u0646\u0634\u0627\u0646 \u062F\u0627\u062F\u0647 \u0645\u06CC\u0634\u0648\u062F", '\n      <span class="focus-verdict">').concat(escapeHtml(focusAdvice(bestVerdict)), '</span>\n    </div>\n    <div class="analysis-summary">\n      <div><span class="label">\u0627\u0631\u0632\u06CC\u0627\u0628\u06CC</span><strong>').concat(scoreText(best.score, sideToMove2).white, '</strong></div>\n      <div><span class="label">\u062F\u06CC\u062F \u0647\u062F\u0641</span><strong>').concat(escapeHtml(focusScoreText(best.score, sideToMove2, targetColor)), '</strong></div>\n      <div><span class="label">\u0628\u0631\u062A\u0631\u06CC</span><strong>').concat(best.score.kind === "mate" ? "\u0645\u0627\u062A" : best.score.value > 0 ? sideToMove2 : sideToMove2 === "w" ? "\u0633\u06CC\u0627\u0647" : "\u0633\u0641\u06CC\u062F", '</strong></div>\n      <div><span class="label">\u0639\u0645\u0642</span><strong>').concat(analysis.depth, '</strong></div>\n      <div><span class="label">\u0632\u0645\u0627\u0646</span><strong>').concat(analysis.elapsedMs, 'ms</strong></div>\n    </div>\n    <div class="best-line">\u0628\u0647\u062A\u0631\u06CC\u0646: <strong>').concat(uciToSan(baseFen, best.pv), '</strong></div>\n    <div class="suggestions">').concat(cards, '</div>\n    <div class="engine-path">').concat(analysis.enginePath, "</div>");
   }
   function summaryCell(label, value) {
-    return `<div class="summary-cell"><span>${label}</span><strong>${value}</strong></div>`;
+    return '<div class="summary-cell"><span>'.concat(label, "</span><strong>").concat(value, "</strong></div>");
   }
   function renderGameAnalysisProgress(progress) {
     gameAnalysisStart.disabled = busyGameAnalysis || progress.active || game.getHistory().length === 0;
@@ -7371,44 +7437,48 @@
     gameAnalysisProgressBox.hidden = !progress.active;
     if (progress.active) {
       const percent = progress.total > 0 ? progress.processed / progress.total * 100 : 0;
-      gameAnalysisProgressBar.style.width = `${percent}%`;
-      gameAnalysisProgressText.textContent = `بررسی حرکت ${persianDigits(progress.processed)} از ${persianDigits(progress.total)}`;
+      gameAnalysisProgressBar.style.width = "".concat(percent, "%");
+      gameAnalysisProgressText.textContent = "\u0628\u0631\u0631\u0633\u06CC \u062D\u0631\u06A9\u062A ".concat(persianDigits(progress.processed), " \u0627\u0632 ").concat(persianDigits(progress.total));
     }
   }
   function renderGameAnalysis(snapshot) {
+    var _a2;
     const progress = gameAnalysisProgress;
     renderGameAnalysisProgress(progress);
-    if (progress.done && !progress.saved && progress.result?.gameId) {
-      showGameAnalysisMessage("تحلیل کامل شد، اما ذخیرهٔ نتیجه ناموفق بود؛ نتیجه فقط در حافظه است.", true);
+    if (progress.done && !progress.saved && ((_a2 = progress.result) == null ? void 0 : _a2.gameId)) {
+      showGameAnalysisMessage(
+        "\u062A\u062D\u0644\u06CC\u0644 \u06A9\u0627\u0645\u0644 \u0634\u062F\u060C \u0627\u0645\u0627 \u0630\u062E\u06CC\u0631\u0647\u0654 \u0646\u062A\u06CC\u062C\u0647 \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F\u061B \u0646\u062A\u06CC\u062C\u0647 \u0641\u0642\u0637 \u062F\u0631 \u062D\u0627\u0641\u0638\u0647 \u0627\u0633\u062A.",
+        true
+      );
     } else if (progress.error) {
       showGameAnalysisMessage(progress.error, true);
     } else if (progress.cancelled && !gameAnalysisResult) {
-      showGameAnalysisMessage("تحلیل متوقف شد و نتیجهای ذخیره نشد.", true);
+      showGameAnalysisMessage("\u062A\u062D\u0644\u06CC\u0644 \u0645\u062A\u0648\u0642\u0641 \u0634\u062F \u0648 \u0646\u062A\u06CC\u062C\u0647\u0627\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0646\u0634\u062F.", true);
     } else if (!gameAnalysisResult && !progress.active) {
       clearGameAnalysisMessage();
     }
     const result = gameAnalysisResult;
     if (!result) {
-      gameAnalysisSummary.innerHTML = `<div class="saved-empty">هنوز تحلیلی برای این بازی وجود ندارد.</div>`;
+      gameAnalysisSummary.innerHTML = '<div class="saved-empty">\u0647\u0646\u0648\u0632 \u062A\u062D\u0644\u06CC\u0644\u06CC \u0628\u0631\u0627\u06CC \u0627\u06CC\u0646 \u0628\u0627\u0632\u06CC \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F.</div>';
       gameAnalysisCurrent.innerHTML = "";
       gameAnalysisMoves.innerHTML = "";
       return;
     }
     const s = result.summary;
     gameAnalysisSummary.innerHTML = [
-      summaryCell("تحلیلشده", persianDigits(s.analyzedMoves)),
-      summaryCell("بهترین/عالی", persianDigits(s.bestOrExcellent)),
-      summaryCell("خوب", persianDigits(s.good)),
-      summaryCell("نادقیق", persianDigits(s.inaccuracies)),
-      summaryCell("اشتباه", persianDigits(s.mistakes)),
-      summaryCell("اشتباه بزرگ", persianDigits(s.blunders)),
-      summaryCell("فرصت برد", persianDigits(s.missedWins)),
-      summaryCell("دقت سفید", `${persianDigits(s.accuracyWhite.toFixed(1))}%`),
-      summaryCell("دقت سیاه", `${persianDigits(s.accuracyBlack.toFixed(1))}%`)
+      summaryCell("\u062A\u062D\u0644\u06CC\u0644\u0634\u062F\u0647", persianDigits(s.analyzedMoves)),
+      summaryCell("\u0628\u0647\u062A\u0631\u06CC\u0646/\u0639\u0627\u0644\u06CC", persianDigits(s.bestOrExcellent)),
+      summaryCell("\u062E\u0648\u0628", persianDigits(s.good)),
+      summaryCell("\u0646\u0627\u062F\u0642\u06CC\u0642", persianDigits(s.inaccuracies)),
+      summaryCell("\u0627\u0634\u062A\u0628\u0627\u0647", persianDigits(s.mistakes)),
+      summaryCell("\u0627\u0634\u062A\u0628\u0627\u0647 \u0628\u0632\u0631\u06AF", persianDigits(s.blunders)),
+      summaryCell("\u0641\u0631\u0635\u062A \u0628\u0631\u062F", persianDigits(s.missedWins)),
+      summaryCell("\u062F\u0642\u062A \u0633\u0641\u06CC\u062F", "".concat(persianDigits(s.accuracyWhite.toFixed(1)), "%")),
+      summaryCell("\u062F\u0642\u062A \u0633\u06CC\u0627\u0647", "".concat(persianDigits(s.accuracyBlack.toFixed(1)), "%"))
     ].join("");
-    const analyzed = snapshot.cursor > 0 ? result.moves[snapshot.cursor - 1] : undefined;
+    const analyzed = snapshot.cursor > 0 ? result.moves[snapshot.cursor - 1] : void 0;
     if (!analyzed) {
-      gameAnalysisCurrent.innerHTML = `<div class="analysis-detail">برای دیدن جزئیات هر حرکت، از تاریخچه یا دکمههای بازبینی استفاده کنید.</div>`;
+      gameAnalysisCurrent.innerHTML = '<div class="analysis-detail">\u0628\u0631\u0627\u06CC \u062F\u06CC\u062F\u0646 \u062C\u0632\u0626\u06CC\u0627\u062A \u0647\u0631 \u062D\u0631\u06A9\u062A\u060C \u0627\u0632 \u062A\u0627\u0631\u06CC\u062E\u0686\u0647 \u06CC\u0627 \u062F\u06A9\u0645\u0647\u0647\u0627\u06CC \u0628\u0627\u0632\u0628\u06CC\u0646\u06CC \u0627\u0633\u062A\u0641\u0627\u062F\u0647 \u06A9\u0646\u06CC\u062F.</div>';
     } else {
       gameAnalysisCurrent.innerHTML = renderAnalyzedMove(analyzed);
     }
@@ -7416,45 +7486,30 @@
       const current = item.ply === snapshot.cursor ? "current" : "";
       const focused = item.color === targetColor ? "focus-target" : "";
       const mistake = isTargetMistake(item, targetColor) ? "focus-mistake" : "";
-      return `<button type="button" class="analysis-move ${qualityClass(item.quality)} ${current} ${focused} ${mistake}"
-        data-analysis-ply="${item.ply}" title="${QUALITY_LABELS[item.quality]}">${persianDigits(item.ply)}</button>`;
+      return '<button type="button" class="analysis-move '.concat(qualityClass(item.quality), " ").concat(current, " ").concat(focused, " ").concat(mistake, '"\n        data-analysis-ply="').concat(item.ply, '" title="').concat(QUALITY_LABELS[item.quality], '">').concat(persianDigits(item.ply), "</button>");
     }).join("");
   }
   function savedFocus(move) {
-    const sideToMove = new Chess(move.afterFen).turn();
+    const sideToMove2 = new Chess(move.afterFen).turn();
     const raw = {
       kind: move.afterWhite.kind,
-      value: move.afterWhite.value * (sideToMove === "w" ? 1 : -1)
+      value: move.afterWhite.value * (sideToMove2 === "w" ? 1 : -1)
     };
     return {
-      value: focusValue(raw, sideToMove, targetColor),
-      verdict: focusVerdict(raw, sideToMove, targetColor),
-      text: focusScoreText(raw, sideToMove, targetColor)
+      value: focusValue(raw, sideToMove2, targetColor),
+      verdict: focusVerdict(raw, sideToMove2, targetColor),
+      text: focusScoreText(raw, sideToMove2, targetColor)
     };
   }
   function renderAnalyzedMove(move) {
     const pv = move.bestPv.length > 0 ? move.bestPv : move.bestMove ? [move.bestMove] : [];
-    const pvSan = pv.length > 0 ? uciToSan(move.beforeFen, pv) : "—";
-    const bestText = move.bestMove ? uciToSan(move.beforeFen, [move.bestMove]) : "—";
-    const uncertain = move.uncertain ? " · موقت" : "";
+    const pvSan = pv.length > 0 ? uciToSan(move.beforeFen, pv) : "\u2014";
+    const bestText = move.bestMove ? uciToSan(move.beforeFen, [move.bestMove]) : "\u2014";
+    const uncertain = move.uncertain ? " \xB7 \u0645\u0648\u0642\u062A" : "";
     const isTarget = move.color === targetColor;
     const mistake = isTargetMistake(move, targetColor);
     const focus = savedFocus(move);
-    return `<div class="analysis-detail${isTarget ? " focus-target" : ""}">
-    <div class="detail-head">
-      <strong dir="ltr">${persianDigits(move.moveNumber)}${move.color === "w" ? "." : "..."} ${escapeHtml(move.san)}</strong>
-      <span class="${qualityClass(move.quality)}">${QUALITY_LABELS[move.quality]}${uncertain}</span>
-      ${isTarget ? `<span class="focus-badge">رنگ هدف</span>` : ""}
-    </div>
-    <div>ارزیابی قبل: <strong dir="ltr">${whiteScoreText(move.beforeWhite)}</strong> · بعد: <strong dir="ltr">${whiteScoreText(move.afterWhite)}</strong></div>
-    <div>افت برتری بازیکن: <strong dir="ltr">${persianDigits(move.cpLoss)}</strong> سانتیپاون · عمق ${persianDigits(move.depth)}</div>
-    <div class="focus-line-detail">دید ${focusColorLabel(targetColor)}: <strong dir="ltr">${escapeHtml(focus.text)}</strong> · ${escapeHtml(focusAdvice(focus.verdict))}</div>
-    ${mistake ? `<div class="focus-alternative">حرکت جایگزین Stockfish: <strong dir="ltr">${escapeHtml(bestText)}</strong> · ادامه: ${escapeHtml(pvSan)}</div>` : ""}
-    <div>بهترین موتور: <strong dir="ltr">${escapeHtml(bestText)}</strong></div>
-    <div class="pv-line">ادامه: ${escapeHtml(pvSan)}</div>
-    <p>${escapeHtml(move.explanation)}</p>
-    ${pv.length > 0 ? `<button type="button" data-analysis-pv="${pv.join(" ")}" data-analysis-fen="${move.beforeFen}">مشاهده ادامه پیشنهادی</button>` : ""}
-  </div>`;
+    return '<div class="analysis-detail'.concat(isTarget ? " focus-target" : "", '">\n    <div class="detail-head">\n      <strong dir="ltr">').concat(persianDigits(move.moveNumber)).concat(move.color === "w" ? "." : "...", " ").concat(escapeHtml(move.san), '</strong>\n      <span class="').concat(qualityClass(move.quality), '">').concat(QUALITY_LABELS[move.quality]).concat(uncertain, "</span>\n      ").concat(isTarget ? '<span class="focus-badge">\u0631\u0646\u06AF \u0647\u062F\u0641</span>' : "", '\n    </div>\n    <div>\u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0642\u0628\u0644: <strong dir="ltr">').concat(whiteScoreText(move.beforeWhite), '</strong> \xB7 \u0628\u0639\u062F: <strong dir="ltr">').concat(whiteScoreText(move.afterWhite), '</strong></div>\n    <div>\u0627\u0641\u062A \u0628\u0631\u062A\u0631\u06CC \u0628\u0627\u0632\u06CC\u06A9\u0646: <strong dir="ltr">').concat(persianDigits(move.cpLoss), "</strong> \u0633\u0627\u0646\u062A\u06CC\u067E\u0627\u0648\u0646 \xB7 \u0639\u0645\u0642 ").concat(persianDigits(move.depth), '</div>\n    <div class="focus-line-detail">\u062F\u06CC\u062F ').concat(focusColorLabel(targetColor), ': <strong dir="ltr">').concat(escapeHtml(focus.text), "</strong> \xB7 ").concat(escapeHtml(focusAdvice(focus.verdict)), "</div>\n    ").concat(mistake ? '<div class="focus-alternative">\u062D\u0631\u06A9\u062A \u062C\u0627\u06CC\u06AF\u0632\u06CC\u0646 Stockfish: <strong dir="ltr">'.concat(escapeHtml(bestText), "</strong> \xB7 \u0627\u062F\u0627\u0645\u0647: ").concat(escapeHtml(pvSan), "</div>") : "", '\n    <div>\u0628\u0647\u062A\u0631\u06CC\u0646 \u0645\u0648\u062A\u0648\u0631: <strong dir="ltr">').concat(escapeHtml(bestText), '</strong></div>\n    <div class="pv-line">\u0627\u062F\u0627\u0645\u0647: ').concat(escapeHtml(pvSan), "</div>\n    <p>").concat(escapeHtml(move.explanation), "</p>\n    ").concat(pv.length > 0 ? '<button type="button" data-analysis-pv="'.concat(pv.join(" "), '" data-analysis-fen="').concat(move.beforeFen, '">\u0645\u0634\u0627\u0647\u062F\u0647 \u0627\u062F\u0627\u0645\u0647 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC</button>') : "", "\n  </div>");
   }
   function renderToolbar(snapshot) {
     const setPressed = (id, on) => {
@@ -7478,8 +7533,8 @@
     const clockFrozen = Boolean(activeGameId) || Boolean(previewFen) || Boolean(clockWinner) || snapshot.isGameOver;
     const clockRunning = clock.running && !clockPausedByUser && !clockWinner && !clockFrozen;
     btnClock.disabled = clockFrozen;
-    clockIcon.textContent = clockFrozen ? "⏸" : clockRunning ? "⏸" : "▶";
-    clockAction.textContent = clockFrozen ? "غیرفعال" : clockRunning ? "توقف" : "ادامه";
+    clockIcon.textContent = clockFrozen ? "\u23F8" : clockRunning ? "\u23F8" : "\u25B6";
+    clockAction.textContent = clockFrozen ? "\u063A\u06CC\u0631\u0641\u0639\u0627\u0644" : clockRunning ? "\u062A\u0648\u0642\u0641" : "\u0627\u062F\u0627\u0645\u0647";
     btnClock.setAttribute("aria-pressed", String(clockRunning));
     btnClock.classList.toggle("on", clockRunning);
     setPressed("btn-arrows", showArrows);
@@ -7489,38 +7544,22 @@
   function reviewNavigate(action) {
     exitPreview();
     clearSelection();
-    if (action === "first")
-      game.goToPly(0);
-    else if (action === "prev")
-      game.undo();
-    else if (action === "next")
-      game.redo();
-    else
-      game.goToPly(game.getHistory().length);
+    if (action === "first") game.goToPly(0);
+    else if (action === "prev") game.undo();
+    else if (action === "next") game.redo();
+    else game.goToPly(game.getHistory().length);
     renderAll();
-    requestAnalysis();
+    void requestAnalysis();
   }
   function renderSavedList() {
-    savedCount.textContent = `${persianDigits(savedGames.length)} بازی`;
+    savedCount.textContent = "".concat(persianDigits(savedGames.length), " \u0628\u0627\u0632\u06CC");
     if (savedGames.length === 0) {
-      savedList.innerHTML = `<div class="saved-empty">هنوز بازیای ذخیره نشده است.</div>`;
+      savedList.innerHTML = '<div class="saved-empty">\u0647\u0646\u0648\u0632 \u0628\u0627\u0632\u06CC\u0627\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0646\u0634\u062F\u0647 \u0627\u0633\u062A.</div>';
       return;
     }
     savedList.innerHTML = savedGames.map((item) => {
       const active = item.id === activeGameId;
-      return `<article class="saved-item ${active ? "active" : ""}">
-        <div class="saved-title strong">${escapeHtml(displayGameName(item.name, item.createdAt))}</div>
-        <div class="saved-subtitle">${escapeHtml(item.white)} <span dir="ltr">–</span> ${escapeHtml(item.black)}</div>
-        <div class="saved-result" dir="ltr">${escapeHtml(item.result)}</div>
-        <div class="saved-meta">${escapeHtml(formatSavedDate(item.createdAt))} · ${persianDigits(item.moveCount)} حرکت</div>
-        <div class="saved-buttons">
-          <button type="button" data-action="open" data-id="${item.id}">بازبینی</button>
-          <button type="button" data-action="resume" data-id="${item.id}"${["1-0", "0-1", "1/2-1/2"].includes(item.result) ? ' disabled title="بازی تمامشده قابل ادامه نیست"' : ""}>ادامه بازی</button>
-          <button type="button" data-action="rename" data-id="${item.id}">تغییر نام</button>
-          <button type="button" data-action="export" data-id="${item.id}">PGN</button>
-          <button type="button" class="danger" data-action="delete" data-id="${item.id}">حذف</button>
-        </div>
-      </article>`;
+      return '<article class="saved-item '.concat(active ? "active" : "", '">\n        <div class="saved-title strong">').concat(escapeHtml(displayGameName(item.name, item.createdAt)), '</div>\n        <div class="saved-subtitle">').concat(escapeHtml(item.white), ' <span dir="ltr">\u2013</span> ').concat(escapeHtml(item.black), '</div>\n        <div class="saved-result" dir="ltr">').concat(escapeHtml(item.result), '</div>\n        <div class="saved-meta">').concat(escapeHtml(formatSavedDate(item.createdAt)), " \xB7 ").concat(persianDigits(item.moveCount), ' \u062D\u0631\u06A9\u062A</div>\n        <div class="saved-buttons">\n          <button type="button" data-action="open" data-id="').concat(item.id, '">\u0628\u0627\u0632\u0628\u06CC\u0646\u06CC</button>\n          <button type="button" data-action="resume" data-id="').concat(item.id, '"').concat(["1-0", "0-1", "1/2-1/2"].includes(item.result) ? ' disabled title="\u0628\u0627\u0632\u06CC \u062A\u0645\u0627\u0645\u0634\u062F\u0647 \u0642\u0627\u0628\u0644 \u0627\u062F\u0627\u0645\u0647 \u0646\u06CC\u0633\u062A"' : "", '>\u0627\u062F\u0627\u0645\u0647 \u0628\u0627\u0632\u06CC</button>\n          <button type="button" data-action="rename" data-id="').concat(item.id, '">\u062A\u063A\u06CC\u06CC\u0631 \u0646\u0627\u0645</button>\n          <button type="button" data-action="export" data-id="').concat(item.id, '">PGN</button>\n          <button type="button" class="danger" data-action="delete" data-id="').concat(item.id, '">\u062D\u0630\u0641</button>\n        </div>\n      </article>');
     }).join("");
   }
   function renderBoardSkinPreview() {
@@ -7529,10 +7568,13 @@
       { rank: 8, color: "b" },
       { rank: 1, color: "w" }
     ];
-    boardSkinPreview.innerHTML = rows.map(({ rank, color }) => `<div class="preview-row">${backRank.map((type, file) => {
-      const light = isLightSquare(file, rank);
-      return `<span class="preview-square ${light ? "light" : "dark"}"><img src="${pieceSrc(color, type)}" alt="${PIECE_LABELS[`${color}${type}`] ?? "مهره"}"></span>`;
-    }).join("")}</div>`).join("");
+    boardSkinPreview.innerHTML = rows.map(
+      ({ rank: rank2, color }) => '<div class="preview-row">'.concat(backRank.map((type, file2) => {
+        var _a2;
+        const light = isLightSquare(file2, rank2);
+        return '<span class="preview-square '.concat(light ? "light" : "dark", '"><img src="').concat(pieceSrc(color, type), '" alt="').concat((_a2 = PIECE_LABELS["".concat(color).concat(type)]) != null ? _a2 : "\u0645\u0647\u0631\u0647", '"></span>');
+      }).join(""), "</div>")
+    ).join("");
   }
   function applyBoardSkin() {
     document.body.dataset.skin = boardSkin;
@@ -7541,7 +7583,7 @@
   }
   function renderTargetFocus() {
     settingTargetColor.value = targetColor;
-    targetFocusBadge.textContent = `رنگ هدف: ${focusColorLabel(targetColor)} — تحلیل و اشتباهات از دید ${focusColorLabel(targetColor)}`;
+    targetFocusBadge.textContent = "\u0631\u0646\u06AF \u0647\u062F\u0641: ".concat(focusColorLabel(targetColor), " \u2014 \u062A\u062D\u0644\u06CC\u0644 \u0648 \u0627\u0634\u062A\u0628\u0627\u0647\u0627\u062A \u0627\u0632 \u062F\u06CC\u062F ").concat(focusColorLabel(targetColor));
     targetFocusBadge.dataset.target = targetColor;
   }
   function renderAll() {
@@ -7564,53 +7606,52 @@
     document.body.classList.toggle("hide-analysis", !showAnalysis);
     document.body.classList.toggle("hide-history", !showHistory);
     previewBar.hidden = !previewFen;
-    if (previewFen)
-      previewText.textContent = previewTitle;
+    if (previewFen) previewText.textContent = previewTitle;
     reviewBar.hidden = !activeGameId;
-    if (activeGameId)
-      reviewInfo.textContent = reviewText(snapshot);
+    if (activeGameId) reviewInfo.textContent = reviewText(snapshot);
     settingPlayEnabled.checked = playEnabled;
   }
   async function checkEngineStatus() {
+    var _a2;
     try {
       const response = await api.status();
       const status = await response.json();
       if (status.connected && status.engine) {
-        engineBadge.textContent = `Stockfish متصل — ${status.engine.path.split("/").pop()}`;
+        engineBadge.textContent = "Stockfish \u0645\u062A\u0635\u0644 \u2014 ".concat(status.engine.path.split("/").pop());
         engineBadge.className = "engine-badge ok";
       } else {
-        engineBadge.textContent = status.error ?? "Stockfish در دسترس نیست";
+        engineBadge.textContent = (_a2 = status.error) != null ? _a2 : "Stockfish \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0646\u06CC\u0633\u062A";
         engineBadge.className = "engine-badge error";
       }
     } catch (error) {
-      engineBadge.textContent = `خطای سرور محلی: ${error instanceof Error ? error.message : error}`;
+      engineBadge.textContent = "\u062E\u0637\u0627\u06CC \u0633\u0631\u0648\u0631 \u0645\u062D\u0644\u06CC: ".concat(error instanceof Error ? error.message : error);
       engineBadge.className = "engine-badge error";
     }
   }
   async function requestAnalysis(positionOverride) {
     const seq = ++requestSeq;
-    analysisController?.abort();
-    analysisController = new AbortController;
+    analysisController == null ? void 0 : analysisController.abort();
+    analysisController = typeof AbortController === "function" ? new AbortController() : null;
     analyzing = true;
     analysis = null;
     renderAnalysis(game.snapshot());
     renderBoard(game.snapshot());
-    const position = positionOverride ?? game.getEnginePosition();
+    const position = positionOverride != null ? positionOverride : game.getEnginePosition();
     try {
-      const response = await api.analyze({
-        positionCommand: position.uciPositionCommand,
-        fen: position.fen,
-        movetime: 1200
-      }, analysisController.signal);
+      const response = await api.analyze(
+        {
+          positionCommand: position.uciPositionCommand,
+          fen: position.fen,
+          movetime: 1200
+        },
+        analysisController == null ? void 0 : analysisController.signal
+      );
       const data = await response.json();
-      if (seq !== requestSeq)
-        return;
+      if (seq !== requestSeq) return;
       analysis = data;
     } catch (error) {
-      if (seq !== requestSeq)
-        return;
-      if (error.name === "AbortError")
-        return;
+      if (seq !== requestSeq) return;
+      if (error.name === "AbortError") return;
       analysis = { ok: false, error: error instanceof Error ? error.message : String(error) };
     } finally {
       if (seq === requestSeq) {
@@ -7622,44 +7663,40 @@
   function startGameAnalysisPolling() {
     stopGameAnalysisPolling();
     gameAnalysisTimer = window.setInterval(() => {
-      pollGameAnalysis();
+      void pollGameAnalysis();
     }, 700);
   }
   async function pollGameAnalysis() {
-    if (gameAnalysisPolling || !gameAnalysisProgress.active)
-      return;
+    if (gameAnalysisPolling || !gameAnalysisProgress.active) return;
     gameAnalysisPolling = true;
     try {
       const response = await api.gameAnalysisStatus();
-      if (!response.ok)
-        throw new Error(await apiErrorMessage(response));
+      if (!response.ok) throw new Error(await apiErrorMessage(response));
       const data = await response.json();
       gameAnalysisProgress = data.progress;
       let terminal = false;
       if (data.progress.done) {
         gameAnalysisResult = data.progress.result;
         stopGameAnalysisPolling();
-        setWakeLock(false);
+        void setWakeLock(false);
         terminal = true;
       } else if (!data.progress.active && data.progress.error) {
         gameAnalysisResult = null;
         stopGameAnalysisPolling();
-        setWakeLock(false);
+        void setWakeLock(false);
         terminal = true;
       }
-      if (terminal)
-        renderGameAnalysis(game.snapshot());
-      else
-        renderGameAnalysisProgress(data.progress);
+      if (terminal) renderGameAnalysis(game.snapshot());
+      else renderGameAnalysisProgress(data.progress);
     } catch (error) {
       stopGameAnalysisPolling();
-      setWakeLock(false);
+      void setWakeLock(false);
       gameAnalysisProgress = {
         ...gameAnalysisProgress,
         active: false,
         done: false,
         saved: false,
-        error: `خطا در دریافت پیشرفت تحلیل: ${error instanceof Error ? error.message : error}`
+        error: "\u062E\u0637\u0627 \u062F\u0631 \u062F\u0631\u06CC\u0627\u0641\u062A \u067E\u06CC\u0634\u0631\u0641\u062A \u062A\u062D\u0644\u06CC\u0644: ".concat(error instanceof Error ? error.message : error)
       };
       renderGameAnalysis(game.snapshot());
     } finally {
@@ -7667,11 +7704,11 @@
     }
   }
   async function startGameAnalysis() {
-    if (busyGameAnalysis || gameAnalysisProgress.active)
-      return;
+    var _a2;
+    if (busyGameAnalysis || gameAnalysisProgress.active) return;
     const total = game.getHistory().length;
     if (total === 0) {
-      showGameAnalysisMessage("هیچ حرکتی برای تحلیل وجود ندارد.", true);
+      showGameAnalysisMessage("\u0647\u06CC\u0686 \u062D\u0631\u06A9\u062A\u06CC \u0628\u0631\u0627\u06CC \u062A\u062D\u0644\u06CC\u0644 \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F.", true);
       return;
     }
     busyGameAnalysis = true;
@@ -7686,7 +7723,7 @@
       });
       const data = await response.json();
       if (!response.ok || !data.ok || !data.jobId) {
-        throw new Error(data.error ?? "شروع تحلیل بازی ناموفق بود.");
+        throw new Error((_a2 = data.error) != null ? _a2 : "\u0634\u0631\u0648\u0639 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.");
       }
       gameAnalysisProgress = {
         jobId: data.jobId,
@@ -7700,10 +7737,13 @@
         result: null
       };
       startGameAnalysisPolling();
-      setWakeLock(true);
+      void setWakeLock(true);
       renderAll();
     } catch (error) {
-      showGameAnalysisMessage(error instanceof Error ? error.message : String(error), true);
+      showGameAnalysisMessage(
+        error instanceof Error ? error.message : String(error),
+        true
+      );
     } finally {
       busyGameAnalysis = false;
       renderAll();
@@ -7721,12 +7761,14 @@
     };
     gameAnalysisResult = null;
     renderAll();
-    setWakeLock(false);
+    void setWakeLock(false);
     try {
       await api.stopGameAnalysis();
-    } catch {}
+    } catch (e) {
+    }
   }
   async function loadCachedGameAnalysis(gameId) {
+    var _a2, _b;
     const seq = ++cachedAnalysisSeq;
     const requestResult = (mode) => api.cachedGameAnalysis(gameId, mode).then(async (response) => ({
       response,
@@ -7739,19 +7781,21 @@
         gameAnalysisModeSelect.value = gameAnalysisMode;
         try {
           localStorage.setItem(GAME_ANALYSIS_MODE_KEY, gameAnalysisMode);
-        } catch {}
+        } catch (e) {
+        }
         renderAll();
         attempt = await requestResult(gameAnalysisMode);
       }
       const response = attempt.response;
       const data = attempt.data;
-      if (response.status === 404)
-        return;
-      if (seq !== cachedAnalysisSeq || activeGameId !== gameId)
-        return;
+      if (response.status === 404) return;
+      if (seq !== cachedAnalysisSeq || activeGameId !== gameId) return;
       if (!response.ok || !data.ok || !data.result) {
         if (response.status === 409) {
-          showGameAnalysisMessage(data.code === "analysis_mismatch" ? `${data.error ?? "تحلیل ذخیرهشده نامعتبر است."} فایل تحلیل حفظ شد.` : data.error ?? "تحلیل ذخیرهشده نامعتبر است.", true);
+          showGameAnalysisMessage(
+            data.code === "analysis_mismatch" ? "".concat((_a2 = data.error) != null ? _a2 : "\u062A\u062D\u0644\u06CC\u0644 \u0630\u062E\u06CC\u0631\u0647\u0634\u062F\u0647 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A.", " \u0641\u0627\u06CC\u0644 \u062A\u062D\u0644\u06CC\u0644 \u062D\u0641\u0638 \u0634\u062F.") : (_b = data.error) != null ? _b : "\u062A\u062D\u0644\u06CC\u0644 \u0630\u062E\u06CC\u0631\u0647\u0634\u062F\u0647 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A.",
+            true
+          );
         }
         return;
       }
@@ -7766,29 +7810,33 @@
       };
       clearGameAnalysisMessage();
       renderAll();
-    } catch {}
+    } catch (e) {
+    }
   }
   async function loadSavedGames() {
+    var _a2;
     try {
       const response = await api.listGames();
-      if (!response.ok)
-        throw new Error(await apiErrorMessage(response));
+      if (!response.ok) throw new Error(await apiErrorMessage(response));
       const data = await response.json();
-      savedGames = data.games ?? [];
+      savedGames = (_a2 = data.games) != null ? _a2 : [];
       renderAll();
     } catch (error) {
-      showSavedMessage(`خطا در بارگذاری بازیهای ذخیرهشده: ${error instanceof Error ? error.message : error}`, true);
+      showSavedMessage(
+        "\u062E\u0637\u0627 \u062F\u0631 \u0628\u0627\u0631\u06AF\u0630\u0627\u0631\u06CC \u0628\u0627\u0632\u06CC\u0647\u0627\u06CC \u0630\u062E\u06CC\u0631\u0647\u0634\u062F\u0647: ".concat(error instanceof Error ? error.message : error),
+        true
+      );
     }
   }
   function applyPlayerColor(color, persist) {
     playerColor = normalizePlayerColor(color);
-    if (activeGameId)
-      savedBoardOrientation = playerColor;
+    if (activeGameId) savedBoardOrientation = playerColor;
     if (persist) {
       preferredPlayerColor = playerColor;
       try {
         localStorage.setItem(PLAYER_COLOR_KEY, playerColor);
-      } catch {}
+      } catch (e) {
+      }
     }
     clearSelection();
     renderAll();
@@ -7817,8 +7865,7 @@
     startNewGame(config);
   }
   function leaveReview() {
-    if (!activeGameId && !reviewReturn)
-      return;
+    if (!activeGameId && !reviewReturn) return;
     applySession(exitReview(currentSession()));
     savedBoardOrientation = null;
     if (reviewReturn) {
@@ -7839,7 +7886,7 @@
     clearSelection();
     exitPreview();
     renderAll();
-    requestAnalysis();
+    void requestAnalysis();
   }
   function startNewGame(config = preferredClockConfig) {
     game.newGame();
@@ -7854,19 +7901,18 @@
     clearSelection();
     exitPreview();
     renderAll();
-    requestAnalysis();
+    void requestAnalysis();
   }
   async function openSavedGame(id) {
-    if (playEnabled || playGame)
-      await exitPlayMode();
+    var _a2;
+    if (playEnabled || playGame) await exitPlayMode();
     playEnabled = false;
     playGame = null;
     playGameId = null;
     settingPlayEnabled.checked = false;
     try {
       const response = await api.getGame(id);
-      if (!response.ok)
-        throw new Error(await apiErrorMessage(response));
+      if (!response.ok) throw new Error(await apiErrorMessage(response));
       const data = await response.json();
       const record = data.game;
       currentSavedName = displayGameName(record.name, record.createdAt);
@@ -7886,11 +7932,10 @@
       game.importPgn(record.pgn);
       savedBoardOrientation = boardOrientationFromRecord(record);
       playerColor = savedBoardOrientation;
-      clock = clockFromSaved(normalizeSavedClock(record.clock) ?? defaultSavedClock(preferredClockConfig));
+      clock = clockFromSaved((_a2 = normalizeSavedClock(record.clock)) != null ? _a2 : defaultSavedClock(preferredClockConfig));
       clockPausedByUser = true;
       clockWinner = clock.winner;
-      if (clockWinner)
-        saveResult.value = clockWinner === "w" ? "1-0" : "0-1";
+      if (clockWinner) saveResult.value = clockWinner === "w" ? "1-0" : "0-1";
       resetGameAnalysis();
       saveWhite.value = record.white;
       saveBlack.value = record.black;
@@ -7898,31 +7943,31 @@
       clearSelection();
       exitPreview();
       renderAll();
-      requestAnalysis();
-      loadCachedGameAnalysis(record.id);
-      showSavedMessage("بازی ذخیرهشده باز شد. میتوانید حرکات را بازبینی کنید.");
+      void requestAnalysis();
+      void loadCachedGameAnalysis(record.id);
+      showSavedMessage("\u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647\u0634\u062F\u0647 \u0628\u0627\u0632 \u0634\u062F. \u0645\u06CC\u062A\u0648\u0627\u0646\u06CC\u062F \u062D\u0631\u06A9\u0627\u062A \u0631\u0627 \u0628\u0627\u0632\u0628\u06CC\u0646\u06CC \u06A9\u0646\u06CC\u062F.");
     } catch (error) {
-      showSavedMessage(`خطا در بازکردن بازی: ${error instanceof Error ? error.message : error}`, true);
+      showSavedMessage(
+        "\u062E\u0637\u0627 \u062F\u0631 \u0628\u0627\u0632\u06A9\u0631\u062F\u0646 \u0628\u0627\u0632\u06CC: ".concat(error instanceof Error ? error.message : error),
+        true
+      );
     }
   }
   async function resumeSavedGame(id) {
-    if (playEnabled)
-      await exitPlayMode();
-    if (activeGameId)
-      leaveReview();
+    if (playEnabled) await exitPlayMode();
+    if (activeGameId) leaveReview();
     try {
       const response = await api.getGame(id);
-      if (!response.ok)
-        throw new Error(await apiErrorMessage(response));
+      if (!response.ok) throw new Error(await apiErrorMessage(response));
       const data = await response.json();
       const record = data.game;
       currentSavedName = displayGameName(record.name, record.createdAt);
-      const resumed = new ChessGame;
+      const resumed = new ChessGame();
       resumed.importPgn(record.pgn);
       const state = resumed.snapshot();
       const finished = state.isGameOver || ["1-0", "0-1", "1/2-1/2"].includes(record.result);
       if (finished) {
-        showSavedMessage("این بازی تمام شده است؛ قابل ادامه نیست. آنرا بازبینی کنید.", true);
+        showSavedMessage("\u0627\u06CC\u0646 \u0628\u0627\u0632\u06CC \u062A\u0645\u0627\u0645 \u0634\u062F\u0647 \u0627\u0633\u062A\u061B \u0642\u0627\u0628\u0644 \u0627\u062F\u0627\u0645\u0647 \u0646\u06CC\u0633\u062A. \u0622\u0646\u0631\u0627 \u0628\u0627\u0632\u0628\u06CC\u0646\u06CC \u06A9\u0646\u06CC\u062F.", true);
         return;
       }
       if (record.playMode === "pvp" || record.playMode === "ai") {
@@ -7947,10 +7992,23 @@
       playResumeClock = normalizeSavedClock(record.clock);
       playResumeMoveCount = resumed.getHistory().length;
       savedBoardOrientation = null;
-      activatePlayGame(resumed, record.id, boardOrientationFromRecord(record), resumeSavedClockForPlay(record.clock, state.turn, preferredClockConfig, Date.now()));
-      showSavedMessage("بازی ذخیرهشده از آخرین position ادامه مییابد.");
+      activatePlayGame(
+        resumed,
+        record.id,
+        boardOrientationFromRecord(record),
+        resumeSavedClockForPlay(
+          record.clock,
+          state.turn,
+          preferredClockConfig,
+          Date.now()
+        )
+      );
+      showSavedMessage("\u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647\u0634\u062F\u0647 \u0627\u0632 \u0622\u062E\u0631\u06CC\u0646 position \u0627\u062F\u0627\u0645\u0647 \u0645\u06CC\u06CC\u0627\u0628\u062F.");
     } catch (error) {
-      showSavedMessage(`خطا در ادامهٔ بازی: ${error instanceof Error ? error.message : error}`, true);
+      showSavedMessage(
+        "\u062E\u0637\u0627 \u062F\u0631 \u0627\u062F\u0627\u0645\u0647\u0654 \u0628\u0627\u0632\u06CC: ".concat(error instanceof Error ? error.message : error),
+        true
+      );
     }
   }
   function openImportedPayload(payload) {
@@ -7970,15 +8028,15 @@
     clearSelection();
     exitPreview();
     renderAll();
-    requestAnalysis();
+    void requestAnalysis();
   }
   async function saveCurrentGame() {
-    if (busySave)
-      return;
+    var _a2;
+    if (busySave) return;
     const savingPlayGame = playEnabled && playGame !== null;
     const source = savingPlayGame ? playGame : game;
     if (source.getHistory().length === 0) {
-      showSavedMessage("هیچ حرکتی برای ذخیره وجود ندارد.", true);
+      showSavedMessage("\u0647\u06CC\u0686 \u062D\u0631\u06A9\u062A\u06CC \u0628\u0631\u0627\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F.", true);
       return;
     }
     const requestTarget = saveRequest(currentSession());
@@ -7995,8 +8053,8 @@
         body: JSON.stringify({
           pgn: source.exportFullPgn(),
           moves: source.getHistory(),
-          white: saveWhite.value.trim() || "سفید",
-          black: saveBlack.value.trim() || "سیاه",
+          white: saveWhite.value.trim() || "\u0633\u0641\u06CC\u062F",
+          black: saveBlack.value.trim() || "\u0633\u06CC\u0627\u0647",
           result: saveResult.value,
           name: saveName.value,
           playerColor,
@@ -8012,27 +8070,36 @@
       });
       const data = await response.json();
       if (!response.ok || !data.game) {
-        showSavedMessage(data.error ?? "ذخیره بازی ناموفق بود.", true);
+        showSavedMessage((_a2 = data.error) != null ? _a2 : "\u0630\u062E\u06CC\u0631\u0647 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.", true);
         return;
       }
       const hadCurrentAnalysis = gameAnalysisResult !== null;
       currentSavedName = displayGameName(data.game.name, data.game.createdAt);
       const session = currentSession();
-      applySession(savingPlayGame ? resumeGame(session, data.game.id) : enterReview(session, data.game.id));
+      applySession(
+        savingPlayGame ? resumeGame(session, data.game.id) : enterReview(session, data.game.id)
+      );
       if (savingPlayGame && !data.unchanged) {
         playResumeClock = savedClockValue;
         playResumeMoveCount = source.getHistory().length;
       }
       await loadSavedGames();
       if (data.unchanged) {
-        showSavedMessage("تغییر جدیدی برای ذخیره وجود ندارد؛ رکورد قبلی دستنخورده ماند.");
+        showSavedMessage("\u062A\u063A\u06CC\u06CC\u0631 \u062C\u062F\u06CC\u062F\u06CC \u0628\u0631\u0627\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F\u061B \u0631\u06A9\u0648\u0631\u062F \u0642\u0628\u0644\u06CC \u062F\u0633\u062A\u0646\u062E\u0648\u0631\u062F\u0647 \u0645\u0627\u0646\u062F.");
       } else if (savingPlayGame) {
-        showSavedMessage(updatingId ? "ادامهٔ بازی ذخیره و آخرین وضعیت بهروزرسانی شد." : "بازی حالت بازی ذخیره شد.");
+        showSavedMessage(
+          updatingId ? "\u0627\u062F\u0627\u0645\u0647\u0654 \u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0648 \u0622\u062E\u0631\u06CC\u0646 \u0648\u0636\u0639\u06CC\u062A \u0628\u0647\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06CC \u0634\u062F." : "\u0628\u0627\u0632\u06CC \u062D\u0627\u0644\u062A \u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0634\u062F."
+        );
       } else {
-        showSavedMessage(hadCurrentAnalysis ? "بازی ذخیره شد. تحلیل بازی فعلی در حافظه بود؛ برای پیوند آن به بازی ذخیرهشده، بازی را باز کنید و دوباره تحلیل را آغاز کنید." : "بازی با موفقیت ذخیره شد.");
+        showSavedMessage(
+          hadCurrentAnalysis ? "\u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0634\u062F. \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC \u0641\u0639\u0644\u06CC \u062F\u0631 \u062D\u0627\u0641\u0638\u0647 \u0628\u0648\u062F\u061B \u0628\u0631\u0627\u06CC \u067E\u06CC\u0648\u0646\u062F \u0622\u0646 \u0628\u0647 \u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647\u0634\u062F\u0647\u060C \u0628\u0627\u0632\u06CC \u0631\u0627 \u0628\u0627\u0632 \u06A9\u0646\u06CC\u062F \u0648 \u062F\u0648\u0628\u0627\u0631\u0647 \u062A\u062D\u0644\u06CC\u0644 \u0631\u0627 \u0622\u063A\u0627\u0632 \u06A9\u0646\u06CC\u062F." : "\u0628\u0627\u0632\u06CC \u0628\u0627 \u0645\u0648\u0641\u0642\u06CC\u062A \u0630\u062E\u06CC\u0631\u0647 \u0634\u062F."
+        );
       }
     } catch (error) {
-      showSavedMessage(`ذخیره بازی ناموفق بود: ${error instanceof Error ? error.message : error}`, true);
+      showSavedMessage(
+        "\u0630\u062E\u06CC\u0631\u0647 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F: ".concat(error instanceof Error ? error.message : error),
+        true
+      );
     } finally {
       busySave = false;
       el("btn-save-confirm").disabled = false;
@@ -8040,85 +8107,93 @@
   }
   function requestDelete(id) {
     const item = savedGames.find((gameItem) => gameItem.id === id);
-    if (!item)
-      return;
+    if (!item) return;
     pendingDeleteId = id;
-    confirmText.textContent = `بازی «${item.white} – ${item.black}» حذف شود؟ این عمل قابل بازگشت نیست.`;
+    confirmText.textContent = "\u0628\u0627\u0632\u06CC \xAB".concat(item.white, " \u2013 ").concat(item.black, "\xBB \u062D\u0630\u0641 \u0634\u0648\u062F\u061F \u0627\u06CC\u0646 \u0639\u0645\u0644 \u0642\u0627\u0628\u0644 \u0628\u0627\u0632\u06AF\u0634\u062A \u0646\u06CC\u0633\u062A.");
     confirmModal.hidden = false;
   }
   async function confirmDelete() {
-    if (!pendingDeleteId)
-      return;
+    if (!pendingDeleteId) return;
     const id = pendingDeleteId;
     pendingDeleteId = null;
     confirmModal.hidden = true;
     try {
       const response = await api.deleteGame(id);
-      if (!response.ok)
-        throw new Error(await apiErrorMessage(response));
+      if (!response.ok) throw new Error(await apiErrorMessage(response));
       if (activeGameId === id) {
         activeGameId = null;
         resetGameAnalysis();
       }
       await loadSavedGames();
-      showSavedMessage("بازی حذف شد.");
+      showSavedMessage("\u0628\u0627\u0632\u06CC \u062D\u0630\u0641 \u0634\u062F.");
     } catch (error) {
-      showSavedMessage(`خطا در حذف بازی: ${error instanceof Error ? error.message : error}`, true);
+      showSavedMessage(
+        "\u062E\u0637\u0627 \u062F\u0631 \u062D\u0630\u0641 \u0628\u0627\u0632\u06CC: ".concat(error instanceof Error ? error.message : error),
+        true
+      );
     }
   }
   async function exportGame(id) {
     try {
       const response = await api.exportPgn(id);
-      if (!response.ok)
-        throw new Error(await apiErrorMessage(response));
+      if (!response.ok) throw new Error(await apiErrorMessage(response));
       const blob = new Blob([await response.text()], {
         type: "application/x-chess-pgn;charset=utf-8"
       });
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = `game-${id.slice(0, 8)}.pgn`;
+      anchor.download = "game-".concat(id.slice(0, 8), ".pgn");
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showSavedMessage("فایل PGN صادر شد.");
+      window.setTimeout(() => URL.revokeObjectURL(url), 1e3);
+      showSavedMessage("\u0641\u0627\u06CC\u0644 PGN \u0635\u0627\u062F\u0631 \u0634\u062F.");
     } catch (error) {
-      showSavedMessage(`خطا در صدور PGN: ${error instanceof Error ? error.message : error}`, true);
+      showSavedMessage(
+        "\u062E\u0637\u0627 \u062F\u0631 \u0635\u062F\u0648\u0631 PGN: ".concat(error instanceof Error ? error.message : error),
+        true
+      );
     }
   }
   async function importPgnFile() {
-    const file = pgnFile.files?.[0];
-    if (!file || busyImport)
-      return;
-    if (file.size > 2000000) {
-      showSavedMessage("فایل PGN بیش از حد بزرگ است.", true);
+    var _a2, _b;
+    const file2 = (_a2 = pgnFile.files) == null ? void 0 : _a2[0];
+    if (!file2 || busyImport) return;
+    if (file2.size > 2e6) {
+      showSavedMessage("\u0641\u0627\u06CC\u0644 PGN \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0628\u0632\u0631\u06AF \u0627\u0633\u062A.", true);
       pgnFile.value = "";
       return;
     }
     busyImport = true;
     try {
-      const pgn = await file.text();
-      const response = await api.importPgn(pgn);
+      const pgn2 = await file2.text();
+      const response = await api.importPgn(pgn2);
       const data = await response.json();
       if (!response.ok || !data.payload) {
-        showSavedMessage(data.error ?? "وارد کردن PGN ناموفق بود.", true);
+        showSavedMessage((_b = data.error) != null ? _b : "\u0648\u0627\u0631\u062F \u06A9\u0631\u062F\u0646 PGN \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.", true);
         return;
       }
       openImportedPayload(data.payload);
-      showSavedMessage(`PGN معتبر بود و ${persianDigits(data.payload.moveCount)} حرکت وارد شد.`);
+      showSavedMessage(
+        "PGN \u0645\u0639\u062A\u0628\u0631 \u0628\u0648\u062F \u0648 ".concat(persianDigits(data.payload.moveCount), " \u062D\u0631\u06A9\u062A \u0648\u0627\u0631\u062F \u0634\u062F.")
+      );
     } catch (error) {
-      showSavedMessage(`وارد کردن PGN ناموفق بود: ${error instanceof Error ? error.message : error}`, true);
+      showSavedMessage(
+        "\u0648\u0627\u0631\u062F \u06A9\u0631\u062F\u0646 PGN \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F: ".concat(error instanceof Error ? error.message : error),
+        true
+      );
     } finally {
       busyImport = false;
       pgnFile.value = "";
     }
   }
   function renderPlayArrows() {
+    var _a2;
     if (!shouldShowPlayArrows({
       playEnabled,
       showArrows,
-      turn: playGame?.snapshot().turn ?? "w",
+      turn: (_a2 = playGame == null ? void 0 : playGame.snapshot().turn) != null ? _a2 : "w",
       humanColor: playHumanColor,
       mode: playMode,
       autoApply: playAutoApply,
@@ -8128,35 +8203,32 @@
     }
     const colors = ["#4ade80", "#facc15", "#60a5fa"];
     const offsets = [0, -12, 12];
-    const defs = colors.map((color, i) => `<marker id="play-arrow-${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${color}" opacity="0.95"/></marker>`).join("");
+    const defs = colors.map((color, i) => '<marker id="play-arrow-'.concat(i, '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="').concat(color, '" opacity="0.95"/></marker>')).join("");
     const lines = playArrows.slice(0, 3).map((uci, i) => {
-      if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci))
-        return "";
+      var _a3;
+      if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) return "";
       const from = squareCenter(uci.slice(0, 2), playerColor);
       const to = squareCenter(uci.slice(2, 4), playerColor);
       const dx = to.x - from.x;
       const dy = to.y - from.y;
       const length = Math.hypot(dx, dy) || 1;
-      const offset = offsets[i] ?? 0;
+      const offset = (_a3 = offsets[i]) != null ? _a3 : 0;
       const ox = -dy / length * offset;
       const oy = dx / length * offset;
-      return `<line x1="${from.x + ox}" y1="${from.y + oy}" x2="${to.x + ox}" y2="${to.y + oy}" stroke="${colors[i]}" stroke-width="12" stroke-linecap="round" opacity="0.9" marker-end="url(#play-arrow-${i})"/>`;
+      return '<line x1="'.concat(from.x + ox, '" y1="').concat(from.y + oy, '" x2="').concat(to.x + ox, '" y2="').concat(to.y + oy, '" stroke="').concat(colors[i], '" stroke-width="12" stroke-linecap="round" opacity="0.9" marker-end="url(#play-arrow-').concat(i, ')"/>');
     }).join("");
-    return `<svg class="arrows" viewBox="0 0 800 800" aria-hidden="true"><defs>${defs}</defs>${lines}</svg>`;
+    return '<svg class="arrows" viewBox="0 0 800 800" aria-hidden="true"><defs>'.concat(defs, "</defs>").concat(lines, "</svg>");
   }
   function playStatusText() {
-    if (!playGame)
-      return "";
+    if (!playGame) return "";
     const turn = playGame.snapshot().turn;
     const level = playLevelForTurn();
-    const label = level === "max" ? "حداکثر قدرت Stockfish" : `سطح هدف تقریبی ${persianDigits(level)}`;
-    if (playBusy)
-      return `در حال جستجو — ${focusColorLabel(turn)} · ${label}`;
-    return `${focusColorLabel(turn)} · ${label}${playMessage ? ` — ${playMessage}` : ""}`;
+    const label = level === "max" ? "\u062D\u062F\u0627\u06A9\u062B\u0631 \u0642\u062F\u0631\u062A Stockfish" : "\u0633\u0637\u062D \u0647\u062F\u0641 \u062A\u0642\u0631\u06CC\u0628\u06CC ".concat(persianDigits(level));
+    if (playBusy) return "\u062F\u0631 \u062D\u0627\u0644 \u062C\u0633\u062A\u062C\u0648 \u2014 ".concat(focusColorLabel(turn), " \xB7 ").concat(label);
+    return "".concat(focusColorLabel(turn), " \xB7 ").concat(label).concat(playMessage ? " \u2014 ".concat(playMessage) : "");
   }
   function renderPlayAll() {
-    if (!isPlayView())
-      return;
+    if (!isPlayView()) return;
     const snapshot = playGame.snapshot();
     syncClockActivity(snapshot);
     renderPlayers(snapshot);
@@ -8186,8 +8258,8 @@
     playPolling = false;
   }
   async function startPlaySearch(autoApply) {
-    if (!playEnabled || !playGame)
-      return;
+    var _a2;
+    if (!playEnabled || !playGame) return;
     const seq = ++playSeq;
     playBusy = true;
     playAutoApply = autoApply;
@@ -8202,55 +8274,50 @@
         level: playLevelForTurn()
       });
       const data = await response.json();
-      if (seq !== playSeq)
-        return;
+      if (seq !== playSeq) return;
       if (!response.ok || !data.ok) {
         playBusy = false;
-        playMessage = data.error ?? "شروع جستجوی بازی ناموفق بود.";
+        playMessage = (_a2 = data.error) != null ? _a2 : "\u0634\u0631\u0648\u0639 \u062C\u0633\u062A\u062C\u0648\u06CC \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.";
         renderPlayAll();
         return;
       }
       stopPlayPolling();
       playTimer = window.setInterval(() => {
-        pollPlay(seq);
+        void pollPlay(seq);
       }, 300);
     } catch (error) {
-      if (seq !== playSeq)
-        return;
+      if (seq !== playSeq) return;
       playBusy = false;
       playMessage = error instanceof Error ? error.message : String(error);
       renderPlayAll();
     }
   }
   async function pollPlay(seq) {
-    if (playPolling)
-      return;
+    var _a2, _b;
+    if (playPolling) return;
     playPolling = true;
     try {
       const response = await api.playStatus();
-      if (!response.ok)
-        throw new Error(await apiErrorMessage(response));
+      if (!response.ok) throw new Error(await apiErrorMessage(response));
       const data = await response.json();
-      if (seq !== playSeq)
-        return;
+      if (seq !== playSeq) return;
       const progress = data.progress;
       if (progress.active) {
-        playMessage = `iteration ${persianDigits(progress.processed)}`;
+        playMessage = "iteration ".concat(persianDigits(progress.processed));
         renderPlayAll();
         return;
       }
-      if (!progress.done)
-        return;
+      if (!progress.done) return;
       stopPlayPolling();
       playBusy = false;
       const result = progress.result;
       if (!result || result.error) {
-        playMessage = result?.error ?? progress.error ?? "جستجو نتیجهای نداد.";
+        playMessage = (_b = (_a2 = result == null ? void 0 : result.error) != null ? _a2 : progress.error) != null ? _b : "\u062C\u0633\u062A\u062C\u0648 \u0646\u062A\u06CC\u062C\u0647\u0627\u06CC \u0646\u062F\u0627\u062F.";
         playArrows = [];
       } else {
-        playArrows = !playAutoApply && (playMode === "pvp" || playGame?.snapshot().turn === playHumanColor) ? result.arrows : [];
-        const warning = result.stable ? "" : result.safetyStopped ? " · توقف ایمنی دستگاه، نتیجه ناپایدار" : " · نتیجه ناپایدار";
-        playMessage = `${warning}`;
+        playArrows = !playAutoApply && (playMode === "pvp" || (playGame == null ? void 0 : playGame.snapshot().turn) === playHumanColor) ? result.arrows : [];
+        const warning = result.stable ? "" : result.safetyStopped ? " \xB7 \u062A\u0648\u0642\u0641 \u0627\u06CC\u0645\u0646\u06CC \u062F\u0633\u062A\u06AF\u0627\u0647\u060C \u0646\u062A\u06CC\u062C\u0647 \u0646\u0627\u067E\u0627\u06CC\u062F\u0627\u0631" : " \xB7 \u0646\u062A\u06CC\u062C\u0647 \u0646\u0627\u067E\u0627\u06CC\u062F\u0627\u0631";
+        playMessage = "".concat(warning);
         if (playAutoApply && result.chosen && playGame && !clockWinner) {
           const mover = playGame.snapshot().turn;
           const applied = playGame.playMove(result.chosen);
@@ -8258,28 +8325,26 @@
             applyPlayClockForMove(mover);
             playArrows = [];
           } else {
-            playMessage = "حرکت انتخابشده قانونی نبود و اجرا نشد.";
+            playMessage = "\u062D\u0631\u06A9\u062A \u0627\u0646\u062A\u062E\u0627\u0628\u0634\u062F\u0647 \u0642\u0627\u0646\u0648\u0646\u06CC \u0646\u0628\u0648\u062F \u0648 \u0627\u062C\u0631\u0627 \u0646\u0634\u062F.";
           }
         }
       }
       renderPlayAll();
-      if (!result?.error && playAutoApply && playGame && !playGame.snapshot().isGameOver) {
-        startPlaySearch(false);
+      if (!(result == null ? void 0 : result.error) && playAutoApply && playGame && !playGame.snapshot().isGameOver) {
+        void startPlaySearch(false);
       }
     } catch (error) {
-      if (seq !== playSeq)
-        return;
+      if (seq !== playSeq) return;
       stopPlayPolling();
       playBusy = false;
-      playMessage = `خطا در جستجوی بازی: ${error instanceof Error ? error.message : error}`;
+      playMessage = "\u062E\u0637\u0627 \u062F\u0631 \u062C\u0633\u062A\u062C\u0648\u06CC \u0628\u0627\u0632\u06CC: ".concat(error instanceof Error ? error.message : error);
       renderPlayAll();
     } finally {
       playPolling = false;
     }
   }
   function playCommitMove(uci) {
-    if (!playGame || clockWinner)
-      return;
+    if (!playGame || clockWinner) return;
     const mover = playGame.snapshot().turn;
     const result = playGame.playMove(uci);
     clearSelection();
@@ -8291,7 +8356,7 @@
       playBusy = false;
       playArrows = [];
       renderPlayAll();
-      startPlaySearch(playMode === "ai");
+      void startPlaySearch(playMode === "ai");
     }
   }
   function activatePlayGame(source, gameId, orientationOverride, clockOverride) {
@@ -8302,22 +8367,27 @@
     playMessage = "";
     clockPausedBeforePlay = clockPausedByUser;
     clockWinner = null;
-    clock = clockOverride ?? createClockForSide(preferredClockConfig, source.snapshot().turn, Date.now());
+    clock = clockOverride != null ? clockOverride : createClockForSide(
+      preferredClockConfig,
+      source.snapshot().turn,
+      Date.now()
+    );
     clockPausedByUser = clockOverride ? !clockOverride.running || Boolean(clockOverride.winner) : source.snapshot().isGameOver;
-    const orientation = orientationOverride ?? playHumanColor;
+    const orientation = orientationOverride != null ? orientationOverride : playHumanColor;
     applyPlayerColor(orientation, gameId === null);
     clearSelection();
     persistPlayEnabled(true);
     renderAll();
-    startPlaySearch(playMode === "ai" && source.snapshot().turn !== playHumanColor);
+    void startPlaySearch(
+      playMode === "ai" && source.snapshot().turn !== playHumanColor
+    );
   }
   async function enterPlayMode() {
-    if (activeGameId)
-      leaveReview();
+    if (activeGameId) leaveReview();
     playResumeClock = null;
     playResumeMoveCount = 0;
     applySession(enterPlay(currentSession()));
-    activatePlayGame(new ChessGame, null);
+    activatePlayGame(new ChessGame(), null);
   }
   async function exitPlayMode() {
     playSeq++;
@@ -8325,7 +8395,8 @@
     playBusy = false;
     try {
       await api.playExit();
-    } catch {}
+    } catch (e) {
+    }
     applySession(exitPlay(currentSession()));
     playGame = null;
     playResumeClock = null;
@@ -8336,7 +8407,7 @@
     persistPlayEnabled(false);
     clearSelection();
     renderAll();
-    requestAnalysis();
+    void requestAnalysis();
   }
   function commitMove(uci) {
     if (playEnabled && playGame) {
@@ -8352,38 +8423,34 @@
     clearSelection();
     exitPreview();
     renderAll();
-    if (result.ok)
-      requestAnalysis();
+    if (result.ok) void requestAnalysis();
   }
   function handleSquareClick(square) {
-    if (previewFen || clockWinner)
-      return;
+    if (previewFen || clockWinner) return;
     if (activeGameId && !playEnabled) {
-      showSavedMessage("در حالت بازبینی نمیتوان حرکت جدید زد. ابتدا به بازی جدید بازگردید.");
+      showSavedMessage("\u062F\u0631 \u062D\u0627\u0644\u062A \u0628\u0627\u0632\u0628\u06CC\u0646\u06CC \u0646\u0645\u06CC\u062A\u0648\u0627\u0646 \u062D\u0631\u06A9\u062A \u062C\u062F\u06CC\u062F \u0632\u062F. \u0627\u0628\u062A\u062F\u0627 \u0628\u0647 \u0628\u0627\u0632\u06CC \u062C\u062F\u06CC\u062F \u0628\u0627\u0632\u06AF\u0631\u062F\u06CC\u062F.");
       return;
     }
     if (playEnabled) {
-      if (!playGame)
-        return;
-      if (playMode === "ai" && playGame.snapshot().turn !== playHumanColor)
-        return;
-      if (playBusy && playAutoApply)
-        return;
+      if (!playGame) return;
+      if (playMode === "ai" && playGame.snapshot().turn !== playHumanColor) return;
+      if (playBusy && playAutoApply) return;
     }
     const activeGame = playEnabled && playGame ? playGame : game;
     const snapshot = activeGame.snapshot();
-    if (snapshot.isGameOver)
-      return;
+    if (snapshot.isGameOver) return;
     if (selected) {
-      const exact = targets.find((move) => move.slice(0, 4) === `${selected}${square}`);
+      const exact = targets.find((move) => move.slice(0, 4) === "".concat(selected).concat(square));
       if (exact) {
-        const promotions = targets.filter((move) => move.slice(0, 4) === `${selected}${square}` && move.length === 5);
+        const promotions = targets.filter(
+          (move) => move.slice(0, 4) === "".concat(selected).concat(square) && move.length === 5
+        );
         if (promotions.length > 0) {
           promotionTarget = { from: selected, to: square };
           promotionModal.hidden = false;
           return;
         }
-        commitMove(`${selected}${square}`);
+        commitMove("".concat(selected).concat(square));
         return;
       }
     }
@@ -8397,86 +8464,81 @@
     renderAll();
   }
   function showPreview(title, pv, baseFen) {
-    if (pv.length === 0)
-      return;
+    if (pv.length === 0) return;
     previewTitle = title;
     previewPv = pv;
     try {
-      const temp = new Chess(baseFen ?? game.getFen());
-      for (const uci of pv)
-        temp.move(uciToDescriptor(uci));
+      const temp = new Chess(baseFen != null ? baseFen : game.getFen());
+      for (const uci of pv) temp.move(uciToDescriptor(uci));
       previewFen = temp.fen();
       clearSelection();
       renderAll();
-      requestAnalysis({
-        positionCommand: `position fen ${previewFen}`,
+      void requestAnalysis({
+        positionCommand: "position fen ".concat(previewFen),
         fen: previewFen
       });
-    } catch {
+    } catch (e) {
       previewFen = null;
       previewPv = [];
       renderAll();
-      requestAnalysis();
+      void requestAnalysis();
     }
   }
   boardEl.addEventListener("click", (event) => {
     const squareEl = event.target.closest("[data-square]");
-    if (squareEl?.dataset.square)
-      handleSquareClick(squareEl.dataset.square);
+    if (squareEl == null ? void 0 : squareEl.dataset.square) handleSquareClick(squareEl.dataset.square);
   });
   moveListEl.addEventListener("click", (event) => {
     const button = event.target.closest("[data-ply]");
-    if (!button)
-      return;
+    if (!button) return;
     const ply = Number(button.dataset.ply);
     exitPreview();
     clearSelection();
     game.goToPly(ply);
     renderAll();
-    requestAnalysis();
+    void requestAnalysis();
   });
   analysisBody.addEventListener("click", (event) => {
+    var _a2, _b;
     const button = event.target.closest("[data-pv]");
-    if (!button?.dataset.pv)
-      return;
+    if (!(button == null ? void 0 : button.dataset.pv)) return;
     const pv = button.dataset.pv.split(" ").filter(Boolean);
-    showPreview(button.querySelector(".pv")?.textContent ?? "خط پیشنهادی", pv);
+    showPreview((_b = (_a2 = button.querySelector(".pv")) == null ? void 0 : _a2.textContent) != null ? _b : "\u062E\u0637 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC", pv);
   });
   gameAnalysisMoves.addEventListener("click", (event) => {
     const button = event.target.closest("[data-analysis-ply]");
-    if (!button)
-      return;
+    if (!button) return;
     const ply = Number(button.dataset.analysisPly);
     exitPreview();
     clearSelection();
     game.goToPly(ply);
     renderAll();
-    requestAnalysis();
+    void requestAnalysis();
   });
   gameAnalysisCurrent.addEventListener("click", (event) => {
     const button = event.target.closest("[data-analysis-pv]");
-    if (!button?.dataset.analysisPv)
-      return;
+    if (!(button == null ? void 0 : button.dataset.analysisPv)) return;
     const pv = button.dataset.analysisPv.split(" ").filter(Boolean);
-    showPreview("ادامه پیشنهادی موتور", pv, button.dataset.analysisFen);
+    showPreview("\u0627\u062F\u0627\u0645\u0647 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC \u0645\u0648\u062A\u0648\u0631", pv, button.dataset.analysisFen);
   });
   gameAnalysisModeSelect.addEventListener("change", () => {
     gameAnalysisMode = gameAnalysisModeSelect.value === "deep" ? "deep" : "fast";
     try {
       localStorage.setItem(GAME_ANALYSIS_MODE_KEY, gameAnalysisMode);
-    } catch {}
+    } catch (e) {
+    }
     resetGameAnalysis();
     renderAll();
   });
   gameAnalysisStart.addEventListener("click", () => {
-    startGameAnalysis();
+    void startGameAnalysis();
   });
   gameAnalysisStop.addEventListener("click", () => {
-    stopGameAnalysis();
+    void stopGameAnalysis();
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && gameAnalysisProgress.active && !wakeLockHeld) {
-      stopGameAnalysis();
+      void stopGameAnalysis();
     }
   });
   el("btn-new").addEventListener("click", openNewGameDialog);
@@ -8485,12 +8547,11 @@
   newGameModal.addEventListener("click", (event) => {
     const target = event.target;
     const choice = target.closest("[data-player-color]");
-    if (choice?.dataset.playerColor) {
+    if (choice == null ? void 0 : choice.dataset.playerColor) {
       startNewGameWithColor(normalizePlayerColor(choice.dataset.playerColor));
       return;
     }
-    if (target === newGameModal)
-      closeNewGameDialog();
+    if (target === newGameModal) closeNewGameDialog();
   });
   function setMenuOpen(open) {
     appMenu.classList.toggle("open", open);
@@ -8510,15 +8571,11 @@
     button.addEventListener("click", () => {
       const item = button.dataset.menuItem;
       if (item === "analysis") {
-        if (playEnabled)
-          exitPlayMode();
-        else if (activeGameId)
-          leaveReview();
+        if (playEnabled) void exitPlayMode();
+        else if (activeGameId) leaveReview();
       } else if (item === "play") {
-        if (activeGameId)
-          leaveReview();
-        if (!playEnabled)
-          enterPlayMode();
+        if (activeGameId) leaveReview();
+        if (!playEnabled) void enterPlayMode();
       } else if (item === "settings") {
         el("settings-panel").scrollIntoView({
           behavior: "smooth",
@@ -8529,14 +8586,11 @@
     });
   });
   document.addEventListener("click", (event) => {
-    if (!appMenu.classList.contains("open"))
-      return;
-    if (!event.target.closest(".topbar"))
-      setMenuOpen(false);
+    if (!appMenu.classList.contains("open")) return;
+    if (!event.target.closest(".topbar")) setMenuOpen(false);
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape")
-      setMenuOpen(false);
+    if (event.key === "Escape") setMenuOpen(false);
   });
   settingPlayerColor.addEventListener("change", () => {
     applyPlayerColor(normalizePlayerColor(settingPlayerColor.value), true);
@@ -8546,12 +8600,15 @@
     playMode = settingPlayMode.value === "pvp" ? "pvp" : "ai";
     try {
       localStorage.setItem(PLAY_MODE_KEY, playMode);
-    } catch {}
+    } catch (e) {
+    }
     updatePlayModeUi();
     playArrows = [];
     if (playEnabled && playGame) {
       renderPlayAll();
-      startPlaySearch(playMode === "ai" && playGame.snapshot().turn !== playHumanColor);
+      void startPlaySearch(
+        playMode === "ai" && playGame.snapshot().turn !== playHumanColor
+      );
     }
   });
   settingPlayHumanColor.value = playHumanColor;
@@ -8559,25 +8616,26 @@
     playHumanColor = settingPlayHumanColor.value === "b" ? "b" : "w";
     try {
       localStorage.setItem(PLAY_HUMAN_COLOR_KEY, playHumanColor);
-    } catch {}
+    } catch (e) {
+    }
     applyPlayerColor(playHumanColor, true);
     playArrows = [];
     if (playEnabled && playGame) {
       renderPlayAll();
-      startPlaySearch(playMode === "ai" && playGame.snapshot().turn !== playHumanColor);
+      void startPlaySearch(
+        playMode === "ai" && playGame.snapshot().turn !== playHumanColor
+      );
     }
   });
   fillPlayLevelSelect(settingPlayPlayerLevel, playPlayerLevel);
   fillPlayLevelSelect(settingPlayOpponentLevel, playOpponentLevel);
   settingPlayEnabled.addEventListener("change", () => {
-    if (settingPlayEnabled.checked === playEnabled)
-      return;
+    if (settingPlayEnabled.checked === playEnabled) return;
     if (settingPlayEnabled.checked) {
-      if (activeGameId)
-        leaveReview();
-      enterPlayMode();
+      if (activeGameId) leaveReview();
+      void enterPlayMode();
     } else {
-      exitPlayMode();
+      void exitPlayMode();
     }
   });
   settingPlayPlayerLevel.addEventListener("change", () => {
@@ -8587,7 +8645,7 @@
     playArrows = [];
     if (playEnabled) {
       renderPlayAll();
-      startPlaySearch(false);
+      void startPlaySearch(false);
     }
   });
   settingPlayOpponentLevel.addEventListener("change", () => {
@@ -8597,27 +8655,25 @@
     playArrows = [];
     if (playEnabled) {
       renderPlayAll();
-      startPlaySearch(false);
+      void startPlaySearch(false);
     }
   });
   btnPlayStop.addEventListener("click", () => {
-    api.playStop().then(() => {
+    void api.playStop().then(() => {
       playSeq++;
       stopPlayPolling();
       playBusy = false;
-      playMessage = "جستجو توسط کاربر متوقف شد.";
-      if (playEnabled)
-        renderPlayAll();
-    }).catch(() => {
-      return;
-    });
+      playMessage = "\u062C\u0633\u062A\u062C\u0648 \u062A\u0648\u0633\u0637 \u06A9\u0627\u0631\u0628\u0631 \u0645\u062A\u0648\u0642\u0641 \u0634\u062F.";
+      if (playEnabled) renderPlayAll();
+    }).catch(() => void 0);
   });
   settingBoardSkin.addEventListener("change", () => {
     const value = settingBoardSkin.value;
     boardSkin = BOARD_SKINS.includes(value) ? value : "classic";
     try {
       localStorage.setItem(BOARD_SKIN_KEY, boardSkin);
-    } catch {}
+    } catch (e) {
+    }
     applyBoardSkin();
     renderAll();
   });
@@ -8631,11 +8687,9 @@
   newGameCustom.addEventListener("input", updateTimeControlUi);
   newGameIncrement.addEventListener("input", updateTimeControlUi);
   btnClock.addEventListener("click", () => {
-    if (activeGameId || previewFen || clockWinner)
-      return;
+    if (activeGameId || previewFen || clockWinner) return;
     const snapshot = game.snapshot();
-    if (snapshot.isGameOver || snapshot.cursor !== snapshot.moves.length)
-      return;
+    if (snapshot.isGameOver || snapshot.cursor !== snapshot.moves.length) return;
     clockPausedByUser = !clockPausedByUser;
     clock = clockPausedByUser ? pauseClock(clock, Date.now()) : resumeClock(clock, Date.now());
     applyClockWinner();
@@ -8644,8 +8698,7 @@
   settingWakeLock.addEventListener("change", () => {
     wakeLockEnabled = settingWakeLock.checked;
     persistWakeLockEnabled(wakeLockEnabled);
-    if (!wakeLockEnabled)
-      setWakeLock(false);
+    if (!wakeLockEnabled) void setWakeLock(false);
     renderWakeLockStatus(null);
   });
   el("btn-start").addEventListener("click", () => reviewNavigate("first"));
@@ -8671,13 +8724,12 @@
   el("btn-exit-preview").addEventListener("click", () => {
     exitPreview();
     renderAll();
-    requestAnalysis();
+    void requestAnalysis();
   });
   promotionModal.querySelectorAll("[data-promo]").forEach((button) => {
     button.addEventListener("click", () => {
-      if (!promotionTarget)
-        return;
-      const uci = `${promotionTarget.from}${promotionTarget.to}${button.dataset.promo}`;
+      if (!promotionTarget) return;
+      const uci = "".concat(promotionTarget.from).concat(promotionTarget.to).concat(button.dataset.promo);
       promotionModal.hidden = true;
       promotionTarget = null;
       commitMove(uci);
@@ -8693,9 +8745,9 @@
     let query = "";
     try {
       query = new URLSearchParams(window.location.search).toString();
-    } catch {}
-    if (!query.includes("diag"))
-      return;
+    } catch (e) {
+    }
+    if (!query.includes("diag")) return;
     const panel = document.createElement("div");
     panel.id = "diag-panel";
     Object.assign(panel.style, {
@@ -8719,76 +8771,83 @@
     const refresh = () => {
       const snapshot = game.snapshot();
       const buttons = ["btn-start", "btn-prev", "btn-next", "btn-current"].map((id) => {
-        const node = el(id);
+        const node2 = el(id);
         let style = {};
         try {
-          const computed = window.getComputedStyle(node);
-          const rect = node.getBoundingClientRect();
+          const computed = window.getComputedStyle(node2);
+          const rect = node2.getBoundingClientRect();
           const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
           style = {
             pointerEvents: computed.pointerEvents,
             visibility: computed.visibility,
             opacity: computed.opacity,
-            rect: `${Math.round(rect.width)}x${Math.round(rect.height)}`,
-            hit: hit ? `${hit.tagName}#${hit.id || "-"}` : "none"
+            rect: "".concat(Math.round(rect.width), "x").concat(Math.round(rect.height)),
+            hit: hit ? "".concat(hit.tagName, "#").concat(hit.id || "-") : "none"
           };
-        } catch {}
+        } catch (e) {
+        }
         return {
           id,
-          disabled: node.disabled,
-          hidden: node.hidden,
-          ariaDisabled: node.getAttribute("aria-disabled"),
+          disabled: node2.disabled,
+          hidden: node2.hidden,
+          ariaDisabled: node2.getAttribute("aria-disabled"),
           ...style
         };
       });
-      panel.textContent = JSON.stringify({
-        playEnabled,
-        playGame: Boolean(playGame),
-        activeGameId,
-        inPreview: Boolean(previewFen),
-        locked: isPlayView(),
-        cursor: snapshot.cursor,
-        moveCount: snapshot.moves.length,
-        playerColor,
-        savedBoardOrientation,
-        flipped: boardColumn.classList.contains("flipped"),
-        nav: buttons
-      }, null, 1);
+      panel.textContent = JSON.stringify(
+        {
+          playEnabled,
+          playGame: Boolean(playGame),
+          activeGameId,
+          inPreview: Boolean(previewFen),
+          locked: isPlayView(),
+          cursor: snapshot.cursor,
+          moveCount: snapshot.moves.length,
+          playerColor,
+          savedBoardOrientation,
+          flipped: boardColumn.classList.contains("flipped"),
+          nav: buttons
+        },
+        null,
+        1
+      );
     };
     refresh();
     window.setInterval(refresh, 500);
   }
   function openSaveModal() {
-    saveName.value = currentSavedName ?? "";
+    saveName.value = currentSavedName != null ? currentSavedName : "";
     saveModal.hidden = false;
   }
   function openRenameModal(id) {
     const item = savedGames.find((candidate) => candidate.id === id);
-    if (!item)
-      return;
+    if (!item) return;
     pendingRenameId = id;
     renameInput.value = displayGameName(item.name, item.createdAt);
     renameModal.hidden = false;
   }
   async function confirmRename() {
+    var _a2;
     const id = pendingRenameId;
-    if (!id)
-      return;
+    if (!id) return;
     pendingRenameId = null;
     renameModal.hidden = true;
     try {
       const response = await api.renameGame(id, renameInput.value);
       const data = await response.json();
       if (!response.ok || !data.ok || !data.game) {
-        throw new Error(data.error ?? "تغییر نام بازی ناموفق بود.");
+        throw new Error((_a2 = data.error) != null ? _a2 : "\u062A\u063A\u06CC\u06CC\u0631 \u0646\u0627\u0645 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.");
       }
       if (activeGameId === id || playGameId === id) {
         currentSavedName = displayGameName(data.game.name, data.game.createdAt);
       }
       await loadSavedGames();
-      showSavedMessage("نام بازی بهروزرسانی شد.");
+      showSavedMessage("\u0646\u0627\u0645 \u0628\u0627\u0632\u06CC \u0628\u0647\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06CC \u0634\u062F.");
     } catch (error) {
-      showSavedMessage(`تغییر نام بازی ناموفق بود: ${error instanceof Error ? error.message : error}`, true);
+      showSavedMessage(
+        "\u062A\u063A\u06CC\u06CC\u0631 \u0646\u0627\u0645 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F: ".concat(error instanceof Error ? error.message : error),
+        true
+      );
     }
   }
   el("btn-save-game").addEventListener("click", openSaveModal);
@@ -8797,10 +8856,10 @@
     saveModal.hidden = true;
   });
   el("btn-save-confirm").addEventListener("click", () => {
-    saveCurrentGame();
+    void saveCurrentGame();
   });
   btnRenameConfirm.addEventListener("click", () => {
-    confirmRename();
+    void confirmRename();
   });
   btnRenameCancel.addEventListener("click", () => {
     pendingRenameId = null;
@@ -8813,34 +8872,27 @@
     }
   });
   saveModal.addEventListener("click", (event) => {
-    if (event.target === saveModal)
-      saveModal.hidden = true;
+    if (event.target === saveModal) saveModal.hidden = true;
   });
   savedList.addEventListener("click", (event) => {
     const button = event.target.closest("[data-action]");
-    const id = button?.dataset.id;
-    if (!button || !id)
-      return;
-    if (button.dataset.action === "open")
-      openSavedGame(id);
-    else if (button.dataset.action === "resume")
-      resumeSavedGame(id);
-    else if (button.dataset.action === "rename")
-      openRenameModal(id);
-    else if (button.dataset.action === "export")
-      exportGame(id);
-    else if (button.dataset.action === "delete")
-      requestDelete(id);
+    const id = button == null ? void 0 : button.dataset.id;
+    if (!button || !id) return;
+    if (button.dataset.action === "open") void openSavedGame(id);
+    else if (button.dataset.action === "resume") void resumeSavedGame(id);
+    else if (button.dataset.action === "rename") openRenameModal(id);
+    else if (button.dataset.action === "export") void exportGame(id);
+    else if (button.dataset.action === "delete") requestDelete(id);
   });
   pgnFile.addEventListener("change", () => {
-    importPgnFile();
+    void importPgnFile();
   });
   el("btn-confirm-no").addEventListener("click", () => {
     confirmModal.hidden = true;
     pendingDeleteId = null;
   });
   el("btn-confirm-yes").addEventListener("click", () => {
-    confirmDelete();
+    void confirmDelete();
   });
   confirmModal.addEventListener("click", (event) => {
     if (event.target === confirmModal) {
@@ -8854,13 +8906,44 @@
   renderAll();
   initDiagnostics();
   startClockTicker();
-  loadSavedGames();
-  checkEngineStatus();
-  refreshWakeLockStatus();
-  requestAnalysis();
+  void loadSavedGames();
+  void checkEngineStatus();
+  void refreshWakeLockStatus();
+  void requestAnalysis();
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
+      void navigator.serviceWorker.register("/sw.js").catch(() => {
+      });
     });
   }
 })();
+/*! Bundled license information:
+
+chess.js/dist/esm/chess.js:
+  (**
+   * @license
+   * Copyright (c) 2025, Jeff Hlywa (jhlywa@gmail.com)
+   * All rights reserved.
+   *
+   * Redistribution and use in source and binary forms, with or without
+   * modification, are permitted provided that the following conditions are met:
+   *
+   * 1. Redistributions of source code must retain the above copyright notice,
+   *    this list of conditions and the following disclaimer.
+   * 2. Redistributions in binary form must reproduce the above copyright notice,
+   *    this list of conditions and the following disclaimer in the documentation
+   *    and/or other materials provided with the distribution.
+   *
+   * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+   * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+   * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+   * ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+   * LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+   * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+   * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+   * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+   * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+   * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+   * POSSIBILITY OF SUCH DAMAGE.
+   *)
+*/

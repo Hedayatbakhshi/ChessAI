@@ -31,7 +31,7 @@ function message(error: unknown): string {
 }
 
 function todayAsPgnDate(): string {
-  return new Date().toISOString().slice(0, 10).replaceAll("-", ".");
+  return new Date().toISOString().slice(0, 10).replace(/-/g, ".");
 }
 
 function clean(value: unknown): string {

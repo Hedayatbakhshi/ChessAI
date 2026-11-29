@@ -1,23 +1,19 @@
-const result = await Bun.build({
-  entrypoints: ["web/app.ts"],
-  outfile: "web/app.js",
-  // A classic bundle supports older Android System WebView versions (API 26).
-  format: "iife",
-  target: "browser",
-  minify: false,
-  sourcemap: "none",
-});
+// Bun bundles TypeScript but doesn't lower modern JavaScript syntax. Use
+// esbuild's CLI so the whole app parses in Android 8's Chromium 61 WebView.
+const child = Bun.spawn(
+  [
+    "node_modules/.bin/esbuild",
+    "web/app.ts",
+    "--bundle",
+    "--outfile=web/app.js",
+    "--format=iife",
+    "--platform=browser",
+    "--target=chrome61",
+    "--log-level=info",
+  ],
+  { stdout: "inherit", stderr: "inherit" },
+);
 
-if (!result.success) {
-  for (const message of result.logs) console.error(message);
-  process.exit(1);
-}
-
-const output = result.outputs[0];
-if (!output) {
-  console.error("Bun.build produced no output");
-  process.exit(1);
-}
-
-await Bun.write("web/app.js", await output.text());
-console.log(`web/app.js built (${result.outputs.length} output)`);
+const exitCode = await child.exited;
+if (exitCode !== 0) process.exit(exitCode);
+console.log("web/app.js built for Chrome 61+ (Android 8 WebView)");

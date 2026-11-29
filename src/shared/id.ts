@@ -1,7 +1,8 @@
 /** UUID v4 with a fallback for older Android System WebView releases. */
 export function randomId(): string {
-  const source = globalThis.crypto;
-  if (typeof source.randomUUID === "function") return source.randomUUID();
+  const runtime = typeof globalThis === "object" ? globalThis : window;
+  const source = runtime.crypto;
+  if (source && typeof source.randomUUID === "function") return source.randomUUID();
   const bytes = new Uint8Array(16);
   source.getRandomValues(bytes);
   bytes[6] = (bytes[6]! & 0x0f) | 0x40;
