@@ -62,7 +62,7 @@ make -C "$SF_ROOT/src" -j"$(nproc)" build ARCH=armv8 COMP=ndk
 
 ANDROID_APP="$ROOT/src-tauri/gen/android/app"
 if [[ ! -d "$ANDROID_APP" ]]; then
-  (cd "$ROOT/src-tauri" && cargo tauri android init)
+  (cd "$ROOT/src-tauri" && cargo tauri android init --skip-targets-install)
 fi
 MANIFEST="$ANDROID_APP/src/main/AndroidManifest.xml"
 if ! grep -q 'android:extractNativeLibs' "$MANIFEST"; then
