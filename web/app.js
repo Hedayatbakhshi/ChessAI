@@ -7964,6 +7964,7 @@
     updatePlayModeUi();
     updateTimeControlUi();
     renderWakeLockStatus();
+    applySideTab(activeSideTab);
     renderAll();
     void checkEngineStatus();
   }

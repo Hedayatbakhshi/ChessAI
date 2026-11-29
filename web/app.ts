@@ -276,6 +276,7 @@ function applyLanguage(next: Lang): void {
   updatePlayModeUi();
   updateTimeControlUi();
   renderWakeLockStatus();
+  applySideTab(activeSideTab);
   renderAll();
   void checkEngineStatus();
 }
