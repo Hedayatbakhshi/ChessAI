@@ -10,7 +10,7 @@
 
 هیچ API ابری، حساب کاربری، CDN، فونت خارجی یا موتور ساختگی وجود ندارد. هر
 ارزیابی از یک فرآیند Stockfish روی دستگاه شما و از طریق UCI میآید و قوانین شطرنج
-توسط `chess.js` اجرا میشوند. رابط کاربری یک PWA محلی است که در مرورگر، Termux یا
+توسط `chess.js` اجرا میشوند. رابط کاربری یک PWA محلی است که در مرورگر یا
 WebView اندروید کار میکند.
 
 ![تحلیل زنده MultiPV با فلشهای روی صفحه](../screenshots/desktop-analysis.png)
@@ -49,17 +49,6 @@ CHESSAI_ENGINE_PATH="$PWD/.tools/engine/stockfish" bun run start
 سپس <http://127.0.0.1:8787> را در مرورگر باز کنید. سرور پیشفرض فقط به
 `127.0.0.1` متصل میشود (`HOST` و `PORT` قابل تغییراند).
 
-در اندروید/Termux:
-
-```bash
-pkg install bun stockfish
-cd ~/ChessAI
-bun run start
-```
-
-آنگاه `http://127.0.0.1:8787` را در کروم باز کنید و از گزینه «افزودن به صفحه
-خانه» برای نصب PWA استفاده کنید.
-
 دستورهای مفید:
 
 ```bash
@@ -73,8 +62,8 @@ bun run generate:skins   # بازتولید پوستههای صفحه
 
 ### یافتن Stockfish
 
-`CHESSAI_ENGINE_PATH` → `~/ChessAI/data/engines/stockfish` → `$PREFIX/bin/stockfish`
-→ مسیر سیستمی Termux → `/usr/bin/stockfish` → `/usr/local/bin/stockfish` → `PATH`.
+`CHESSAI_ENGINE_PATH` → `~/ChessAI/data/engines/stockfish` → `/usr/bin/stockfish`
+→ `/usr/local/bin/stockfish` → `PATH`.
 این جستجو از `which` استفاده نمیکند. باینری منتشرشده Stockfish شبکه NNUE خود را
 داخل دارد، بنابراین فایل `.nnue` جداگانه لازم نیست.
 
@@ -122,7 +111,7 @@ data/             بازیها و تحلیلهای اجرایی (در گیت ن�
 | `GET /api/games/:id/analysis` | تحلیل ذخیرهشده بازی |
 | `POST /api/pgn/import` | اعتبارسنجی و وارد کردن PGN |
 | `/api/play/*` | حالت بازی با موتور |
-| `/api/wake-lock/*` | قفل بیداری اختیاری Termux |
+| `/api/wake-lock/*` | قفل بیداری اختیاری صفحه |
 
 ورودی UCI در سمت سرور اعتبارسنجی میشود (فقط موقعیتهای FEN، فیلدهای محدود و
 لیست سفید دستورات) و ورودی نامعتبر با ۴۲۲ پاسخ میدهد. مثال:
@@ -133,7 +122,7 @@ data/             بازیها و تحلیلهای اجرایی (در گیت ن�
 | هدف | وضعیت |
 | --- | --- |
 | مرورگر / PWA (سرور Bun) | کار میکند؛ نصبشدنی، پوسته آفلاین، موتور زنده از طریق localhost |
-| Termux / WebView اندروید | کار میکند؛ قفل بیداری اختیاری است |
+| WebView اندروید | کار میکند |
 | میزکار Tauri 2 | بکاند کامپایل و دستوراتش تست شدهاند؛ اجرای کامل میزکار هنوز تأیید نشده است |
 | APK مستقل | در دست ساخت؛ [docs/ANDROID.md](../docs/ANDROID.md) |
 

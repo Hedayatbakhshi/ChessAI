@@ -11,7 +11,7 @@
 No cloud API, no account, no CDN, no remote fonts and no simulated engine. Every
 evaluation comes from a Stockfish process on your own machine over UCI; chess
 rules come from `chess.js`. The interface is a local PWA that works in a
-browser, in Termux, or in an Android WebView.
+browser or in an Android WebView.
 
 ![Chess AI Analyzer — live MultiPV analysis with board arrows](./screenshots/desktop-analysis.png)
 
@@ -50,17 +50,6 @@ CHESSAI_ENGINE_PATH="$PWD/.tools/engine/stockfish" bun run start
 Open <http://127.0.0.1:8787> in your browser. The server only binds to
 `127.0.0.1` by default (`HOST` and `PORT` can override it).
 
-On Android/Termux:
-
-```bash
-pkg install bun stockfish
-cd ~/ChessAI
-bun run start
-```
-
-Then open `http://127.0.0.1:8787` in Chrome and use **Add to Home screen** to
-install the PWA.
-
 Useful commands:
 
 ```bash
@@ -74,8 +63,8 @@ bun run generate:skins   # regenerate board skins
 
 ### Engine discovery
 
-`CHESSAI_ENGINE_PATH` → `~/ChessAI/data/engines/stockfish` → `$PREFIX/bin/stockfish`
-→ Termux system path → `/usr/bin/stockfish` → `/usr/local/bin/stockfish` → `PATH`.
+`CHESSAI_ENGINE_PATH` → `~/ChessAI/data/engines/stockfish` → `/usr/bin/stockfish`
+→ `/usr/local/bin/stockfish` → `PATH`.
 Detection never shells out to `which`. The released Stockfish binary embeds its
 NNUE network, so no separate `.nnue` file is needed.
 
@@ -123,7 +112,7 @@ data/             runtime games and analyses (gitignored)
 | `GET /api/games/:id/analysis` | cached review |
 | `POST /api/pgn/import` | validate and import PGN |
 | `/api/play/*` | engine play mode |
-| `/api/wake-lock/*` | optional Termux wake lock |
+| `/api/wake-lock/*` | optional screen wake lock |
 
 UCI input is validated server-side (FEN-only positions, bounded fields and a
 command whitelist); invalid input returns 422. Try `curl -sS http://127.0.0.1:8787/api/status`.
@@ -133,7 +122,7 @@ command whitelist); invalid input returns 422. Try `curl -sS http://127.0.0.1:87
 | Target | State |
 | --- | --- |
 | Browser / PWA (Bun server) | Working; installable, offline shell, live engine via localhost |
-| Termux / Android WebView | Working; wake lock is optional |
+| Android WebView | Working |
 | Tauri 2 desktop | Back end compiles and its commands are tested; full end-to-end desktop run is not yet verified |
 | Standalone APK | In progress; see [docs/ANDROID.md](./docs/ANDROID.md) |
 
