@@ -39,11 +39,11 @@ test("all 64 squares alternate and split 32/32", () => {
 });
 
 test("renderer uses the shared pattern helper and keeps data-square", () => {
-  const app = readFileSync("web/app.ts", "utf8");
+  const board = readFileSync("web/components/Board.tsx", "utf8");
   const view = readFileSync("web/boardViewModel.ts", "utf8");
   expect(view).toContain('import { grainClass, isLightSquare } from "./boardPattern"');
   expect(view).toContain("light: isLightSquare(fileIndex, rank)");
-  expect(app).toContain('data-square="${view.square}"');
+  expect(board).toContain("data-square={view.square}");
   expect(view).not.toContain("(fileIndex + rank) % 2 === 1");
 
   const first = grainClass(0, 1);
@@ -67,7 +67,6 @@ test("CSS uses reference-matched wood colours with local grain texture", () => {
 
 test("selection, legal targets and analysis arrows keep square colours intact", () => {
   const css = readFileSync("web/styles.css", "utf8");
-  const app = readFileSync("web/app.ts", "utf8");
 
   // Selection/targets are pseudo-element overlays, never background replacements.
   expect(css).toContain(".square.selected::after");
@@ -77,13 +76,14 @@ test("selection, legal targets and analysis arrows keep square colours intact", 
 
   // Arrows stay above the board and cannot intercept touches.
   expect(css).toContain(".arrows { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }");
-  expect(app).toContain('class="arrows"');
+  const board = readFileSync("web/components/Board.tsx", "utf8");
+  expect(board).toContain('class="arrows"');
 
   // Orientation is a display-order change; real squares and colours stay put.
   const view = readFileSync("web/boardViewModel.ts", "utf8");
   expect(view).toContain("orderedSquares(input.playerColor)");
   expect(view).toContain("coordinateFor(square, input.playerColor)");
-  expect(app).toContain('class="coord file"');
-  expect(app).toContain('class="coord rank"');
+  expect(board).toContain('class="coord file"');
+  expect(board).toContain('class="coord rank"');
   expect(css).toContain("aspect-ratio: 1 / 1");
 });

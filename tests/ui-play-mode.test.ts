@@ -33,8 +33,8 @@ test("green arrow is always the executed move", () => {
     app.indexOf("function playStatusText"),
   );
   expect(arrows).toContain('const colors = ["#4ade80", "#facc15", "#60a5fa"]');
-  expect(arrows).toContain("const lines = playArrows");
-  expect(arrows).toContain(".slice(0, 3)");
+  expect(arrows).toContain("playArrows.slice(0, 3)");
+  expect(arrows).toContain("color: colors[i]!");
 });
 
 test("server isolates play from the normal analysis engine", () => {

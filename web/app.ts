@@ -67,15 +67,28 @@ import type {
   SavedClockSettings,
   SavedGameRecord,
   SavedGameSummary,
-  WhiteScore,
 } from "../src/shared/types";
-import { navigationDisabled } from "../src/shared/navigation";
 import { h, render } from "preact";
+import { Board, type BoardArrow } from "./components/Board";
+import { EvalBar } from "./components/EvalBar";
 import { MoveList } from "./components/MoveList";
 import { PlayerBar } from "./components/PlayerBar";
+import { StatusLine } from "./components/StatusLine";
+import { Toolbar } from "./components/Toolbar";
 import { isLightSquare } from "./boardPattern";
+import {
+  EMPTY_EVAL,
+  engineEvalView,
+  reviewedEvalView,
+  scoreText,
+  whiteScoreText,
+  type EvalView,
+} from "./evalView";
 import { moveListRows } from "./moveListView";
+import { PIECE_LABELS } from "./pieceLabels";
 import { QUALITY_LABELS, qualityClass } from "./quality";
+import { statusView } from "./statusView";
+import { toolbarView } from "./toolbarView";
 import { boardViewModel, displayBoard, pieceAt } from "./boardViewModel";
 import { createBoardSession, sessionOrientation } from "./session";
 
@@ -121,8 +134,7 @@ const blackPlayer = el<HTMLDivElement>("player-black");
 const whitePlayer = el<HTMLDivElement>("player-white");
 const moveListEl = el<HTMLDivElement>("move-list");
 const analysisBody = el<HTMLDivElement>("analysis-body");
-const evalWhite = el<HTMLDivElement>("eval-white");
-const evalLabel = el<HTMLDivElement>("eval-label");
+const evalWrap = el<HTMLDivElement>("eval-wrap");
 const previewBar = el<HTMLDivElement>("preview-bar");
 const previewText = el<HTMLSpanElement>("preview-text");
 const promotionModal = el<HTMLDivElement>("promotion-modal");
@@ -161,14 +173,8 @@ const newGameBlackLevel = el<HTMLSelectElement>("new-game-black-level");
 const customTimeField = el<HTMLLabelElement>("custom-time-field");
 const newGameIncrement = el<HTMLInputElement>("new-game-increment");
 const timeControlSummary = el<HTMLParagraphElement>("time-control-summary");
-const btnClock = el<HTMLButtonElement>("btn-clock");
-const clockIcon = el<HTMLSpanElement>("clock-icon");
-const clockAction = el<HTMLElement>("clock-action");
+const toolbarEl = el<HTMLElement>("toolbar");
 const settingWakeLock = el<HTMLInputElement>("setting-wake-lock");
-if (tauriBridge) {
-  const wakeLockLabel = settingWakeLock.closest("label")?.querySelector("span");
-  if (wakeLockLabel) wakeLockLabel.textContent = "روشن ماندن صفحه هنگام تحلیل بازی";
-}
 const wakeLockStatus = el<HTMLDivElement>("wake-lock-status");
 const settingPlayEnabled = el<HTMLInputElement>("setting-play-enabled");
 const settingPlayMode = el<HTMLSelectElement>("setting-play-mode");
@@ -514,11 +520,6 @@ let gameAnalysisPolling = false;
 /** Invalidates in-flight cached-analysis fetches when the active game changes. */
 let cachedAnalysisSeq = 0;
 
-const PIECE_LABELS: Record<string, string> = {
-  wp: "سرباز سفید", wn: "اسب سفید", wb: "فیل سفید", wr: "رخ سفید", wq: "وزیر سفید", wk: "شاه سفید",
-  bp: "سرباز سیاه", bn: "اسب سیاه", bb: "فیل سیاه", br: "رخ سیاه", bq: "وزیر سیاه", bk: "شاه سیاه",
-};
-
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => {
     if (char === "&") return "&amp;";
@@ -585,24 +586,6 @@ async function apiErrorMessage(response: Response): Promise<string> {
   }
 }
 
-function sideName(side: "w" | "b"): string {
-  return side === "w" ? "سفید" : "سیاه";
-}
-
-function whiteScoreText(score: WhiteScore): string {
-  if (score.kind === "mate") {
-    return score.value > 0
-      ? `+M${Math.abs(score.value)}`
-      : `-M${Math.abs(score.value)}`;
-  }
-  return `${score.value > 0 ? "+" : ""}${(score.value / 100).toFixed(2)}`;
-}
-
-function whiteScorePercent(score: WhiteScore): number {
-  if (score.kind === "mate") return score.value > 0 ? 94 : 6;
-  return Math.max(6, Math.min(94, 50 + score.value * 0.035));
-}
-
 function showGameAnalysisMessage(text: string, isError = false): void {
   gameAnalysisMessage.textContent = text;
   gameAnalysisMessage.classList.toggle("error", isError);
@@ -643,32 +626,6 @@ function uciToSan(fen: string, moves: string[]): string {
   } catch {
     return moves.join(" ");
   }
-}
-
-function scoreText(score: Score, sideToMove: "w" | "b"): { white: string; plain: string } {
-  if (score.kind === "mate") {
-    const whiteMate = sideToMove === "w" ? score.value : -score.value;
-    return {
-      white: whiteMate > 0 ? `+M${whiteMate}` : `-M${Math.abs(whiteMate)}`,
-      plain: `M${score.value}`,
-    };
-  }
-  const whiteCp = sideToMove === "w" ? score.value : -score.value;
-  const sign = whiteCp > 0 ? "+" : "";
-  return {
-    white: `${sign}${(whiteCp / 100).toFixed(2)}`,
-    plain: `${score.value > 0 ? "+" : ""}${(score.value / 100).toFixed(2)}`,
-  };
-}
-
-function evalPercent(score: Score | undefined, sideToMove: "w" | "b"): number {
-  if (!score) return 50;
-  if (score.kind === "mate") {
-    const whiteMate = sideToMove === "w" ? score.value : -score.value;
-    return whiteMate > 0 ? 94 : 6;
-  }
-  const whiteCp = sideToMove === "w" ? score.value : -score.value;
-  return Math.max(6, Math.min(94, 50 + whiteCp * 0.035));
 }
 
 function clearSelection(): void {
@@ -835,26 +792,18 @@ function renderPlayers(snapshot: GameSnapshot): void {
 }
 
 function renderStatus(snapshot: GameSnapshot): void {
-  if (boardSession.previewFen) {
-    statusEl.textContent = `در حال مشاهده: ${boardSession.previewTitle}`;
-    statusEl.className = "status preview";
-    return;
-  }
-  if (clockWinner) {
-    statusEl.textContent = `پایان زمان — ${sideName(clockWinner)} برنده`;
-    statusEl.className = "status timeout";
-    return;
-  }
-  let text = `نوبت ${sideName(snapshot.turn)}`;
-  if (snapshot.status === "check") text = `کیش — نوبت ${sideName(snapshot.turn)}`;
-  else if (snapshot.status === "checkmate") text = `کیش و مات — ${sideName(snapshot.turn === "w" ? "b" : "w")} برنده`;
-  else if (snapshot.status === "stalemate") text = "پات — تساوی";
-  else if (snapshot.status === "draw") text = "تساوی";
-  statusEl.textContent = text;
-  statusEl.className = `status ${snapshot.status}`;
+  const view = statusView({
+    preview: boardSession.previewFen !== null,
+    previewTitle: boardSession.previewTitle,
+    clockWinner,
+    turn: snapshot.turn,
+    status: snapshot.status,
+  });
+  statusEl.className = view.className;
+  render(h(StatusLine, { text: view.text }), statusEl);
 }
 
-function renderBoard(snapshot: GameSnapshot, overlayArrows?: string): void {
+function renderBoard(snapshot: GameSnapshot, overlayArrows?: BoardArrow[]): void {
   const squares = boardViewModel({
     board: displayBoard(playEnabled && playGame ? playGame : game, boardSession.previewFen),
     playerColor,
@@ -867,30 +816,18 @@ function renderBoard(snapshot: GameSnapshot, overlayArrows?: string): void {
     turn: snapshot.turn,
   });
 
-  let html = "";
-  for (const view of squares) {
-    const classes = ["square", view.light ? "light" : "dark", view.grain];
-    if (view.selected) classes.push("selected");
-    if (view.target) classes.push("target");
-    if (view.lastMove) classes.push("last-move");
-    if (view.check) classes.push("check");
-
-    const coordinate = [
-      view.coordinates.file ? `<span class="coord file">${view.coordinates.file}</span>` : "",
-      view.coordinates.rank ? `<span class="coord rank">${view.coordinates.rank}</span>` : "",
-    ].join("");
-
-    html += `<div class="${classes.join(" ")}" data-square="${view.square}">
-      ${view.piece ? `<img src="${pieceSrc(view.piece.color, view.piece.type)}" alt="${PIECE_LABELS[`${view.piece.color}${view.piece.type}`] ?? "مهره"}" draggable="false">` : ""}
-      ${coordinate}
-    </div>`;
-  }
-
-  boardEl.innerHTML = html + (overlayArrows ?? renderArrows(snapshot));
+  render(
+    h(Board, {
+      squares,
+      pieceSrc,
+      arrows: overlayArrows ?? renderArrows(snapshot),
+    }),
+    boardEl,
+  );
 }
 
-function renderArrows(snapshot: GameSnapshot): string {
-  if (!showArrows || boardSession.previewFen || !analysis?.ok) return "";
+function renderArrows(snapshot: GameSnapshot): BoardArrow[] {
+  if (!showArrows || boardSession.previewFen || !analysis?.ok) return [];
 
   // Only the current position's live MultiPV lines may produce arrows.
   const moves = analysisArrowMoves(
@@ -898,29 +835,28 @@ function renderArrows(snapshot: GameSnapshot): string {
     snapshot.fen,
     analysis.fen,
   );
-  if (moves.length === 0) return "";
+  if (moves.length === 0) return [];
 
   const colors = ["#4ade80", "#facc15", "#60a5fa"];
   const offsets = [0, -12, 12];
-  const defs = colors
-    .map((color, i) => `<marker id="arrow-${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${color}" opacity="0.95"/></marker>`)
-    .join("");
-
-  const lines = moves
-    .map((move, i) => {
-      const from = squareCenter(move.slice(0, 2), playerColor);
-      const to = squareCenter(move.slice(2, 4), playerColor);
-      const dx = to.x - from.x;
-      const dy = to.y - from.y;
-      const length = Math.hypot(dx, dy) || 1;
-      const offset = offsets[i] ?? 0;
-      const ox = (-dy / length) * offset;
-      const oy = (dx / length) * offset;
-      return `<line x1="${from.x + ox}" y1="${from.y + oy}" x2="${to.x + ox}" y2="${to.y + oy}" stroke="${colors[i]}" stroke-width="12" stroke-linecap="round" opacity="0.9" marker-end="url(#arrow-${i})"/>`;
-    })
-    .join("");
-
-  return `<svg class="arrows" viewBox="0 0 800 800" aria-hidden="true"><defs>${defs}</defs>${lines}</svg>`;
+  return moves.map((move, i) => {
+    const from = squareCenter(move.slice(0, 2), playerColor);
+    const to = squareCenter(move.slice(2, 4), playerColor);
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const length = Math.hypot(dx, dy) || 1;
+    const offset = offsets[i] ?? 0;
+    const ox = (-dy / length) * offset;
+    const oy = (dx / length) * offset;
+    return {
+      x1: from.x + ox,
+      y1: from.y + oy,
+      x2: to.x + ox,
+      y2: to.y + oy,
+      color: colors[i]!,
+      marker: `arrow-${i}`,
+    };
+  });
 }
 
 function renderMoveList(snapshot: GameSnapshot): void {
@@ -938,24 +874,18 @@ function renderEval(snapshot: GameSnapshot): void {
   // A stored analysis may belong to an older branch of the same game. Only
   // trust its evaluation when the position actually matches the board.
   const reviewed = candidate?.afterFen === snapshot.fen ? candidate : undefined;
+  let view: EvalView;
   if (reviewed) {
-    evalWhite.style.height = `${whiteScorePercent(reviewed.afterWhite)}%`;
-    evalLabel.textContent = whiteScoreText(reviewed.afterWhite);
-    return;
+    view = reviewedEvalView(reviewed.afterWhite);
+  } else if (!analysis || !analysis.ok || analysis.lines.length === 0) {
+    view = EMPTY_EVAL;
+  } else {
+    // Use the analysed position's side to move: during PV preview it differs
+    // from the board currently displayed.
+    const sideToMove = new Chess(analysis.fen ?? snapshot.fen).turn() as "w" | "b";
+    view = engineEvalView(analysis.lines[0]!.score, sideToMove);
   }
-
-  if (!analysis || !analysis.ok || analysis.lines.length === 0) {
-    evalWhite.style.height = "50%";
-    evalLabel.textContent = "—";
-    return;
-  }
-  // Use the analysed position's side to move: during PV preview it differs
-  // from the board currently displayed.
-  const sideToMove = new Chess(analysis.fen ?? snapshot.fen).turn() as "w" | "b";
-  const top = analysis.lines[0]!;
-  const percent = evalPercent(top.score, sideToMove);
-  evalWhite.style.height = `${percent}%`;
-  evalLabel.textContent = scoreText(top.score, sideToMove).white;
+  render(h(EvalBar, view), evalWrap);
 }
 
 function renderAnalysis(snapshot: GameSnapshot): void {
@@ -1146,49 +1076,65 @@ function renderAnalyzedMove(move: MoveAnalysis): string {
 }
 
 function renderToolbar(snapshot: GameSnapshot): void {
-  const setPressed = (id: string, on: boolean) => {
-    el<HTMLButtonElement>(id).setAttribute("aria-pressed", String(on));
-    el<HTMLButtonElement>(id).classList.toggle("on", on);
-  };
   // One computation for both button sets. The state is derived from the
   // current session, never from a previous render, so opening a saved game
   // cannot leave a stale "all disabled" state from play mode behind.
-  const nav = navigationDisabled({
+  const view = toolbarView({
     cursor: snapshot.cursor,
     moveCount: snapshot.moves.length,
     inPreview: Boolean(boardSession.previewFen),
     locked: isPlayView(),
+    reviewing: Boolean(activeGameId),
+    clockWinner: Boolean(clockWinner),
+    gameOver: snapshot.isGameOver,
+    clockRunning: clock.running,
+    paused: clockPausedByUser,
+    showArrows,
+    showAnalysis,
+    showHistory,
   });
-  el<HTMLButtonElement>("btn-start").disabled = nav.first;
-  el<HTMLButtonElement>("btn-prev").disabled = nav.prev;
-  el<HTMLButtonElement>("btn-next").disabled = nav.next;
-  el<HTMLButtonElement>("btn-current").disabled = nav.last;
-  reviewFirst.disabled = nav.first;
-  reviewPrev.disabled = nav.prev;
-  reviewNext.disabled = nav.next;
-  reviewLast.disabled = nav.last;
+  // The review bar shares the same authoritative navigation state.
+  reviewFirst.disabled = view.nav.first;
+  reviewPrev.disabled = view.nav.prev;
+  reviewNext.disabled = view.nav.next;
+  reviewLast.disabled = view.nav.last;
 
-  const clockFrozen =
-    Boolean(activeGameId) ||
-    Boolean(boardSession.previewFen) ||
-    Boolean(clockWinner) ||
-    snapshot.isGameOver;
-  const clockRunning = clock.running && !clockPausedByUser && !clockWinner && !clockFrozen;
-  btnClock.disabled = clockFrozen;
-  // Review/preview freezes the clock for a different reason than a user pause:
-  // never offer "Resume" for a clock that is merely frozen by the current view.
-  clockIcon.textContent = clockFrozen ? "⏸" : clockRunning ? "⏸" : "▶";
-  clockAction.textContent = clockFrozen
-    ? "غیرفعال"
-    : clockRunning
-      ? "توقف"
-      : "ادامه";
-  btnClock.setAttribute("aria-pressed", String(clockRunning));
-  btnClock.classList.toggle("on", clockRunning);
-
-  setPressed("btn-arrows", showArrows);
-  setPressed("btn-analysis", showAnalysis);
-  setPressed("btn-history", showHistory);
+  render(
+    h(Toolbar, {
+      view,
+      actions: {
+        newGame: openNewGameDialog,
+        first: () => reviewNavigate("first"),
+        prev: () => reviewNavigate("prev"),
+        next: () => reviewNavigate("next"),
+        last: () => reviewNavigate("last"),
+        toggleClock: () => {
+          if (activeGameId || boardSession.previewFen || clockWinner) return;
+          const live = game.snapshot();
+          if (live.isGameOver || live.cursor !== live.moves.length) return;
+          clockPausedByUser = !clockPausedByUser;
+          clock = clockPausedByUser
+            ? pauseClock(clock, Date.now())
+            : resumeClock(clock, Date.now());
+          applyClockWinner();
+          renderAll();
+        },
+        toggleArrows: () => {
+          showArrows = !showArrows;
+          renderAll();
+        },
+        toggleAnalysis: () => {
+          showAnalysis = !showAnalysis;
+          renderAll();
+        },
+        toggleHistory: () => {
+          showHistory = !showHistory;
+          renderAll();
+        },
+      },
+    }),
+    toolbarEl,
+  );
 }
 
 /** Review navigation: read-only, works for saved games and normal analysis alike. */
@@ -1988,7 +1934,7 @@ async function importPgnFile(): Promise<void> {
   }
 }
 
-function renderPlayArrows(): string {
+function renderPlayArrows(): BoardArrow[] {
   if (
     !shouldShowPlayArrows({
       playEnabled,
@@ -2000,29 +1946,31 @@ function renderPlayArrows(): string {
       hasArrows: playArrows.length > 0,
     })
   ) {
-    return "";
+    return [];
   }
   const colors = ["#4ade80", "#facc15", "#60a5fa"];
   const offsets = [0, -12, 12];
-  const defs = colors
-    .map((color, i) => `<marker id="play-arrow-${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${color}" opacity="0.95"/></marker>`)
-    .join("");
-  const lines = playArrows
-    .slice(0, 3)
-    .map((uci, i) => {
-      if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) return "";
-      const from = squareCenter(uci.slice(0, 2), playerColor);
-      const to = squareCenter(uci.slice(2, 4), playerColor);
-      const dx = to.x - from.x;
-      const dy = to.y - from.y;
-      const length = Math.hypot(dx, dy) || 1;
-      const offset = offsets[i] ?? 0;
-      const ox = (-dy / length) * offset;
-      const oy = (dx / length) * offset;
-      return `<line x1="${from.x + ox}" y1="${from.y + oy}" x2="${to.x + ox}" y2="${to.y + oy}" stroke="${colors[i]}" stroke-width="12" stroke-linecap="round" opacity="0.9" marker-end="url(#play-arrow-${i})"/>`;
-    })
-    .join("");
-  return `<svg class="arrows" viewBox="0 0 800 800" aria-hidden="true"><defs>${defs}</defs>${lines}</svg>`;
+  const arrows: BoardArrow[] = [];
+  playArrows.slice(0, 3).forEach((uci, i) => {
+    if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) return;
+    const from = squareCenter(uci.slice(0, 2), playerColor);
+    const to = squareCenter(uci.slice(2, 4), playerColor);
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const length = Math.hypot(dx, dy) || 1;
+    const offset = offsets[i] ?? 0;
+    const ox = (-dy / length) * offset;
+    const oy = (dx / length) * offset;
+    arrows.push({
+      x1: from.x + ox,
+      y1: from.y + oy,
+      x2: to.x + ox,
+      y2: to.y + oy,
+      color: colors[i]!,
+      marker: `play-arrow-${i}`,
+    });
+  });
+  return arrows;
 }
 
 function playStatusText(): string {
@@ -2412,7 +2360,6 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
-el<HTMLButtonElement>("btn-new").addEventListener("click", openNewGameDialog);
 el<HTMLButtonElement>("btn-review-new").addEventListener("click", leaveReview);
 el<HTMLButtonElement>("btn-new-game-cancel").addEventListener("click", closeNewGameDialog);
 newGameModal.addEventListener("click", (event) => {
@@ -2567,43 +2514,16 @@ settingTargetColor.addEventListener("change", () => {
 newGameTime.addEventListener("change", updateTimeControlUi);
 newGameCustom.addEventListener("input", updateTimeControlUi);
 newGameIncrement.addEventListener("input", updateTimeControlUi);
-btnClock.addEventListener("click", () => {
-  if (activeGameId || boardSession.previewFen || clockWinner) return;
-  const snapshot = game.snapshot();
-  if (snapshot.isGameOver || snapshot.cursor !== snapshot.moves.length) return;
-  clockPausedByUser = !clockPausedByUser;
-  clock = clockPausedByUser
-    ? pauseClock(clock, Date.now())
-    : resumeClock(clock, Date.now());
-  applyClockWinner();
-  renderAll();
-});
 settingWakeLock.addEventListener("change", () => {
   wakeLockEnabled = settingWakeLock.checked;
   persistWakeLockEnabled(wakeLockEnabled);
   if (!wakeLockEnabled) void setWakeLock(false);
   renderWakeLockStatus(null);
 });
-el<HTMLButtonElement>("btn-start").addEventListener("click", () => reviewNavigate("first"));
-el<HTMLButtonElement>("btn-prev").addEventListener("click", () => reviewNavigate("prev"));
-el<HTMLButtonElement>("btn-next").addEventListener("click", () => reviewNavigate("next"));
-el<HTMLButtonElement>("btn-current").addEventListener("click", () => reviewNavigate("last"));
 reviewFirst.addEventListener("click", () => reviewNavigate("first"));
 reviewPrev.addEventListener("click", () => reviewNavigate("prev"));
 reviewNext.addEventListener("click", () => reviewNavigate("next"));
 reviewLast.addEventListener("click", () => reviewNavigate("last"));
-el<HTMLButtonElement>("btn-arrows").addEventListener("click", () => {
-  showArrows = !showArrows;
-  renderAll();
-});
-el<HTMLButtonElement>("btn-analysis").addEventListener("click", () => {
-  showAnalysis = !showAnalysis;
-  renderAll();
-});
-el<HTMLButtonElement>("btn-history").addEventListener("click", () => {
-  showHistory = !showHistory;
-  renderAll();
-});
 el<HTMLButtonElement>("btn-exit-preview").addEventListener("click", () => {
   exitPreview();
   renderAll();

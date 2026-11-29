@@ -70,8 +70,8 @@ export function createTermuxWakeLock(
   const available = Boolean(lockPath && unlockPath);
   let held = false;
   let detail = available
-    ? "termux-wake-lock موجود است و فقط هنگام تحلیل بازی فعال میشود."
-    : "termux-wake-lock موجود نیست؛ برنامه بدون آن کار میکند.";
+    ? "قفل بیداری صفحه در دسترس است و فقط هنگام تحلیل بازی فعال میشود."
+    : "قفل بیداری صفحه در این دستگاه در دسترس نیست؛ برنامه بدون آن کار میکند.";
 
   const status = (): WakeLockStatus => ({ available, held, detail });
 
@@ -89,7 +89,7 @@ export function createTermuxWakeLock(
           return { ...status(), ok: true };
         }
         held = true;
-        detail = "قفل بیداری Termux فعال است.";
+        detail = "قفل بیداری صفحه فعال است.";
         return { ...status(), ok: true };
       } catch (error) {
         detail = `فعالسازی قفل بیداری ناموفق بود: ${error instanceof Error ? error.message : String(error)}`;
@@ -108,7 +108,7 @@ export function createTermuxWakeLock(
         held = false;
         detail =
           result.exitCode === 0
-            ? "قفل بیداری Termux آزاد شد."
+            ? "قفل بیداری صفحه آزاد شد."
             : `آزادسازی قفل بیداری ناموفق بود: ${result.stderr || "خطای نامشخص"}`;
       } catch (error) {
         held = false;

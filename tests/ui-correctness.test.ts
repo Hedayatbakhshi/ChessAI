@@ -47,13 +47,14 @@ test("polling updates progress locally instead of rebuilding the whole UI", () =
 });
 
 test("clock state distinguishes review freeze from a user pause", () => {
+  const view = readFileSync("web/toolbarView.ts", "utf8");
+  expect(view).toContain("clockDisabled");
+  expect(view).toContain('clockAction: clockDisabled ? "غیرفعال"');
   const toolbar = app.slice(
     app.indexOf("function renderToolbar"),
     app.indexOf("function renderSavedList"),
   );
-  expect(toolbar).toContain("clockFrozen");
-  expect(toolbar).toContain('clockAction.textContent = clockFrozen');
-  expect(toolbar).toContain('"غیرفعال"');
+  expect(toolbar).toContain("reviewing: Boolean(activeGameId)");
   const imported = app.slice(
     app.indexOf("function openImportedPayload"),
     app.indexOf("async function saveCurrentGame"),
@@ -94,7 +95,7 @@ test("mobile layout uses larger touch targets and scrollable modals", () => {
   expect(css).toContain("max-height: calc(100dvh - 40px)");
   expect(css).toContain(".toolbar { grid-template-columns: repeat(5, 1fr)");
   expect(css).toContain(".toolbar button { min-height: 56px; }");
-  expect(css).toContain(".toolbar button small { font-size: 10px; }");
+  expect(css).toContain(".toolbar button small { font-size: 12px; }");
   expect(css).toContain(".modal-actions button { min-height: 44px; }");
-  expect(app).toContain('wp: "سرباز سفید"');
+  expect(readFileSync("web/pieceLabels.ts", "utf8")).toContain('wp: "سرباز سفید"');
 });

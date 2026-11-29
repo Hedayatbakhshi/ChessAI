@@ -34,7 +34,7 @@
     return root;
   }
   function pgn(headers, game2) {
-    var _a2;
+    var _a;
     if (game2.marker && game2.marker.comment) {
       let node2 = game2.root;
       while (true) {
@@ -49,7 +49,7 @@
     return {
       headers,
       root: game2.root,
-      result: (_a2 = game2.marker && game2.marker.result) != null ? _a2 : void 0
+      result: (_a = game2.marker && game2.marker.result) != null ? _a : void 0
     };
   }
   function peg$subclass(child, parent) {
@@ -2243,7 +2243,7 @@
       this._incPositionCount();
     }
     fen({ forceEnpassantSquare = false } = {}) {
-      var _a2, _b;
+      var _a, _b;
       let empty = 0;
       let fen = "";
       for (let i2 = Ox88.a8; i2 <= Ox88.h1; i2++) {
@@ -2294,7 +2294,7 @@
               continue;
             }
             const color = this._turn;
-            if (((_a2 = this._board[square]) == null ? void 0 : _a2.color) === color && ((_b = this._board[square]) == null ? void 0 : _b.type) === PAWN) {
+            if (((_a = this._board[square]) == null ? void 0 : _a.color) === color && ((_b = this._board[square]) == null ? void 0 : _b.type) === PAWN) {
               this._makeMove({
                 color,
                 from: square,
@@ -2390,14 +2390,14 @@
       return this._board[Ox88[square]];
     }
     findPiece(piece) {
-      var _a2;
+      var _a;
       const squares = [];
       for (let i2 = Ox88.a8; i2 <= Ox88.h1; i2++) {
         if (i2 & 136) {
           i2 += 7;
           continue;
         }
-        if (!this._board[i2] || ((_a2 = this._board[i2]) == null ? void 0 : _a2.color) !== piece.color) {
+        if (!this._board[i2] || ((_a = this._board[i2]) == null ? void 0 : _a.color) !== piece.color) {
           continue;
         }
         if (this._board[i2].color === piece.color && this._board[i2].type === piece.type) {
@@ -2457,9 +2457,9 @@
       return piece;
     }
     _updateCastlingRights() {
-      var _a2, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l;
+      var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l;
       this._hash ^= this._castlingKey();
-      const whiteKingInPlace = ((_a2 = this._board[Ox88.e1]) == null ? void 0 : _a2.type) === KING && ((_b = this._board[Ox88.e1]) == null ? void 0 : _b.color) === WHITE;
+      const whiteKingInPlace = ((_a = this._board[Ox88.e1]) == null ? void 0 : _a.type) === KING && ((_b = this._board[Ox88.e1]) == null ? void 0 : _b.color) === WHITE;
       const blackKingInPlace = ((_c = this._board[Ox88.e8]) == null ? void 0 : _c.type) === KING && ((_d = this._board[Ox88.e8]) == null ? void 0 : _d.color) === BLACK;
       if (!whiteKingInPlace || ((_e = this._board[Ox88.a1]) == null ? void 0 : _e.type) !== ROOK || ((_f = this._board[Ox88.a1]) == null ? void 0 : _f.color) !== WHITE) {
         this._castling.w &= -65;
@@ -2476,21 +2476,21 @@
       this._hash ^= this._castlingKey();
     }
     _updateEnPassantSquare() {
-      var _a2, _b;
+      var _a, _b;
       if (this._epSquare === EMPTY) {
         return;
       }
       const startSquare = this._epSquare + (this._turn === WHITE ? -16 : 16);
       const currentSquare = this._epSquare + (this._turn === WHITE ? 16 : -16);
       const attackers = [currentSquare + 1, currentSquare - 1];
-      if (this._board[startSquare] !== null || this._board[this._epSquare] !== null || ((_a2 = this._board[currentSquare]) == null ? void 0 : _a2.color) !== swapColor(this._turn) || ((_b = this._board[currentSquare]) == null ? void 0 : _b.type) !== PAWN) {
+      if (this._board[startSquare] !== null || this._board[this._epSquare] !== null || ((_a = this._board[currentSquare]) == null ? void 0 : _a.color) !== swapColor(this._turn) || ((_b = this._board[currentSquare]) == null ? void 0 : _b.type) !== PAWN) {
         this._hash ^= this._epKey();
         this._epSquare = EMPTY;
         return;
       }
       const canCapture = (square) => {
-        var _a3, _b2;
-        return !(square & 136) && ((_a3 = this._board[square]) == null ? void 0 : _a3.color) === this._turn && ((_b2 = this._board[square]) == null ? void 0 : _b2.type) === PAWN;
+        var _a2, _b2;
+        return !(square & 136) && ((_a2 = this._board[square]) == null ? void 0 : _a2.color) === this._turn && ((_b2 = this._board[square]) == null ? void 0 : _b2.type) === PAWN;
       };
       if (!attackers.some(canCapture)) {
         this._hash ^= this._epKey();
@@ -2654,7 +2654,7 @@
       }
     }
     _moves({ legal = true, piece = void 0, square = void 0 } = {}) {
-      var _a2;
+      var _a;
       const forSquare = square ? square.toLowerCase() : void 0;
       const forPiece = piece == null ? void 0 : piece.toLowerCase();
       const moves = [];
@@ -2696,7 +2696,7 @@
             to = from + PAWN_OFFSETS[us][j2];
             if (to & 136)
               continue;
-            if (((_a2 = this._board[to]) == null ? void 0 : _a2.color) === them) {
+            if (((_a = this._board[to]) == null ? void 0 : _a.color) === them) {
               addMove(moves, us, from, to, PAWN, this._board[to].type, BITS.CAPTURE);
             } else if (to === this._epSquare) {
               addMove(moves, us, from, to, PAWN, PAWN, BITS.EP_CAPTURE);
@@ -2805,7 +2805,7 @@
       this._hash ^= this._pieceKey(to);
     }
     _makeMove(move) {
-      var _a2, _b, _c, _d;
+      var _a, _b, _c, _d;
       const us = this._turn;
       const them = swapColor(us);
       this._push(move);
@@ -2872,7 +2872,7 @@
         } else {
           epSquare = move.to + 16;
         }
-        if (!(move.to - 1 & 136) && ((_a2 = this._board[move.to - 1]) == null ? void 0 : _a2.type) === PAWN && ((_b = this._board[move.to - 1]) == null ? void 0 : _b.color) === them || !(move.to + 1 & 136) && ((_c = this._board[move.to + 1]) == null ? void 0 : _c.type) === PAWN && ((_d = this._board[move.to + 1]) == null ? void 0 : _d.color) === them) {
+        if (!(move.to - 1 & 136) && ((_a = this._board[move.to - 1]) == null ? void 0 : _a.type) === PAWN && ((_b = this._board[move.to - 1]) == null ? void 0 : _b.color) === them || !(move.to + 1 & 136) && ((_c = this._board[move.to + 1]) == null ? void 0 : _c.type) === PAWN && ((_d = this._board[move.to + 1]) == null ? void 0 : _d.color) === them) {
           this._epSquare = epSquare;
           this._hash ^= this._epKey();
         } else {
@@ -3076,8 +3076,8 @@
     }
     // TODO: value validation per spec
     setHeader(key, value) {
-      var _a2;
-      this._header[key] = (_a2 = value != null ? value : SEVEN_TAG_ROSTER[key]) != null ? _a2 : null;
+      var _a;
+      this._header[key] = (_a = value != null ? value : SEVEN_TAG_ROSTER[key]) != null ? _a : null;
       return this.getHeaders();
     }
     removeHeader(key) {
@@ -3374,16 +3374,16 @@
      * checking. Old positions are removed from the map if their counts are reduced to 0.
      */
     _getPositionCount(hash) {
-      var _a2;
-      return (_a2 = this._positionCount.get(hash)) != null ? _a2 : 0;
+      var _a;
+      return (_a = this._positionCount.get(hash)) != null ? _a : 0;
     }
     _incPositionCount() {
-      var _a2;
-      this._positionCount.set(this._hash, ((_a2 = this._positionCount.get(this._hash)) != null ? _a2 : 0) + 1);
+      var _a;
+      this._positionCount.set(this._hash, ((_a = this._positionCount.get(this._hash)) != null ? _a : 0) + 1);
     }
     _decPositionCount(hash) {
-      var _a2;
-      const currentCount = (_a2 = this._positionCount.get(hash)) != null ? _a2 : 0;
+      var _a;
+      const currentCount = (_a = this._positionCount.get(hash)) != null ? _a : 0;
       if (currentCount === 1) {
         this._positionCount.delete(hash);
       } else {
@@ -3491,16 +3491,16 @@
     };
   }
   function toUci(move) {
-    var _a2;
-    return "".concat(move.from).concat(move.to).concat((_a2 = move.promotion) != null ? _a2 : "");
+    var _a;
+    return "".concat(move.from).concat(move.to).concat((_a = move.promotion) != null ? _a : "");
   }
   function moveToRecord(move, index) {
-    var _a2;
+    var _a;
     const isKingsideCastle = move.isKingsideCastle() || move.flags.includes("k");
     const isQueensideCastle = move.isQueensideCastle() || move.flags.includes("q");
     const isCastle = isKingsideCastle || isQueensideCastle;
     const isEnPassant = move.isEnPassant();
-    const captured = (_a2 = move.captured) != null ? _a2 : isEnPassant ? "p" : void 0;
+    const captured = (_a = move.captured) != null ? _a : isEnPassant ? "p" : void 0;
     return {
       san: move.san,
       uci: toUci({ from: move.from, to: move.to, promotion: move.promotion }),
@@ -3818,9 +3818,9 @@
     };
   }
   function clockFromSaved(saved) {
-    var _a2;
+    var _a;
     return {
-      ...(_a2 = normalizeSavedClock(saved)) != null ? _a2 : defaultSavedClock(),
+      ...(_a = normalizeSavedClock(saved)) != null ? _a : defaultSavedClock(),
       running: false,
       deadlineAt: null
     };
@@ -3928,8 +3928,8 @@
 
   // src/shared/analysisArrows.ts
   function uciOf(move) {
-    var _a2;
-    return "".concat(move.from).concat(move.to).concat((_a2 = move.promotion) != null ? _a2 : "");
+    var _a;
+    return "".concat(move.from).concat(move.to).concat((_a = move.promotion) != null ? _a : "");
   }
   function analysisArrowMoves(lines, fen, analysedFen) {
     if (!analysedFen || analysedFen !== fen) return [];
@@ -4044,9 +4044,9 @@
     return typeof globalThis === "object" ? globalThis : window;
   }
   function tauriBridgeFromWindow(scope = browserGlobal()) {
-    var _a2, _b, _c, _d;
+    var _a, _b, _c, _d;
     const globals = scope;
-    const invoke = (_b = (_a2 = globals.__TAURI__) == null ? void 0 : _a2.core) == null ? void 0 : _b.invoke;
+    const invoke = (_b = (_a = globals.__TAURI__) == null ? void 0 : _a.core) == null ? void 0 : _b.invoke;
     const listen = (_d = (_c = globals.__TAURI__) == null ? void 0 : _c.event) == null ? void 0 : _d.listen;
     if (typeof invoke !== "function" || typeof listen !== "function") return null;
     return {
@@ -4072,10 +4072,10 @@
     "\u062F\u0633\u0627\u0645\u0628\u0631"
   ];
   function normalizeGameName(value) {
-    var _a2;
+    var _a;
     if (typeof value !== "string") return null;
     for (const char of value) {
-      const code = (_a2 = char.codePointAt(0)) != null ? _a2 : 0;
+      const code = (_a = char.codePointAt(0)) != null ? _a : 0;
       if (code < 32 || code === 127) return null;
     }
     const name = value.trim().replace(/\s+/g, " ");
@@ -4088,8 +4088,8 @@
     return "\u0628\u0627\u0632\u06CC ".concat(date.getUTCDate(), " ").concat(MONTHS[date.getUTCMonth()], " ").concat(date.getUTCFullYear());
   }
   function displayGameName(name, createdAt) {
-    var _a2;
-    return (_a2 = normalizeGameName(name)) != null ? _a2 : defaultGameName(typeof createdAt === "string" ? createdAt : "");
+    var _a;
+    return (_a = normalizeGameName(name)) != null ? _a : defaultGameName(typeof createdAt === "string" ? createdAt : "");
   }
 
   // src/storage/signaturePayload.ts
@@ -4221,8 +4221,8 @@
         const keys = UPDATE_COMPARE_KEYS;
         const unchanged = keys.every(
           (key) => {
-            var _a2, _b;
-            return JSON.stringify((_a2 = existing[key]) != null ? _a2 : null) === JSON.stringify((_b = nextInput[key]) != null ? _b : null);
+            var _a, _b;
+            return JSON.stringify((_a = existing[key]) != null ? _a : null) === JSON.stringify((_b = nextInput[key]) != null ? _b : null);
           }
         );
         if (unchanged) return { ok: true, game: existing, unchanged: true };
@@ -4335,13 +4335,13 @@
     }
   };
   function assertText(value, maxLength) {
-    var _a2;
+    var _a;
     if (typeof value !== "string" || value.length === 0) {
       throw new InvalidUciInputError();
     }
     if (value.length > maxLength) throw new InvalidUciInputError();
     for (const char of value) {
-      const code = (_a2 = char.codePointAt(0)) != null ? _a2 : 0;
+      const code = (_a = char.codePointAt(0)) != null ? _a : 0;
       if (code < 32 || code === 127) throw new InvalidUciInputError();
     }
     return value;
@@ -4601,11 +4601,11 @@
     return i2 >= 0 ? tokens[i2 + 1] : void 0;
   }
   function parseInfo(line) {
-    var _a2;
+    var _a;
     if (!line.startsWith("info ")) return null;
     const tokens = line.split(/\s+/);
     const depth = Number(tokenAfter(tokens, "depth"));
-    const multipvRaw = (_a2 = tokenAfter(tokens, "multipv")) != null ? _a2 : "1";
+    const multipvRaw = (_a = tokenAfter(tokens, "multipv")) != null ? _a : "1";
     const multipv = Number(multipvRaw);
     const scoreIndex = tokens.indexOf("score");
     const scoreKind = scoreIndex >= 0 ? tokens[scoreIndex + 1] : void 0;
@@ -4635,9 +4635,9 @@
     };
   }
   function parseBestmove(line) {
-    var _a2;
+    var _a;
     if (!line.startsWith("bestmove ")) return null;
-    return (_a2 = line.split(/\s+/)[1]) != null ? _a2 : null;
+    return (_a = line.split(/\s+/)[1]) != null ? _a : null;
   }
   function collectAnalysis(lines, expected = 3) {
     const byDepth = /* @__PURE__ */ new Map();
@@ -4761,12 +4761,12 @@
   var CANCELLED_MESSAGE = "\u062A\u062D\u0644\u06CC\u0644 \u062A\u0648\u0633\u0637 \u06A9\u0627\u0631\u0628\u0631 \u0645\u062A\u0648\u0642\u0641 \u0634\u062F.";
   var HANDSHAKE_TIMEOUT_MS = 2e4;
   function buildPositionCommand(request) {
-    var _a2;
+    var _a;
     if (request.positionCommand !== void 0) {
       return validatePositionCommandInput(request.positionCommand).command;
     }
     const fen = validateFenInput(request.fen);
-    const moves = validateMoveListInput((_a2 = request.moves) != null ? _a2 : [], fen);
+    const moves = validateMoveListInput((_a = request.moves) != null ? _a : [], fen);
     return "position fen ".concat(fen).concat(moves.length ? " moves ".concat(moves.join(" ")) : "");
   }
   var AnalysisService = class {
@@ -4787,8 +4787,8 @@
       this.locateEngine = typeof locateEngine === "function" ? locateEngine : () => defaultLocateEngine();
     }
     async status() {
-      var _a2;
-      const location = (_a2 = this.location) != null ? _a2 : this.locateEngine();
+      var _a;
+      const location = (_a = this.location) != null ? _a : this.locateEngine();
       let connected = false;
       let engineVersion = null;
       if (location) {
@@ -4853,7 +4853,7 @@
     async playSearch(request) {
       const token = this.stopToken;
       return this.enqueue(async () => {
-        var _a2;
+        var _a;
         const engine = await this.getEngine();
         if (token !== this.stopToken) throw new Error(CANCELLED_MESSAGE);
         let safetyTimer = null;
@@ -4893,14 +4893,14 @@
           );
           if (token !== this.stopToken) throw new Error(CANCELLED_MESSAGE);
           unsubscribe = engine.subscribe((line) => {
-            var _a3;
+            var _a2;
             const info = parseInfo(line);
             if (!info) return;
             const completed = collector.push(info);
             if (!completed) return;
             lastComplete = completed;
             iterations++;
-            if (((_a3 = request.onCompleteBatch) == null ? void 0 : _a3.call(request, lastComplete)) === true) {
+            if (((_a2 = request.onCompleteBatch) == null ? void 0 : _a2.call(request, lastComplete)) === true) {
               stable = true;
               requestStop();
             }
@@ -4919,7 +4919,7 @@
             if (token !== this.stopToken) return;
             safetyStopped = true;
             requestStop();
-          }, (_a2 = request.safetyMs) != null ? _a2 : 1e4);
+          }, (_a = request.safetyMs) != null ? _a : 1e4);
           if (token !== this.stopToken) {
             requestStop();
             try {
@@ -5008,9 +5008,9 @@
       return result;
     }
     async getEngine() {
-      var _a2;
+      var _a;
       if (this.closed) throw new AnalysisServiceClosedError();
-      if ((_a2 = this.engine) == null ? void 0 : _a2.isRunning()) return this.engine;
+      if ((_a = this.engine) == null ? void 0 : _a.isRunning()) return this.engine;
       if (this.initPromise) return this.initPromise;
       const generation = this.closeGeneration;
       const alive = () => !this.closed && generation === this.closeGeneration;
@@ -5069,8 +5069,8 @@
       );
     }
     async restoreLiveOptions() {
-      var _a2;
-      if (!((_a2 = this.engine) == null ? void 0 : _a2.isRunning())) return;
+      var _a;
+      if (!((_a = this.engine) == null ? void 0 : _a.isRunning())) return;
       try {
         await this.applyOptions(this.engine, LIVE_ANALYSIS_OPTIONS);
       } catch (error) {
@@ -5084,7 +5084,7 @@
       }
     }
     async runSearch(request, options, token) {
-      var _a2;
+      var _a;
       const started = Date.now();
       const engine = await this.getEngine();
       if (token !== this.stopToken) throw new Error(CANCELLED_MESSAGE);
@@ -5149,7 +5149,7 @@
         );
         return {
           ok: true,
-          fen: (_a2 = request.fen) != null ? _a2 : null,
+          fen: (_a = request.fen) != null ? _a : null,
           bestmove: snapshot.bestmove,
           depth,
           lines: snapshot.lines,
@@ -5543,9 +5543,9 @@
   function sameMoves(a2, b2) {
     if (a2.length !== b2.length) return false;
     return a2.every((move, index) => {
-      var _a2, _b;
+      var _a, _b;
       const other = b2[index];
-      return other !== void 0 && move.uci === other.uci && move.from === other.from && move.to === other.to && ((_a2 = move.promotion) != null ? _a2 : "") === ((_b = other.promotion) != null ? _b : "");
+      return other !== void 0 && move.uci === other.uci && move.from === other.from && move.to === other.to && ((_a = move.promotion) != null ? _a : "") === ((_b = other.promotion) != null ? _b : "");
     });
   }
 
@@ -5600,7 +5600,7 @@
       return { ...this.progress };
     }
     async start(input) {
-      var _a2, _b;
+      var _a, _b;
       let game2;
       try {
         game2 = parsePgn(input.pgn);
@@ -5627,7 +5627,7 @@
       const jobId = randomId();
       this.jobId = jobId;
       this.cancelled = false;
-      this.currentGameId = (_a2 = input.gameId) != null ? _a2 : null;
+      this.currentGameId = (_a = input.gameId) != null ? _a : null;
       this.progress = {
         jobId,
         active: true,
@@ -5687,9 +5687,9 @@
       return stored;
     }
     resolveSettings(input) {
-      var _a2;
+      var _a;
       const base = settingsForMode(input.mode);
-      const override = (_a2 = input.settings) != null ? _a2 : {};
+      const override = (_a = input.settings) != null ? _a : {};
       return {
         mode: base.mode,
         algorithmVersion: base.algorithmVersion,
@@ -6014,10 +6014,10 @@
     return error instanceof Error ? error.message : String(error);
   }
   function positionFrom(input) {
-    var _a2;
+    var _a;
     const fen = validateFenInput(input.fen);
     const chess = new Chess(fen);
-    const moves = validateMoveListInput((_a2 = input.moves) != null ? _a2 : [], fen);
+    const moves = validateMoveListInput((_a = input.moves) != null ? _a : [], fen);
     for (const uci of moves) {
       chess.move({
         from: uci.slice(0, 2),
@@ -6091,8 +6091,8 @@
           const top = [...batch].sort(
             (a2, b2) => this.scoreNumber(b2, position.sideToMove) - this.scoreNumber(a2, position.sideToMove) || b2.depth - a2.depth
           ).slice(0, 3).map((item) => {
-            var _a2;
-            return (_a2 = item.pv[0]) != null ? _a2 : "";
+            var _a;
+            return (_a = item.pv[0]) != null ? _a : "";
           });
           if (top.length === 3 && top.every((uci, index) => uci === this.lastTop[index])) {
             this.stableStreak++;
@@ -6156,14 +6156,14 @@
       };
     }
     async finish(position, level, response) {
-      var _a2, _b, _c, _d;
+      var _a, _b, _c, _d;
       let selection = null;
       let finalError = response.lines.length > 0 ? null : "\u0647\u06CC\u0686 \u0628\u0633\u062A\u0647\u0654 \u06A9\u0627\u0645\u0644 \u062A\u062D\u0644\u06CC\u0644 \u06CC\u0627\u0641\u062A \u0646\u0634\u062F.";
       if (!finalError) {
         const candidates = response.lines.map((item) => {
-          var _a3;
+          var _a2;
           return {
-            uci: (_a3 = item.pv[0]) != null ? _a3 : "",
+            uci: (_a2 = item.pv[0]) != null ? _a2 : "",
             score: item.score,
             pv: item.pv,
             multipv: item.multipv
@@ -6198,7 +6198,7 @@
         stable: response.stable && !this.cancelled,
         error: finalError,
         result: {
-          chosen: (_a2 = selection == null ? void 0 : selection.chosen) != null ? _a2 : null,
+          chosen: (_a = selection == null ? void 0 : selection.chosen) != null ? _a : null,
           arrows: (_b = selection == null ? void 0 : selection.arrows) != null ? _b : [],
           stable: response.stable && !this.cancelled,
           pBestActual: (_c = selection == null ? void 0 : selection.pBestActual) != null ? _c : null,
@@ -6319,12 +6319,12 @@
     return value === "b" ? "b" : "w";
   }
   function squareFromViewIndex(index, playerColor2) {
-    var _a2;
+    var _a;
     const safe = Number.isFinite(index) ? Math.max(0, Math.min(63, Math.floor(index))) : 0;
     const row = Math.floor(safe / 8);
     const column = safe % 8;
     const rank2 = playerColor2 === "w" ? 8 - row : row + 1;
-    const file2 = (_a2 = BOARD_FILES[playerColor2 === "w" ? column : 7 - column]) != null ? _a2 : "a";
+    const file2 = (_a = BOARD_FILES[playerColor2 === "w" ? column : 7 - column]) != null ? _a : "a";
     return "".concat(file2).concat(rank2);
   }
   function orderedSquares(playerColor2) {
@@ -6334,16 +6334,16 @@
     );
   }
   function squareCenter(square, playerColor2) {
-    var _a2, _b;
-    const file2 = BOARD_FILES.indexOf((_a2 = square[0]) != null ? _a2 : "a");
+    var _a, _b;
+    const file2 = BOARD_FILES.indexOf((_a = square[0]) != null ? _a : "a");
     const rank2 = Number((_b = square[1]) != null ? _b : "1");
     const column = playerColor2 === "w" ? file2 : 7 - file2;
     const row = playerColor2 === "w" ? 8 - rank2 : rank2 - 1;
     return { x: column * 100 + 50, y: row * 100 + 50 };
   }
   function coordinateFor(square, playerColor2) {
-    var _a2;
-    const file2 = (_a2 = square[0]) != null ? _a2 : "";
+    var _a;
+    const file2 = (_a = square[0]) != null ? _a : "";
     const rank2 = Number(square[1]);
     return {
       file: rank2 === (playerColor2 === "w" ? 1 : 8) ? file2 : null,
@@ -6419,13 +6419,13 @@
     const analysis2 = new AnalysisService((path) => new UciEngine(path, (p2, handlers) => createTauriEngineTransport(p2, handlers, bridge)), () => enginePath ? { path: enginePath, source: "android-bundle" } : null);
     const gameAnalysis = new GameAnalysisService(analysis2, analysisStore);
     gameAnalysis.setGameVerifier(async (id, signature) => {
-      var _a2;
-      return ((_a2 = await games.get(id)) == null ? void 0 : _a2.signature) === signature;
+      var _a;
+      return ((_a = await games.get(id)) == null ? void 0 : _a.signature) === signature;
     });
     const play = new PlayService(analysis2);
     return {
       async request(path, init = {}) {
-        var _a2, _b;
+        var _a, _b;
         await ready;
         const request = new Request(new URL(path, "http://app.local"), init);
         const url = new URL(request.url);
@@ -6442,7 +6442,7 @@
             if (!manager) return json({ ok: true, wakeLock: { available: false, held: false, detail: "\u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0646\u06CC\u0633\u062A\u061B \u062A\u062D\u0644\u06CC\u0644 \u0627\u062F\u0627\u0645\u0647 \u062F\u0627\u0631\u062F." } });
             try {
               wakeSentinel = await manager.request("screen");
-              (_a2 = wakeSentinel.addEventListener) == null ? void 0 : _a2.call(wakeSentinel, "release", () => {
+              (_a = wakeSentinel.addEventListener) == null ? void 0 : _a.call(wakeSentinel, "release", () => {
                 wakeSentinel = null;
               });
               return json({ ok: true, wakeLock: { available: true, held: true, detail: "\u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC Android \u0641\u0639\u0627\u0644 \u0627\u0633\u062A." } });
@@ -6643,22 +6643,6 @@
   }
   function focusColorLabel(color) {
     return color === "w" ? "\u0633\u0641\u06CC\u062F" : "\u0633\u06CC\u0627\u0647";
-  }
-
-  // src/shared/navigation.ts
-  function navigationDisabled(input) {
-    if (input.locked) {
-      return { first: true, prev: true, next: true, last: true };
-    }
-    const atStart = !Number.isFinite(input.cursor) || input.cursor <= 0;
-    const atEnd = !Number.isFinite(input.moveCount) || input.cursor >= input.moveCount;
-    return {
-      first: atStart,
-      // Leaving a preview is always possible, even at the first move.
-      prev: atStart && !input.inPreview,
-      next: atEnd,
-      last: atEnd
-    };
   }
 
   // node_modules/preact/dist/preact.module.js
@@ -6918,6 +6902,107 @@
     return n2.__v.__b - l2.__v.__b;
   }, H.__r = 0, f = Math.random().toString(8), c = "__d" + f, a = "__a" + f, s = /(PointerCapture)$|Capture$/i, h = 0, p = V(false), v = V(true), y = 0;
 
+  // web/pieceLabels.ts
+  var PIECE_LABELS = {
+    wp: "\u0633\u0631\u0628\u0627\u0632 \u0633\u0641\u06CC\u062F",
+    wn: "\u0627\u0633\u0628 \u0633\u0641\u06CC\u062F",
+    wb: "\u0641\u06CC\u0644 \u0633\u0641\u06CC\u062F",
+    wr: "\u0631\u062E \u0633\u0641\u06CC\u062F",
+    wq: "\u0648\u0632\u06CC\u0631 \u0633\u0641\u06CC\u062F",
+    wk: "\u0634\u0627\u0647 \u0633\u0641\u06CC\u062F",
+    bp: "\u0633\u0631\u0628\u0627\u0632 \u0633\u06CC\u0627\u0647",
+    bn: "\u0627\u0633\u0628 \u0633\u06CC\u0627\u0647",
+    bb: "\u0641\u06CC\u0644 \u0633\u06CC\u0627\u0647",
+    br: "\u0631\u062E \u0633\u06CC\u0627\u0647",
+    bq: "\u0648\u0632\u06CC\u0631 \u0633\u06CC\u0627\u0647",
+    bk: "\u0634\u0627\u0647 \u0633\u06CC\u0627\u0647"
+  };
+
+  // node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js
+  var f2 = 0;
+  function u2(e2, t2, n2, o2, i2, u3) {
+    t2 || (t2 = {});
+    var a2, c2, p2 = t2;
+    if ("ref" in p2) for (c2 in p2 = {}, t2) "ref" == c2 ? a2 = t2[c2] : p2[c2] = t2[c2];
+    var l2 = { type: e2, props: p2, key: n2, ref: a2, __k: null, __: null, __b: 0, __e: null, __c: null, constructor: void 0, __v: --f2, __i: -1, __u: 0, __source: i2, __self: u3 };
+    if ("function" == typeof e2 && (a2 = e2.defaultProps)) for (c2 in a2) void 0 === p2[c2] && (p2[c2] = a2[c2]);
+    return l.vnode && l.vnode(l2), l2;
+  }
+
+  // web/components/Board.tsx
+  function squareClasses(view) {
+    const classes = ["square", view.light ? "light" : "dark"];
+    if (view.grain) classes.push(view.grain);
+    if (view.selected) classes.push("selected");
+    if (view.target) classes.push("target");
+    if (view.lastMove) classes.push("last-move");
+    if (view.check) classes.push("check");
+    return classes.join(" ");
+  }
+  function pieceAlt(piece) {
+    var _a;
+    return (_a = PIECE_LABELS["".concat(piece.color).concat(piece.type)]) != null ? _a : "\u0645\u0647\u0631\u0647";
+  }
+  function Board({ squares, pieceSrc: pieceSrc2, arrows }) {
+    return /* @__PURE__ */ u2(S, { children: [
+      squares.map((view) => /* @__PURE__ */ u2("div", { class: squareClasses(view), "data-square": view.square, children: [
+        view.piece ? /* @__PURE__ */ u2(
+          "img",
+          {
+            src: pieceSrc2(view.piece.color, view.piece.type),
+            alt: pieceAlt(view.piece),
+            draggable: "false"
+          }
+        ) : null,
+        view.coordinates.file ? /* @__PURE__ */ u2("span", { class: "coord file", children: view.coordinates.file }) : null,
+        view.coordinates.rank ? /* @__PURE__ */ u2("span", { class: "coord rank", children: view.coordinates.rank }) : null
+      ] }, view.square)),
+      arrows.length > 0 ? /* @__PURE__ */ u2("svg", { class: "arrows", viewBox: "0 0 800 800", "aria-hidden": "true", children: [
+        /* @__PURE__ */ u2("defs", { children: arrows.map((arrow) => /* @__PURE__ */ u2(
+          "marker",
+          {
+            id: arrow.marker,
+            viewBox: "0 0 10 10",
+            refX: "8",
+            refY: "5",
+            markerWidth: "6",
+            markerHeight: "6",
+            orient: "auto-start-reverse",
+            children: /* @__PURE__ */ u2("path", { d: "M0 0 L10 5 L0 10 z", fill: arrow.color, opacity: "0.95" })
+          },
+          arrow.marker
+        )) }),
+        arrows.map((arrow) => /* @__PURE__ */ u2(
+          "line",
+          {
+            x1: arrow.x1,
+            y1: arrow.y1,
+            x2: arrow.x2,
+            y2: arrow.y2,
+            stroke: arrow.color,
+            "stroke-width": "12",
+            "stroke-linecap": "round",
+            opacity: "0.9",
+            "marker-end": "url(#".concat(arrow.marker, ")")
+          },
+          arrow.marker
+        ))
+      ] }) : null
+    ] });
+  }
+
+  // web/components/EvalBar.tsx
+  function EvalBar({ percent, label }) {
+    return /* @__PURE__ */ u2(S, { children: [
+      /* @__PURE__ */ u2("div", { class: "eval-bar", children: [
+        /* @__PURE__ */ u2("div", { class: "eval-black" }),
+        /* @__PURE__ */ u2("div", { id: "eval-white", class: "eval-white", style: { height: "".concat(percent, "%") } }),
+        /* @__PURE__ */ u2("div", { class: "eval-mid" })
+      ] }),
+      /* @__PURE__ */ u2("span", { id: "eval-label", class: "eval-label", children: label })
+    ] });
+  }
+
   // web/quality.ts
   var QUALITY_LABELS = {
     brilliant: "\u062F\u0631\u062E\u0634\u0627\u0646",
@@ -6933,17 +7018,6 @@
   };
   function qualityClass(quality) {
     return "q-".concat(quality);
-  }
-
-  // node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js
-  var f2 = 0;
-  function u2(e2, t2, n2, o2, i2, u3) {
-    t2 || (t2 = {});
-    var a2, c2, p2 = t2;
-    if ("ref" in p2) for (c2 in p2 = {}, t2) "ref" == c2 ? a2 = t2[c2] : p2[c2] = t2[c2];
-    var l2 = { type: e2, props: p2, key: n2, ref: a2, __k: null, __: null, __b: 0, __e: null, __c: null, constructor: void 0, __v: --f2, __i: -1, __u: 0, __source: i2, __self: u3 };
-    if ("function" == typeof e2 && (a2 = e2.defaultProps)) for (c2 in a2) void 0 === p2[c2] && (p2[c2] = a2[c2]);
-    return l.vnode && l.vnode(l2), l2;
   }
 
   // web/components/MoveList.tsx
@@ -6980,6 +7054,154 @@
     ] });
   }
 
+  // web/components/StatusLine.tsx
+  function StatusLine({ text }) {
+    return /* @__PURE__ */ u2(S, { children: text });
+  }
+
+  // web/components/Toolbar.tsx
+  function Toolbar({ view, actions }) {
+    return /* @__PURE__ */ u2(S, { children: [
+      /* @__PURE__ */ u2("div", { class: "toolbar-group nav-group", children: [
+        /* @__PURE__ */ u2("button", { id: "btn-new", type: "button", title: "\u0634\u0631\u0648\u0639 \u0628\u0627\u0632\u06CC \u062C\u062F\u06CC\u062F", onClick: actions.newGame, children: [
+          /* @__PURE__ */ u2("span", { class: "toolbar-icon", "aria-hidden": "true", children: /* @__PURE__ */ u2("svg", { viewBox: "0 0 24 24", children: [
+            /* @__PURE__ */ u2("circle", { cx: "12", cy: "12", r: "8" }),
+            /* @__PURE__ */ u2("path", { d: "M12 8v8M8 12h8" })
+          ] }) }),
+          /* @__PURE__ */ u2("small", { children: "\u062C\u062F\u06CC\u062F" })
+        ] }),
+        /* @__PURE__ */ u2(
+          "button",
+          {
+            id: "btn-start",
+            type: "button",
+            title: "\u0627\u0628\u062A\u062F\u0627\u06CC \u0628\u0627\u0632\u06CC",
+            disabled: view.nav.first,
+            onClick: actions.first,
+            children: [
+              /* @__PURE__ */ u2("span", { class: "toolbar-icon", "aria-hidden": "true", children: /* @__PURE__ */ u2("svg", { viewBox: "0 0 24 24", children: [
+                /* @__PURE__ */ u2("path", { d: "M6 6v12" }),
+                /* @__PURE__ */ u2("path", { d: "M18 7l-8 5 8 5z" })
+              ] }) }),
+              /* @__PURE__ */ u2("small", { children: "\u0627\u0628\u062A\u062F\u0627" })
+            ]
+          }
+        ),
+        /* @__PURE__ */ u2(
+          "button",
+          {
+            id: "btn-prev",
+            type: "button",
+            title: "\u062D\u0631\u06A9\u062A \u0642\u0628\u0644\u06CC",
+            disabled: view.nav.prev,
+            onClick: actions.prev,
+            children: [
+              /* @__PURE__ */ u2("span", { class: "toolbar-icon", "aria-hidden": "true", children: /* @__PURE__ */ u2("svg", { viewBox: "0 0 24 24", children: /* @__PURE__ */ u2("path", { d: "M15 6l-6 6 6 6" }) }) }),
+              /* @__PURE__ */ u2("small", { children: "\u0642\u0628\u0644\u06CC" })
+            ]
+          }
+        ),
+        /* @__PURE__ */ u2(
+          "button",
+          {
+            id: "btn-next",
+            type: "button",
+            title: "\u062D\u0631\u06A9\u062A \u0628\u0639\u062F\u06CC",
+            disabled: view.nav.next,
+            onClick: actions.next,
+            children: [
+              /* @__PURE__ */ u2("span", { class: "toolbar-icon", "aria-hidden": "true", children: /* @__PURE__ */ u2("svg", { viewBox: "0 0 24 24", children: /* @__PURE__ */ u2("path", { d: "M9 6l6 6-6 6" }) }) }),
+              /* @__PURE__ */ u2("small", { children: "\u0628\u0639\u062F\u06CC" })
+            ]
+          }
+        ),
+        /* @__PURE__ */ u2(
+          "button",
+          {
+            id: "btn-current",
+            type: "button",
+            title: "\u0627\u0646\u062A\u0647\u0627\u06CC \u0628\u0627\u0632\u06CC",
+            disabled: view.nav.last,
+            onClick: actions.last,
+            children: [
+              /* @__PURE__ */ u2("span", { class: "toolbar-icon", "aria-hidden": "true", children: /* @__PURE__ */ u2("svg", { viewBox: "0 0 24 24", children: [
+                /* @__PURE__ */ u2("path", { d: "M18 6v12" }),
+                /* @__PURE__ */ u2("path", { d: "M6 7l8 5-8 5z" })
+              ] }) }),
+              /* @__PURE__ */ u2("small", { children: "\u067E\u0627\u06CC\u0627\u0646" })
+            ]
+          }
+        )
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "toolbar-group toggle-group", children: [
+        /* @__PURE__ */ u2(
+          "button",
+          {
+            id: "btn-clock",
+            type: "button",
+            title: "\u062A\u0648\u0642\u0641 \u06CC\u0627 \u0627\u062F\u0627\u0645\u0647 \u0633\u0627\u0639\u062A",
+            "aria-pressed": String(view.clockRunning),
+            class: view.clockRunning ? "on" : "",
+            disabled: view.clockDisabled,
+            onClick: actions.toggleClock,
+            children: [
+              /* @__PURE__ */ u2("span", { id: "clock-icon", class: "toolbar-glyph", "aria-hidden": "true", children: view.clockIcon }),
+              /* @__PURE__ */ u2("small", { id: "clock-action", children: view.clockAction })
+            ]
+          }
+        ),
+        /* @__PURE__ */ u2(
+          "button",
+          {
+            id: "btn-arrows",
+            type: "button",
+            title: "\u0646\u0645\u0627\u06CC\u0634 \u06CC\u0627 \u0645\u062E\u0641\u06CC \u06A9\u0631\u062F\u0646 \u0641\u0644\u0634\u200C\u0647\u0627",
+            "aria-pressed": String(view.showArrows),
+            class: view.showArrows ? "on" : "",
+            onClick: actions.toggleArrows,
+            children: [
+              /* @__PURE__ */ u2("span", { class: "toolbar-icon", "aria-hidden": "true", children: /* @__PURE__ */ u2("svg", { viewBox: "0 0 24 24", children: [
+                /* @__PURE__ */ u2("path", { d: "M5 19L19 5" }),
+                /* @__PURE__ */ u2("path", { d: "M10 5h9v9" })
+              ] }) }),
+              /* @__PURE__ */ u2("small", { children: "\u0641\u0644\u0634\u200C\u0647\u0627" })
+            ]
+          }
+        ),
+        /* @__PURE__ */ u2(
+          "button",
+          {
+            id: "btn-analysis",
+            type: "button",
+            title: "\u0646\u0645\u0627\u06CC\u0634 \u06CC\u0627 \u0645\u062E\u0641\u06CC \u06A9\u0631\u062F\u0646 \u062A\u062D\u0644\u06CC\u0644",
+            "aria-pressed": String(view.showAnalysis),
+            class: view.showAnalysis ? "on" : "",
+            onClick: actions.toggleAnalysis,
+            children: [
+              /* @__PURE__ */ u2("span", { class: "toolbar-icon", "aria-hidden": "true", children: /* @__PURE__ */ u2("svg", { viewBox: "0 0 24 24", children: /* @__PURE__ */ u2("path", { d: "M5 19v-7M12 19V5M19 19v-5" }) }) }),
+              /* @__PURE__ */ u2("small", { children: "\u062A\u062D\u0644\u06CC\u0644" })
+            ]
+          }
+        ),
+        /* @__PURE__ */ u2(
+          "button",
+          {
+            id: "btn-history",
+            type: "button",
+            title: "\u0646\u0645\u0627\u06CC\u0634 \u06CC\u0627 \u0645\u062E\u0641\u06CC \u06A9\u0631\u062F\u0646 \u062A\u0627\u0631\u06CC\u062E\u0686\u0647",
+            "aria-pressed": String(view.showHistory),
+            class: view.showHistory ? "on" : "",
+            onClick: actions.toggleHistory,
+            children: [
+              /* @__PURE__ */ u2("span", { class: "toolbar-icon", "aria-hidden": "true", children: /* @__PURE__ */ u2("svg", { viewBox: "0 0 24 24", children: /* @__PURE__ */ u2("path", { d: "M9 6h10M9 12h10M9 18h10M4 6h.01M4 12h.01M4 18h.01" }) }) }),
+              /* @__PURE__ */ u2("small", { children: "\u062A\u0627\u0631\u06CC\u062E\u0686\u0647" })
+            ]
+          }
+        )
+      ] })
+    ] });
+  }
+
   // web/boardPattern.ts
   function isLightSquare(fileIndex, rank2) {
     return (fileIndex + rank2) % 2 === 0;
@@ -6988,15 +7210,61 @@
     return "grain-".concat((fileIndex * 3 + rank2 * 5) % 4);
   }
 
+  // web/evalView.ts
+  var EMPTY_EVAL = { percent: 50, label: "\u2014" };
+  function whiteScoreText(score) {
+    if (score.kind === "mate") {
+      return score.value > 0 ? "+M".concat(Math.abs(score.value)) : "-M".concat(Math.abs(score.value));
+    }
+    return "".concat(score.value > 0 ? "+" : "").concat((score.value / 100).toFixed(2));
+  }
+  function whiteScorePercent(score) {
+    if (score.kind === "mate") return score.value > 0 ? 94 : 6;
+    return Math.max(6, Math.min(94, 50 + score.value * 0.035));
+  }
+  function scoreText(score, sideToMove2) {
+    if (score.kind === "mate") {
+      const whiteMate = sideToMove2 === "w" ? score.value : -score.value;
+      return {
+        white: whiteMate > 0 ? "+M".concat(whiteMate) : "-M".concat(Math.abs(whiteMate)),
+        plain: "M".concat(score.value)
+      };
+    }
+    const whiteCp = sideToMove2 === "w" ? score.value : -score.value;
+    const sign = whiteCp > 0 ? "+" : "";
+    return {
+      white: "".concat(sign).concat((whiteCp / 100).toFixed(2)),
+      plain: "".concat(score.value > 0 ? "+" : "").concat((score.value / 100).toFixed(2))
+    };
+  }
+  function evalPercent(score, sideToMove2) {
+    if (!score) return 50;
+    if (score.kind === "mate") {
+      const whiteMate = sideToMove2 === "w" ? score.value : -score.value;
+      return whiteMate > 0 ? 94 : 6;
+    }
+    const whiteCp = sideToMove2 === "w" ? score.value : -score.value;
+    return Math.max(6, Math.min(94, 50 + whiteCp * 0.035));
+  }
+  function reviewedEvalView(score) {
+    return { percent: whiteScorePercent(score), label: whiteScoreText(score) };
+  }
+  function engineEvalView(score, sideToMove2) {
+    return {
+      percent: evalPercent(score, sideToMove2),
+      label: scoreText(score, sideToMove2).white
+    };
+  }
+
   // web/moveListView.ts
   function moveItem(move, ply, cursor, analysis2) {
-    var _a2, _b;
+    var _a, _b;
     if (!move) return null;
     return {
       ply,
       san: move.san,
       current: cursor === ply,
-      marker: (_b = (_a2 = analysis2 == null ? void 0 : analysis2.moves[ply - 1]) == null ? void 0 : _a2.quality) != null ? _b : null
+      marker: (_b = (_a = analysis2 == null ? void 0 : analysis2.moves[ply - 1]) == null ? void 0 : _a.quality) != null ? _b : null
     };
   }
   function moveListRows(moves, cursor, analysis2) {
@@ -7011,11 +7279,75 @@
     return rows;
   }
 
+  // web/statusView.ts
+  function sideName(side2) {
+    return side2 === "w" ? "\u0633\u0641\u06CC\u062F" : "\u0633\u06CC\u0627\u0647";
+  }
+  function statusView(input) {
+    if (input.preview) {
+      return {
+        text: "\u062F\u0631 \u062D\u0627\u0644 \u0645\u0634\u0627\u0647\u062F\u0647: ".concat(input.previewTitle),
+        className: "status preview"
+      };
+    }
+    if (input.clockWinner) {
+      return {
+        text: "\u067E\u0627\u06CC\u0627\u0646 \u0632\u0645\u0627\u0646 \u2014 ".concat(sideName(input.clockWinner), " \u0628\u0631\u0646\u062F\u0647"),
+        className: "status timeout"
+      };
+    }
+    let text = "\u0646\u0648\u0628\u062A ".concat(sideName(input.turn));
+    if (input.status === "check") text = "\u06A9\u06CC\u0634 \u2014 \u0646\u0648\u0628\u062A ".concat(sideName(input.turn));
+    else if (input.status === "checkmate") {
+      text = "\u06A9\u06CC\u0634 \u0648 \u0645\u0627\u062A \u2014 ".concat(sideName(input.turn === "w" ? "b" : "w"), " \u0628\u0631\u0646\u062F\u0647");
+    } else if (input.status === "stalemate") text = "\u067E\u0627\u062A \u2014 \u062A\u0633\u0627\u0648\u06CC";
+    else if (input.status === "draw") text = "\u062A\u0633\u0627\u0648\u06CC";
+    return { text, className: "status ".concat(input.status) };
+  }
+
+  // src/shared/navigation.ts
+  function navigationDisabled(input) {
+    if (input.locked) {
+      return { first: true, prev: true, next: true, last: true };
+    }
+    const atStart = !Number.isFinite(input.cursor) || input.cursor <= 0;
+    const atEnd = !Number.isFinite(input.moveCount) || input.cursor >= input.moveCount;
+    return {
+      first: atStart,
+      // Leaving a preview is always possible, even at the first move.
+      prev: atStart && !input.inPreview,
+      next: atEnd,
+      last: atEnd
+    };
+  }
+
+  // web/toolbarView.ts
+  function toolbarView(input) {
+    const nav = navigationDisabled({
+      cursor: input.cursor,
+      moveCount: input.moveCount,
+      inPreview: input.inPreview,
+      locked: input.locked
+    });
+    const clockDisabled = input.reviewing || input.inPreview || input.clockWinner || input.gameOver;
+    const clockRunning = input.clockRunning && !input.paused && !input.clockWinner && !clockDisabled;
+    return {
+      nav,
+      clockDisabled,
+      clockRunning,
+      clockIcon: clockRunning ? "\u23F8" : "\u25B6",
+      clockAction: clockDisabled ? "\u063A\u06CC\u0631\u0641\u0639\u0627\u0644" : clockRunning ? "\u062A\u0648\u0642\u0641" : "\u0627\u062F\u0627\u0645\u0647",
+      showArrows: input.showArrows,
+      showAnalysis: input.showAnalysis,
+      showHistory: input.showHistory
+    };
+  }
+
   // web/boardViewModel.ts
   var FILES = "abcdefgh";
   function pieceAt(board, square) {
-    var _a2, _b, _c, _d;
-    const file2 = FILES.indexOf((_a2 = square[0]) != null ? _a2 : "a");
+    var _a, _b, _c, _d;
+    const file2 = FILES.indexOf((_a = square[0]) != null ? _a : "a");
     const rank2 = Number((_b = square[1]) != null ? _b : "1");
     return (_d = (_c = board[8 - rank2]) == null ? void 0 : _c[file2]) != null ? _d : null;
   }
@@ -7041,8 +7373,8 @@
     const last = input.preview ? null : input.currentMove;
     const checkSquare = input.preview || !input.inCheck ? null : kingSquare(input.board, input.turn);
     return orderedSquares(input.playerColor).map((square) => {
-      var _a2, _b;
-      const fileIndex = FILES.indexOf((_a2 = square[0]) != null ? _a2 : "a");
+      var _a, _b;
+      const fileIndex = FILES.indexOf((_a = square[0]) != null ? _a : "a");
       const rank2 = Number((_b = square[1]) != null ? _b : "1");
       return {
         square,
@@ -7073,16 +7405,16 @@
         return targets;
       },
       get previewFen() {
-        var _a2;
-        return (_a2 = preview == null ? void 0 : preview.fen) != null ? _a2 : null;
+        var _a;
+        return (_a = preview == null ? void 0 : preview.fen) != null ? _a : null;
       },
       get previewPv() {
-        var _a2;
-        return (_a2 = preview == null ? void 0 : preview.pv) != null ? _a2 : [];
+        var _a;
+        return (_a = preview == null ? void 0 : preview.pv) != null ? _a : [];
       },
       get previewTitle() {
-        var _a2;
-        return (_a2 = preview == null ? void 0 : preview.title) != null ? _a2 : "";
+        var _a;
+        return (_a = preview == null ? void 0 : preview.title) != null ? _a : "";
       },
       select(square, nextTargets) {
         selected = square;
@@ -7125,8 +7457,7 @@
   var whitePlayer = el("player-white");
   var moveListEl = el("move-list");
   var analysisBody = el("analysis-body");
-  var evalWhite = el("eval-white");
-  var evalLabel = el("eval-label");
+  var evalWrap = el("eval-wrap");
   var previewBar = el("preview-bar");
   var previewText = el("preview-text");
   var promotionModal = el("promotion-modal");
@@ -7165,15 +7496,8 @@
   var customTimeField = el("custom-time-field");
   var newGameIncrement = el("new-game-increment");
   var timeControlSummary = el("time-control-summary");
-  var btnClock = el("btn-clock");
-  var clockIcon = el("clock-icon");
-  var clockAction = el("clock-action");
+  var toolbarEl = el("toolbar");
   var settingWakeLock = el("setting-wake-lock");
-  var _a;
-  if (tauriBridge) {
-    const wakeLockLabel = (_a = settingWakeLock.closest("label")) == null ? void 0 : _a.querySelector("span");
-    if (wakeLockLabel) wakeLockLabel.textContent = "\u0631\u0648\u0634\u0646 \u0645\u0627\u0646\u062F\u0646 \u0635\u0641\u062D\u0647 \u0647\u0646\u06AF\u0627\u0645 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC";
-  }
   var wakeLockStatus = el("wake-lock-status");
   var settingPlayEnabled = el("setting-play-enabled");
   var settingPlayMode = el("setting-play-mode");
@@ -7376,8 +7700,8 @@
     settingPlayOpponentLevel.value = String(playOpponentLevel);
   }
   function playLevelForTurn() {
-    var _a2;
-    const turn = (_a2 = playGame == null ? void 0 : playGame.snapshot().turn) != null ? _a2 : "w";
+    var _a;
+    const turn = (_a = playGame == null ? void 0 : playGame.snapshot().turn) != null ? _a : "w";
     if (playMode === "pvp") {
       return turn === "w" ? playPlayerLevel : playOpponentLevel;
     }
@@ -7392,9 +7716,9 @@
   var CLOCK_CONFIG_KEY = "chessai.clockConfig";
   var WAKE_LOCK_KEY = "chessai.wakeLock";
   function storedClockConfig() {
-    var _a2;
+    var _a;
     try {
-      return normalizeClockConfig(JSON.parse((_a2 = localStorage.getItem(CLOCK_CONFIG_KEY)) != null ? _a2 : "null"));
+      return normalizeClockConfig(JSON.parse((_a = localStorage.getItem(CLOCK_CONFIG_KEY)) != null ? _a : "null"));
     } catch (e2) {
       return normalizeClockConfig(null);
     }
@@ -7444,20 +7768,6 @@
   var gameAnalysisTimer = null;
   var gameAnalysisPolling = false;
   var cachedAnalysisSeq = 0;
-  var PIECE_LABELS = {
-    wp: "\u0633\u0631\u0628\u0627\u0632 \u0633\u0641\u06CC\u062F",
-    wn: "\u0627\u0633\u0628 \u0633\u0641\u06CC\u062F",
-    wb: "\u0641\u06CC\u0644 \u0633\u0641\u06CC\u062F",
-    wr: "\u0631\u062E \u0633\u0641\u06CC\u062F",
-    wq: "\u0648\u0632\u06CC\u0631 \u0633\u0641\u06CC\u062F",
-    wk: "\u0634\u0627\u0647 \u0633\u0641\u06CC\u062F",
-    bp: "\u0633\u0631\u0628\u0627\u0632 \u0633\u06CC\u0627\u0647",
-    bn: "\u0627\u0633\u0628 \u0633\u06CC\u0627\u0647",
-    bb: "\u0641\u06CC\u0644 \u0633\u06CC\u0627\u0647",
-    br: "\u0631\u062E \u0633\u06CC\u0627\u0647",
-    bq: "\u0648\u0632\u06CC\u0631 \u0633\u06CC\u0627\u0647",
-    bk: "\u0634\u0627\u0647 \u0633\u06CC\u0627\u0647"
-  };
   function escapeHtml(value) {
     return value.replace(/[&<>"']/g, (char) => {
       if (char === "&") return "&amp;";
@@ -7506,26 +7816,13 @@
     savedMessage.hidden = false;
   }
   async function apiErrorMessage(response) {
-    var _a2;
+    var _a;
     try {
       const data = await response.json();
-      return (_a2 = data.error) != null ? _a2 : "\u062E\u0637\u0627\u06CC \u0646\u0627\u0645\u0634\u062E\u0635 \u0633\u0631\u0648\u0631 \u0645\u062D\u0644\u06CC.";
+      return (_a = data.error) != null ? _a : "\u062E\u0637\u0627\u06CC \u0646\u0627\u0645\u0634\u062E\u0635 \u0633\u0631\u0648\u0631 \u0645\u062D\u0644\u06CC.";
     } catch (e2) {
       return "\u062E\u0637\u0627\u06CC \u0646\u0627\u0645\u0634\u062E\u0635 \u0633\u0631\u0648\u0631 \u0645\u062D\u0644\u06CC.";
     }
-  }
-  function sideName(side2) {
-    return side2 === "w" ? "\u0633\u0641\u06CC\u062F" : "\u0633\u06CC\u0627\u0647";
-  }
-  function whiteScoreText(score) {
-    if (score.kind === "mate") {
-      return score.value > 0 ? "+M".concat(Math.abs(score.value)) : "-M".concat(Math.abs(score.value));
-    }
-    return "".concat(score.value > 0 ? "+" : "").concat((score.value / 100).toFixed(2));
-  }
-  function whiteScorePercent(score) {
-    if (score.kind === "mate") return score.value > 0 ? 94 : 6;
-    return Math.max(6, Math.min(94, 50 + score.value * 0.035));
   }
   function showGameAnalysisMessage(text, isError = false) {
     gameAnalysisMessage.textContent = text;
@@ -7563,30 +7860,6 @@
     } catch (e2) {
       return moves.join(" ");
     }
-  }
-  function scoreText(score, sideToMove2) {
-    if (score.kind === "mate") {
-      const whiteMate = sideToMove2 === "w" ? score.value : -score.value;
-      return {
-        white: whiteMate > 0 ? "+M".concat(whiteMate) : "-M".concat(Math.abs(whiteMate)),
-        plain: "M".concat(score.value)
-      };
-    }
-    const whiteCp = sideToMove2 === "w" ? score.value : -score.value;
-    const sign = whiteCp > 0 ? "+" : "";
-    return {
-      white: "".concat(sign).concat((whiteCp / 100).toFixed(2)),
-      plain: "".concat(score.value > 0 ? "+" : "").concat((score.value / 100).toFixed(2))
-    };
-  }
-  function evalPercent(score, sideToMove2) {
-    if (!score) return 50;
-    if (score.kind === "mate") {
-      const whiteMate = sideToMove2 === "w" ? score.value : -score.value;
-      return whiteMate > 0 ? 94 : 6;
-    }
-    const whiteCp = sideToMove2 === "w" ? score.value : -score.value;
-    return Math.max(6, Math.min(94, 50 + whiteCp * 0.035));
   }
   function clearSelection() {
     boardSession.clearSelection();
@@ -7672,11 +7945,11 @@
     wakeLockStatus.className = "wake-lock-status".concat(wakeLockHeld ? " active" : "");
   }
   async function refreshWakeLockStatus() {
-    var _a2;
+    var _a;
     try {
       const response = await api.wakeLockStatus();
       const data = await response.json();
-      renderWakeLockStatus((_a2 = data.wakeLock) != null ? _a2 : null);
+      renderWakeLockStatus((_a = data.wakeLock) != null ? _a : null);
     } catch (e2) {
       wakeLockDetail = "\u0648\u0636\u0639\u06CC\u062A \u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0646\u06CC\u0633\u062A\u061B \u062A\u062D\u0644\u06CC\u0644 \u0628\u062F\u0648\u0646 \u0622\u0646 \u0627\u062F\u0627\u0645\u0647 \u0645\u06CC\u06CC\u0627\u0628\u062F.";
       renderWakeLockStatus(null);
@@ -7714,75 +7987,66 @@
     updateClockLabels();
   }
   function renderStatus(snapshot) {
-    if (boardSession.previewFen) {
-      statusEl.textContent = "\u062F\u0631 \u062D\u0627\u0644 \u0645\u0634\u0627\u0647\u062F\u0647: ".concat(boardSession.previewTitle);
-      statusEl.className = "status preview";
-      return;
-    }
-    if (clockWinner) {
-      statusEl.textContent = "\u067E\u0627\u06CC\u0627\u0646 \u0632\u0645\u0627\u0646 \u2014 ".concat(sideName(clockWinner), " \u0628\u0631\u0646\u062F\u0647");
-      statusEl.className = "status timeout";
-      return;
-    }
-    let text = "\u0646\u0648\u0628\u062A ".concat(sideName(snapshot.turn));
-    if (snapshot.status === "check") text = "\u06A9\u06CC\u0634 \u2014 \u0646\u0648\u0628\u062A ".concat(sideName(snapshot.turn));
-    else if (snapshot.status === "checkmate") text = "\u06A9\u06CC\u0634 \u0648 \u0645\u0627\u062A \u2014 ".concat(sideName(snapshot.turn === "w" ? "b" : "w"), " \u0628\u0631\u0646\u062F\u0647");
-    else if (snapshot.status === "stalemate") text = "\u067E\u0627\u062A \u2014 \u062A\u0633\u0627\u0648\u06CC";
-    else if (snapshot.status === "draw") text = "\u062A\u0633\u0627\u0648\u06CC";
-    statusEl.textContent = text;
-    statusEl.className = "status ".concat(snapshot.status);
+    const view = statusView({
+      preview: boardSession.previewFen !== null,
+      previewTitle: boardSession.previewTitle,
+      clockWinner,
+      turn: snapshot.turn,
+      status: snapshot.status
+    });
+    statusEl.className = view.className;
+    R(k(StatusLine, { text: view.text }), statusEl);
   }
   function renderBoard(snapshot, overlayArrows) {
-    var _a2, _b;
+    var _a;
     const squares = boardViewModel({
       board: displayBoard(playEnabled && playGame ? playGame : game, boardSession.previewFen),
       playerColor,
       selected: boardSession.selected,
       targets: boardSession.targets,
       preview: boardSession.previewFen !== null,
-      currentMove: snapshot.currentMoveIndex >= 0 ? (_a2 = snapshot.moves[snapshot.currentMoveIndex]) != null ? _a2 : null : null,
+      currentMove: snapshot.currentMoveIndex >= 0 ? (_a = snapshot.moves[snapshot.currentMoveIndex]) != null ? _a : null : null,
       inCheck: snapshot.inCheck,
       turn: snapshot.turn
     });
-    let html = "";
-    for (const view of squares) {
-      const classes = ["square", view.light ? "light" : "dark", view.grain];
-      if (view.selected) classes.push("selected");
-      if (view.target) classes.push("target");
-      if (view.lastMove) classes.push("last-move");
-      if (view.check) classes.push("check");
-      const coordinate = [
-        view.coordinates.file ? '<span class="coord file">'.concat(view.coordinates.file, "</span>") : "",
-        view.coordinates.rank ? '<span class="coord rank">'.concat(view.coordinates.rank, "</span>") : ""
-      ].join("");
-      html += '<div class="'.concat(classes.join(" "), '" data-square="').concat(view.square, '">\n      ').concat(view.piece ? '<img src="'.concat(pieceSrc(view.piece.color, view.piece.type), '" alt="').concat((_b = PIECE_LABELS["".concat(view.piece.color).concat(view.piece.type)]) != null ? _b : "\u0645\u0647\u0631\u0647", '" draggable="false">') : "", "\n      ").concat(coordinate, "\n    </div>");
-    }
-    boardEl.innerHTML = html + (overlayArrows != null ? overlayArrows : renderArrows(snapshot));
+    R(
+      k(Board, {
+        squares,
+        pieceSrc,
+        arrows: overlayArrows != null ? overlayArrows : renderArrows(snapshot)
+      }),
+      boardEl
+    );
   }
   function renderArrows(snapshot) {
-    if (!showArrows || boardSession.previewFen || !(analysis == null ? void 0 : analysis.ok)) return "";
+    if (!showArrows || boardSession.previewFen || !(analysis == null ? void 0 : analysis.ok)) return [];
     const moves = analysisArrowMoves(
       analysis.lines,
       snapshot.fen,
       analysis.fen
     );
-    if (moves.length === 0) return "";
+    if (moves.length === 0) return [];
     const colors = ["#4ade80", "#facc15", "#60a5fa"];
     const offsets = [0, -12, 12];
-    const defs = colors.map((color, i2) => '<marker id="arrow-'.concat(i2, '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="').concat(color, '" opacity="0.95"/></marker>')).join("");
-    const lines = moves.map((move, i2) => {
-      var _a2;
+    return moves.map((move, i2) => {
+      var _a;
       const from = squareCenter(move.slice(0, 2), playerColor);
       const to = squareCenter(move.slice(2, 4), playerColor);
       const dx = to.x - from.x;
       const dy = to.y - from.y;
       const length = Math.hypot(dx, dy) || 1;
-      const offset = (_a2 = offsets[i2]) != null ? _a2 : 0;
+      const offset = (_a = offsets[i2]) != null ? _a : 0;
       const ox = -dy / length * offset;
       const oy = dx / length * offset;
-      return '<line x1="'.concat(from.x + ox, '" y1="').concat(from.y + oy, '" x2="').concat(to.x + ox, '" y2="').concat(to.y + oy, '" stroke="').concat(colors[i2], '" stroke-width="12" stroke-linecap="round" opacity="0.9" marker-end="url(#arrow-').concat(i2, ')"/>');
-    }).join("");
-    return '<svg class="arrows" viewBox="0 0 800 800" aria-hidden="true"><defs>'.concat(defs, "</defs>").concat(lines, "</svg>");
+      return {
+        x1: from.x + ox,
+        y1: from.y + oy,
+        x2: to.x + ox,
+        y2: to.y + oy,
+        color: colors[i2],
+        marker: "arrow-".concat(i2)
+      };
+    });
   }
   function renderMoveList(snapshot) {
     R(
@@ -7791,27 +8055,22 @@
     );
   }
   function renderEval(snapshot) {
-    var _a2;
+    var _a;
     const candidate = gameAnalysisResult && !boardSession.previewFen && snapshot.cursor > 0 ? gameAnalysisResult.moves[snapshot.cursor - 1] : void 0;
     const reviewed = (candidate == null ? void 0 : candidate.afterFen) === snapshot.fen ? candidate : void 0;
+    let view;
     if (reviewed) {
-      evalWhite.style.height = "".concat(whiteScorePercent(reviewed.afterWhite), "%");
-      evalLabel.textContent = whiteScoreText(reviewed.afterWhite);
-      return;
+      view = reviewedEvalView(reviewed.afterWhite);
+    } else if (!analysis || !analysis.ok || analysis.lines.length === 0) {
+      view = EMPTY_EVAL;
+    } else {
+      const sideToMove2 = new Chess((_a = analysis.fen) != null ? _a : snapshot.fen).turn();
+      view = engineEvalView(analysis.lines[0].score, sideToMove2);
     }
-    if (!analysis || !analysis.ok || analysis.lines.length === 0) {
-      evalWhite.style.height = "50%";
-      evalLabel.textContent = "\u2014";
-      return;
-    }
-    const sideToMove2 = new Chess((_a2 = analysis.fen) != null ? _a2 : snapshot.fen).turn();
-    const top = analysis.lines[0];
-    const percent = evalPercent(top.score, sideToMove2);
-    evalWhite.style.height = "".concat(percent, "%");
-    evalLabel.textContent = scoreText(top.score, sideToMove2).white;
+    R(k(EvalBar, view), evalWrap);
   }
   function renderAnalysis(snapshot) {
-    var _a2;
+    var _a;
     renderEval(snapshot);
     if (!showAnalysis) return;
     if (analyzing) {
@@ -7830,7 +8089,7 @@
       analysisBody.innerHTML = '<div class="empty">\u067E\u0627\u0633\u062E\u06CC \u0627\u0632 \u0645\u0648\u062A\u0648\u0631 \u062F\u0631\u06CC\u0627\u0641\u062A \u0646\u0634\u062F.</div>';
       return;
     }
-    const baseFen = (_a2 = analysis.fen) != null ? _a2 : game.getFen();
+    const baseFen = (_a = analysis.fen) != null ? _a : game.getFen();
     const sideToMove2 = new Chess(baseFen).turn();
     const best = analysis.lines[0];
     const labels = ["\u0628\u0647\u062A\u0631\u06CC\u0646 \u062D\u0631\u06A9\u062A", "\u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u062F\u0648\u0645", "\u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0633\u0648\u0645"];
@@ -7838,8 +8097,8 @@
     const targetTurn = sideToMove2 === targetColor;
     const bestVerdict = focusVerdict(best.score, sideToMove2, targetColor);
     const cards = analysis.lines.slice(0, 3).map((line, index) => {
-      var _a3, _b;
-      const first = (_b = (_a3 = line.pv[0]) != null ? _a3 : analysis.bestmove) != null ? _b : "\u2014";
+      var _a2, _b;
+      const first = (_b = (_a2 = line.pv[0]) != null ? _a2 : analysis.bestmove) != null ? _b : "\u2014";
       const san = uciToSan(baseFen, line.pv);
       const score = scoreText(line.score, sideToMove2);
       const verdict = focusVerdict(line.score, sideToMove2, targetColor);
@@ -7861,10 +8120,10 @@
     }
   }
   function renderGameAnalysis(snapshot) {
-    var _a2;
+    var _a;
     const progress = gameAnalysisProgress;
     renderGameAnalysisProgress(progress);
-    if (progress.done && !progress.saved && ((_a2 = progress.result) == null ? void 0 : _a2.gameId)) {
+    if (progress.done && !progress.saved && ((_a = progress.result) == null ? void 0 : _a.gameId)) {
       showGameAnalysisMessage(
         "\u062A\u062D\u0644\u06CC\u0644 \u06A9\u0627\u0645\u0644 \u0634\u062F\u060C \u0627\u0645\u0627 \u0630\u062E\u06CC\u0631\u0647\u0654 \u0646\u062A\u06CC\u062C\u0647 \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F\u061B \u0646\u062A\u06CC\u062C\u0647 \u0641\u0642\u0637 \u062F\u0631 \u062D\u0627\u0641\u0638\u0647 \u0627\u0633\u062A.",
         true
@@ -7931,34 +8190,58 @@
     return '<div class="analysis-detail'.concat(isTarget ? " focus-target" : "", '">\n    <div class="detail-head">\n      <strong dir="ltr">').concat(westernDigits(move.moveNumber)).concat(move.color === "w" ? "." : "...", " ").concat(escapeHtml(move.san), '</strong>\n      <span class="').concat(qualityClass(move.quality), '">').concat(QUALITY_LABELS[move.quality]).concat(uncertain, "</span>\n      ").concat(isTarget ? '<span class="focus-badge">\u0631\u0646\u06AF \u0647\u062F\u0641</span>' : "", '\n    </div>\n    <div>\u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0642\u0628\u0644: <strong dir="ltr">').concat(whiteScoreText(move.beforeWhite), '</strong> \xB7 \u0628\u0639\u062F: <strong dir="ltr">').concat(whiteScoreText(move.afterWhite), '</strong></div>\n    <div>\u0627\u0641\u062A \u0628\u0631\u062A\u0631\u06CC \u0628\u0627\u0632\u06CC\u06A9\u0646: <strong dir="ltr">').concat(westernDigits(move.cpLoss), "</strong> \u0633\u0627\u0646\u062A\u06CC\u067E\u0627\u0648\u0646 \xB7 \u0639\u0645\u0642 ").concat(westernDigits(move.depth), '</div>\n    <div class="focus-line-detail">\u062F\u06CC\u062F ').concat(focusColorLabel(targetColor), ': <strong dir="ltr">').concat(escapeHtml(focus.text), "</strong> \xB7 ").concat(escapeHtml(focusAdvice(focus.verdict)), "</div>\n    ").concat(mistake ? '<div class="focus-alternative">\u062D\u0631\u06A9\u062A \u062C\u0627\u06CC\u06AF\u0632\u06CC\u0646 Stockfish: <strong dir="ltr">'.concat(escapeHtml(bestText), "</strong> \xB7 \u0627\u062F\u0627\u0645\u0647: ").concat(escapeHtml(pvSan), "</div>") : "", '\n    <div>\u0628\u0647\u062A\u0631\u06CC\u0646 \u0645\u0648\u062A\u0648\u0631: <strong dir="ltr">').concat(escapeHtml(bestText), '</strong></div>\n    <div class="pv-line">\u0627\u062F\u0627\u0645\u0647: ').concat(escapeHtml(pvSan), "</div>\n    <p>").concat(escapeHtml(move.explanation), "</p>\n    ").concat(pv.length > 0 ? '<button type="button" data-analysis-pv="'.concat(pv.join(" "), '" data-analysis-fen="').concat(move.beforeFen, '">\u0645\u0634\u0627\u0647\u062F\u0647 \u0627\u062F\u0627\u0645\u0647 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC</button>') : "", "\n  </div>");
   }
   function renderToolbar(snapshot) {
-    const setPressed = (id, on) => {
-      el(id).setAttribute("aria-pressed", String(on));
-      el(id).classList.toggle("on", on);
-    };
-    const nav = navigationDisabled({
+    const view = toolbarView({
       cursor: snapshot.cursor,
       moveCount: snapshot.moves.length,
       inPreview: Boolean(boardSession.previewFen),
-      locked: isPlayView()
+      locked: isPlayView(),
+      reviewing: Boolean(activeGameId),
+      clockWinner: Boolean(clockWinner),
+      gameOver: snapshot.isGameOver,
+      clockRunning: clock.running,
+      paused: clockPausedByUser,
+      showArrows,
+      showAnalysis,
+      showHistory
     });
-    el("btn-start").disabled = nav.first;
-    el("btn-prev").disabled = nav.prev;
-    el("btn-next").disabled = nav.next;
-    el("btn-current").disabled = nav.last;
-    reviewFirst.disabled = nav.first;
-    reviewPrev.disabled = nav.prev;
-    reviewNext.disabled = nav.next;
-    reviewLast.disabled = nav.last;
-    const clockFrozen = Boolean(activeGameId) || Boolean(boardSession.previewFen) || Boolean(clockWinner) || snapshot.isGameOver;
-    const clockRunning = clock.running && !clockPausedByUser && !clockWinner && !clockFrozen;
-    btnClock.disabled = clockFrozen;
-    clockIcon.textContent = clockFrozen ? "\u23F8" : clockRunning ? "\u23F8" : "\u25B6";
-    clockAction.textContent = clockFrozen ? "\u063A\u06CC\u0631\u0641\u0639\u0627\u0644" : clockRunning ? "\u062A\u0648\u0642\u0641" : "\u0627\u062F\u0627\u0645\u0647";
-    btnClock.setAttribute("aria-pressed", String(clockRunning));
-    btnClock.classList.toggle("on", clockRunning);
-    setPressed("btn-arrows", showArrows);
-    setPressed("btn-analysis", showAnalysis);
-    setPressed("btn-history", showHistory);
+    reviewFirst.disabled = view.nav.first;
+    reviewPrev.disabled = view.nav.prev;
+    reviewNext.disabled = view.nav.next;
+    reviewLast.disabled = view.nav.last;
+    R(
+      k(Toolbar, {
+        view,
+        actions: {
+          newGame: openNewGameDialog,
+          first: () => reviewNavigate("first"),
+          prev: () => reviewNavigate("prev"),
+          next: () => reviewNavigate("next"),
+          last: () => reviewNavigate("last"),
+          toggleClock: () => {
+            if (activeGameId || boardSession.previewFen || clockWinner) return;
+            const live = game.snapshot();
+            if (live.isGameOver || live.cursor !== live.moves.length) return;
+            clockPausedByUser = !clockPausedByUser;
+            clock = clockPausedByUser ? pauseClock(clock, Date.now()) : resumeClock(clock, Date.now());
+            applyClockWinner();
+            renderAll();
+          },
+          toggleArrows: () => {
+            showArrows = !showArrows;
+            renderAll();
+          },
+          toggleAnalysis: () => {
+            showAnalysis = !showAnalysis;
+            renderAll();
+          },
+          toggleHistory: () => {
+            showHistory = !showHistory;
+            renderAll();
+          }
+        }
+      }),
+      toolbarEl
+    );
   }
   function reviewNavigate(action) {
     exitPreview();
@@ -7989,9 +8272,9 @@
     ];
     boardSkinPreview.innerHTML = rows.map(
       ({ rank: rank2, color }) => '<div class="preview-row">'.concat(backRank.map((type, file2) => {
-        var _a2;
+        var _a;
         const light = isLightSquare(file2, rank2);
-        return '<span class="preview-square '.concat(light ? "light" : "dark", '"><img src="').concat(pieceSrc(color, type), '" alt="').concat((_a2 = PIECE_LABELS["".concat(color).concat(type)]) != null ? _a2 : "\u0645\u0647\u0631\u0647", '"></span>');
+        return '<span class="preview-square '.concat(light ? "light" : "dark", '"><img src="').concat(pieceSrc(color, type), '" alt="').concat((_a = PIECE_LABELS["".concat(color).concat(type)]) != null ? _a : "\u0645\u0647\u0631\u0647", '"></span>');
       }).join(""), "</div>")
     ).join("");
   }
@@ -8031,7 +8314,7 @@
     settingPlayEnabled.checked = playEnabled;
   }
   async function checkEngineStatus() {
-    var _a2;
+    var _a;
     try {
       const response = await api.status();
       const status = await response.json();
@@ -8039,7 +8322,7 @@
         engineBadge.textContent = "Stockfish \u0645\u062A\u0635\u0644 \u2014 ".concat(status.engine.path.split("/").pop());
         engineBadge.className = "engine-badge ok";
       } else {
-        engineBadge.textContent = (_a2 = status.error) != null ? _a2 : "Stockfish \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0646\u06CC\u0633\u062A";
+        engineBadge.textContent = (_a = status.error) != null ? _a : "Stockfish \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0646\u06CC\u0633\u062A";
         engineBadge.className = "engine-badge error";
       }
     } catch (error) {
@@ -8123,7 +8406,7 @@
     }
   }
   async function startGameAnalysis() {
-    var _a2;
+    var _a;
     if (busyGameAnalysis || gameAnalysisProgress.active) return;
     const total = game.getHistory().length;
     if (total === 0) {
@@ -8142,7 +8425,7 @@
       });
       const data = await response.json();
       if (!response.ok || !data.ok || !data.jobId) {
-        throw new Error((_a2 = data.error) != null ? _a2 : "\u0634\u0631\u0648\u0639 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.");
+        throw new Error((_a = data.error) != null ? _a : "\u0634\u0631\u0648\u0639 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.");
       }
       gameAnalysisProgress = {
         jobId: data.jobId,
@@ -8187,7 +8470,7 @@
     }
   }
   async function loadCachedGameAnalysis(gameId) {
-    var _a2, _b;
+    var _a, _b;
     const seq = ++cachedAnalysisSeq;
     const requestResult = (mode) => api.cachedGameAnalysis(gameId, mode).then(async (response) => ({
       response,
@@ -8212,7 +8495,7 @@
       if (!response.ok || !data.ok || !data.result) {
         if (response.status === 409) {
           showGameAnalysisMessage(
-            data.code === "analysis_mismatch" ? "".concat((_a2 = data.error) != null ? _a2 : "\u062A\u062D\u0644\u06CC\u0644 \u0630\u062E\u06CC\u0631\u0647\u0634\u062F\u0647 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A.", " \u0641\u0627\u06CC\u0644 \u062A\u062D\u0644\u06CC\u0644 \u062D\u0641\u0638 \u0634\u062F.") : (_b = data.error) != null ? _b : "\u062A\u062D\u0644\u06CC\u0644 \u0630\u062E\u06CC\u0631\u0647\u0634\u062F\u0647 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A.",
+            data.code === "analysis_mismatch" ? "".concat((_a = data.error) != null ? _a : "\u062A\u062D\u0644\u06CC\u0644 \u0630\u062E\u06CC\u0631\u0647\u0634\u062F\u0647 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A.", " \u0641\u0627\u06CC\u0644 \u062A\u062D\u0644\u06CC\u0644 \u062D\u0641\u0638 \u0634\u062F.") : (_b = data.error) != null ? _b : "\u062A\u062D\u0644\u06CC\u0644 \u0630\u062E\u06CC\u0631\u0647\u0634\u062F\u0647 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A.",
             true
           );
         }
@@ -8233,12 +8516,12 @@
     }
   }
   async function loadSavedGames() {
-    var _a2;
+    var _a;
     try {
       const response = await api.listGames();
       if (!response.ok) throw new Error(await apiErrorMessage(response));
       const data = await response.json();
-      savedGames = (_a2 = data.games) != null ? _a2 : [];
+      savedGames = (_a = data.games) != null ? _a : [];
       renderAll();
     } catch (error) {
       showSavedMessage(
@@ -8330,7 +8613,7 @@
     void requestAnalysis();
   }
   async function openSavedGame(id) {
-    var _a2;
+    var _a;
     if (playEnabled || playGame) await exitPlayMode();
     playEnabled = false;
     playGame = null;
@@ -8358,7 +8641,7 @@
       game.importPgn(record.pgn);
       savedBoardOrientation = boardOrientationFromRecord(record);
       playerColor = savedBoardOrientation;
-      clock = clockFromSaved((_a2 = normalizeSavedClock(record.clock)) != null ? _a2 : defaultSavedClock(preferredClockConfig));
+      clock = clockFromSaved((_a = normalizeSavedClock(record.clock)) != null ? _a : defaultSavedClock(preferredClockConfig));
       clockPausedByUser = true;
       clockWinner = clock.winner;
       if (clockWinner) saveResult.value = clockWinner === "w" ? "1-0" : "0-1";
@@ -8457,7 +8740,7 @@
     void requestAnalysis();
   }
   async function saveCurrentGame() {
-    var _a2;
+    var _a;
     if (busySave) return;
     const savingPlayGame = playEnabled && playGame !== null;
     const source = savingPlayGame ? playGame : game;
@@ -8496,7 +8779,7 @@
       });
       const data = await response.json();
       if (!response.ok || !data.game) {
-        showSavedMessage((_a2 = data.error) != null ? _a2 : "\u0630\u062E\u06CC\u0631\u0647 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.", true);
+        showSavedMessage((_a = data.error) != null ? _a : "\u0630\u062E\u06CC\u0631\u0647 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.", true);
         return;
       }
       const hadCurrentAnalysis = gameAnalysisResult !== null;
@@ -8583,8 +8866,8 @@
     }
   }
   async function importPgnFile() {
-    var _a2, _b;
-    const file2 = (_a2 = pgnFile.files) == null ? void 0 : _a2[0];
+    var _a, _b;
+    const file2 = (_a = pgnFile.files) == null ? void 0 : _a[0];
     if (!file2 || busyImport) return;
     if (file2.size > 2e6) {
       showSavedMessage("\u0641\u0627\u06CC\u0644 PGN \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0628\u0632\u0631\u06AF \u0627\u0633\u062A.", true);
@@ -8615,35 +8898,42 @@
     }
   }
   function renderPlayArrows() {
-    var _a2;
+    var _a;
     if (!shouldShowPlayArrows({
       playEnabled,
       showArrows,
-      turn: (_a2 = playGame == null ? void 0 : playGame.snapshot().turn) != null ? _a2 : "w",
+      turn: (_a = playGame == null ? void 0 : playGame.snapshot().turn) != null ? _a : "w",
       humanColor: playHumanColor,
       mode: playMode,
       autoApply: playAutoApply,
       hasArrows: playArrows.length > 0
     })) {
-      return "";
+      return [];
     }
     const colors = ["#4ade80", "#facc15", "#60a5fa"];
     const offsets = [0, -12, 12];
-    const defs = colors.map((color, i2) => '<marker id="play-arrow-'.concat(i2, '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="').concat(color, '" opacity="0.95"/></marker>')).join("");
-    const lines = playArrows.slice(0, 3).map((uci, i2) => {
-      var _a3;
-      if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) return "";
+    const arrows = [];
+    playArrows.slice(0, 3).forEach((uci, i2) => {
+      var _a2;
+      if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) return;
       const from = squareCenter(uci.slice(0, 2), playerColor);
       const to = squareCenter(uci.slice(2, 4), playerColor);
       const dx = to.x - from.x;
       const dy = to.y - from.y;
       const length = Math.hypot(dx, dy) || 1;
-      const offset = (_a3 = offsets[i2]) != null ? _a3 : 0;
+      const offset = (_a2 = offsets[i2]) != null ? _a2 : 0;
       const ox = -dy / length * offset;
       const oy = dx / length * offset;
-      return '<line x1="'.concat(from.x + ox, '" y1="').concat(from.y + oy, '" x2="').concat(to.x + ox, '" y2="').concat(to.y + oy, '" stroke="').concat(colors[i2], '" stroke-width="12" stroke-linecap="round" opacity="0.9" marker-end="url(#play-arrow-').concat(i2, ')"/>');
-    }).join("");
-    return '<svg class="arrows" viewBox="0 0 800 800" aria-hidden="true"><defs>'.concat(defs, "</defs>").concat(lines, "</svg>");
+      arrows.push({
+        x1: from.x + ox,
+        y1: from.y + oy,
+        x2: to.x + ox,
+        y2: to.y + oy,
+        color: colors[i2],
+        marker: "play-arrow-".concat(i2)
+      });
+    });
+    return arrows;
   }
   function playStatusText() {
     if (!playGame) return "";
@@ -8684,7 +8974,7 @@
     playPolling = false;
   }
   async function startPlaySearch(autoApply) {
-    var _a2;
+    var _a;
     if (!playEnabled || !playGame) return;
     const seq = ++playSeq;
     playBusy = true;
@@ -8703,7 +8993,7 @@
       if (seq !== playSeq) return;
       if (!response.ok || !data.ok) {
         playBusy = false;
-        playMessage = (_a2 = data.error) != null ? _a2 : "\u0634\u0631\u0648\u0639 \u062C\u0633\u062A\u062C\u0648\u06CC \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.";
+        playMessage = (_a = data.error) != null ? _a : "\u0634\u0631\u0648\u0639 \u062C\u0633\u062A\u062C\u0648\u06CC \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.";
         renderPlayAll();
         return;
       }
@@ -8719,7 +9009,7 @@
     }
   }
   async function pollPlay(seq) {
-    var _a2, _b;
+    var _a, _b;
     if (playPolling) return;
     playPolling = true;
     try {
@@ -8738,7 +9028,7 @@
       playBusy = false;
       const result = progress.result;
       if (!result || result.error) {
-        playMessage = (_b = (_a2 = result == null ? void 0 : result.error) != null ? _a2 : progress.error) != null ? _b : "\u062C\u0633\u062A\u062C\u0648 \u0646\u062A\u06CC\u062C\u0647\u0627\u06CC \u0646\u062F\u0627\u062F.";
+        playMessage = (_b = (_a = result == null ? void 0 : result.error) != null ? _a : progress.error) != null ? _b : "\u062C\u0633\u062A\u062C\u0648 \u0646\u062A\u06CC\u062C\u0647\u0627\u06CC \u0646\u062F\u0627\u062F.";
         playArrows = [];
       } else {
         playArrows = !playAutoApply && (playMode === "pvp" || (playGame == null ? void 0 : playGame.snapshot().turn) === playHumanColor) ? result.arrows : [];
@@ -8922,11 +9212,11 @@
     void requestAnalysis();
   });
   analysisBody.addEventListener("click", (event) => {
-    var _a2, _b;
+    var _a, _b;
     const button = event.target.closest("[data-pv]");
     if (!(button == null ? void 0 : button.dataset.pv)) return;
     const pv = button.dataset.pv.split(" ").filter(Boolean);
-    showPreview((_b = (_a2 = button.querySelector(".pv")) == null ? void 0 : _a2.textContent) != null ? _b : "\u062E\u0637 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC", pv);
+    showPreview((_b = (_a = button.querySelector(".pv")) == null ? void 0 : _a.textContent) != null ? _b : "\u062E\u0637 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC", pv);
   });
   gameAnalysisMoves.addEventListener("click", (event) => {
     const button = event.target.closest("[data-analysis-ply]");
@@ -8964,7 +9254,6 @@
       void stopGameAnalysis();
     }
   });
-  el("btn-new").addEventListener("click", openNewGameDialog);
   el("btn-review-new").addEventListener("click", leaveReview);
   el("btn-new-game-cancel").addEventListener("click", closeNewGameDialog);
   newGameModal.addEventListener("click", (event) => {
@@ -9109,41 +9398,16 @@
   newGameTime.addEventListener("change", updateTimeControlUi);
   newGameCustom.addEventListener("input", updateTimeControlUi);
   newGameIncrement.addEventListener("input", updateTimeControlUi);
-  btnClock.addEventListener("click", () => {
-    if (activeGameId || boardSession.previewFen || clockWinner) return;
-    const snapshot = game.snapshot();
-    if (snapshot.isGameOver || snapshot.cursor !== snapshot.moves.length) return;
-    clockPausedByUser = !clockPausedByUser;
-    clock = clockPausedByUser ? pauseClock(clock, Date.now()) : resumeClock(clock, Date.now());
-    applyClockWinner();
-    renderAll();
-  });
   settingWakeLock.addEventListener("change", () => {
     wakeLockEnabled = settingWakeLock.checked;
     persistWakeLockEnabled(wakeLockEnabled);
     if (!wakeLockEnabled) void setWakeLock(false);
     renderWakeLockStatus(null);
   });
-  el("btn-start").addEventListener("click", () => reviewNavigate("first"));
-  el("btn-prev").addEventListener("click", () => reviewNavigate("prev"));
-  el("btn-next").addEventListener("click", () => reviewNavigate("next"));
-  el("btn-current").addEventListener("click", () => reviewNavigate("last"));
   reviewFirst.addEventListener("click", () => reviewNavigate("first"));
   reviewPrev.addEventListener("click", () => reviewNavigate("prev"));
   reviewNext.addEventListener("click", () => reviewNavigate("next"));
   reviewLast.addEventListener("click", () => reviewNavigate("last"));
-  el("btn-arrows").addEventListener("click", () => {
-    showArrows = !showArrows;
-    renderAll();
-  });
-  el("btn-analysis").addEventListener("click", () => {
-    showAnalysis = !showAnalysis;
-    renderAll();
-  });
-  el("btn-history").addEventListener("click", () => {
-    showHistory = !showHistory;
-    renderAll();
-  });
   el("btn-exit-preview").addEventListener("click", () => {
     exitPreview();
     renderAll();
@@ -9250,7 +9514,7 @@
     renameModal.hidden = false;
   }
   async function confirmRename() {
-    var _a2;
+    var _a;
     const id = pendingRenameId;
     if (!id) return;
     pendingRenameId = null;
@@ -9259,7 +9523,7 @@
       const response = await api.renameGame(id, renameInput.value);
       const data = await response.json();
       if (!response.ok || !data.ok || !data.game) {
-        throw new Error((_a2 = data.error) != null ? _a2 : "\u062A\u063A\u06CC\u06CC\u0631 \u0646\u0627\u0645 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.");
+        throw new Error((_a = data.error) != null ? _a : "\u062A\u063A\u06CC\u06CC\u0631 \u0646\u0627\u0645 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.");
       }
       if (activeGameId === id || playGameId === id) {
         currentSavedName = displayGameName(data.game.name, data.game.createdAt);

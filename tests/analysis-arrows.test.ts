@@ -63,6 +63,13 @@ test("malformed and duplicate moves are rejected", () => {
   expect(analysisArrowMoves(lines, START, START)).toEqual(["e2e4"]);
 });
 
+test("both arrow builders hand the board an array, never SVG markup", () => {
+  const app = readFileSync("web/app.ts", "utf8");
+  expect(app).toContain("function renderArrows(snapshot: GameSnapshot): BoardArrow[]");
+  expect(app).toContain("function renderPlayArrows(): BoardArrow[]");
+  expect(app).toContain("renderBoard(snapshot, renderPlayArrows())");
+});
+
 test("the panel clears arrows immediately when a new analysis starts", () => {
   const app = readFileSync("web/app.ts", "utf8");
   const block = app.slice(

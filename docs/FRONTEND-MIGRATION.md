@@ -1,6 +1,6 @@
 # Frontend modernization — corrected scope (as built)
 
-Status: Preact 10 owns the player bars and move list; board, status, eval and toolbar are still DOM.
+Status: Preact 10 owns the player bars, move list, status line, eval bar, toolbar and board; analysis, saved games, play mode and modals are still DOM.
 This document replaces the assumptions in the original modernization brief with
 facts from the current tree.
 
@@ -244,21 +244,28 @@ untouched. `tests/board-view.test.ts` covers selection, legal moves,
 orientation and preview. Analysis, clock, play, review and saved-game state
 remain module variables in `app.ts`.
 
-**Phase 2 — Preact shell and board (started).**
+**Phase 2 — Preact shell and board (done).**
 Mount a Preact root; render top bar, board column, eval bar, player bars and
-toolbar from the stores. Keep IDs/`data-*` attributes and `styles.css`.
+  toolbar from the stores. Keep IDs/`data-*` attributes and `styles.css`.
 Port one renderer at a time, starting with the most isolated one. The player
 bars are done: `web/components/PlayerBar.tsx` renders the inner markup while
 `app.ts` keeps the host element, its `active` class and the 200ms clock tick.
 Preact 10.29.8 is pinned; esbuild uses the automatic JSX runtime with Preact,
 and `tests/player-bar.test.tsx` uses Testing Library + happy-dom. The
 navigation harness that boots the real bundle now provides the minimal
-`createElementNS`/text-node/parent APIs Preact needs.
-Phase 2 remains open for the status line, eval bar, toolbar and finally `Board`
-(64 squares, pieces, coordinates, selection, last move, check, arrows). Replace
-`navigation-controls` source assertions with Testing Library events. Exit:
-board/touch/orientation/preview behaviour identical; old board renderer deleted
-only after parity tests pass.
+`createElementNS`/text-node/parent APIs Preact needs, plus serialization of
+Preact's rendered children so `innerHTML` assertions still observe them.
+
+The remaining Phase 2 renderers are done: `web/components/StatusLine.tsx`
+(`web/statusView.ts`), `web/components/EvalBar.tsx` (`web/evalView.ts`),
+`web/components/Toolbar.tsx` (`web/toolbarView.ts`, including the clock
+freeze/pause rules) and `web/components/Board.tsx` (64 squares, pieces,
+coordinates, markers and the analysis/play arrow SVG). `app.ts` keeps every
+host element and its classes, the board click delegation, `data-square`, and
+the review-bar buttons write from the same `toolbarView().nav` value. Source
+assertions for the board and toolbar now point at those components; a
+readability pass raised the 8.5–13px UI text to a 12–14px floor and the body
+to 16px.
 
 **Phase 3 — analysis and history panels (started).**
 Port `renderAnalysis`, `renderEval`, suggestion previews, move list and review
@@ -304,16 +311,17 @@ real Android 8 WebView check.
 
 ## 10. Current result and next change
 
-Phase 1 and the first Phase 2/3 slices are green: `bun test` passes 280 tests
-(266 original + 14 new) and `bun run build:web` still emits the Chrome 61 bundle.
-The player bars and move list render through Preact without changing the host
-elements, classes, delegated click handling or clock tick, so the rest of the
-controller stays untouched.
+Phase 1, Phase 2 and the first Phase 3 slice are green: `bun test` passes 298
+tests (266 original + 32 new) and `bun run build:web` still emits the Chrome 61
+bundle (`web/app.js` 342.3 KB). Player bars, move list, status, eval bar,
+toolbar and board render through Preact; the analysis panel, saved games, play
+mode and modals remain controller-owned. Host elements, classes, delegated
+clicks, `data-square` and the clock tick are unchanged.
 
-Next: port the analysis panel to Preact, then finish the remaining Phase 2
-renderers (status, eval, toolbar, board) and add a clock store so player-bar
-renders no longer depend on the 200ms DOM tick. Keep `requestSeq`, stale-job
-guards, frozen review clocks and the single-engine invariant unchanged.
+Next: port the analysis panel to Preact, then the review bar and saved games,
+and add a clock store so player-bar renders no longer depend on the 200ms DOM
+tick. Keep `requestSeq`, stale-job guards, frozen review clocks and the
+single-engine invariant unchanged.
 
 That keeps the engine architecture untouched, preserves the pure-logic
 assertions, and gives the later component work a stable, testable seam.

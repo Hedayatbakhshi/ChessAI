@@ -70,8 +70,8 @@ test("all navigation buttons use the same read-only game navigation", () => {
   for (const id of ["reviewFirst", "reviewPrev", "reviewNext", "reviewLast"]) {
     expect(app).toContain(`${id}.addEventListener("click"`);
   }
-  expect(app).toContain("reviewFirst.disabled = nav.first");
-  expect(app).toContain("navigationDisabled({");
+  expect(app).toContain("reviewFirst.disabled = view.nav.first");
+  expect(readFileSync("web/toolbarView.ts", "utf8")).toContain("navigationDisabled({");
 });
 
 test("saved game import uses the recorded PGN history, not the final FEN alone", () => {

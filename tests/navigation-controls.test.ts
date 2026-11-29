@@ -21,13 +21,15 @@ test("navigation disabled table for start, middle and end of a game", () => {
 });
 
 test("navigation controls have a single authoritative writer", () => {
+  const view = readFileSync("web/toolbarView.ts", "utf8");
+  expect(view).toContain("navigationDisabled(");
   const app = readFileSync("web/app.ts", "utf8");
   const toolbar = app.slice(
     app.indexOf("function renderToolbar"),
     app.indexOf("/** Review navigation"),
   );
-  expect(toolbar).toContain("navigationDisabled(");
-  expect(toolbar).toContain("reviewFirst.disabled = nav.first");
+  expect(toolbar).toContain("toolbarView(");
+  expect(toolbar).toContain("reviewFirst.disabled = view.nav.first");
   const play = app.slice(
     app.indexOf("function renderPlayAll"),
     app.indexOf("function stopPlayPolling"),
@@ -82,12 +84,22 @@ class ClassList {
 
 class FakeText {
   nodeType = 3;
-  data: string;
-  textContent: string;
+  private value = "";
+  textContent = "";
   parentNode: FakeElement | null = null;
   constructor(text: string) {
-    this.data = String(text);
-    this.textContent = this.data;
+    this.data = text;
+  }
+  get data() { return this.value; }
+  set data(text: string) {
+    this.value = String(text);
+    this.textContent = this.value;
+  }
+  get nextSibling(): FakeElement | FakeText | null {
+    const parent = this.parentNode;
+    if (!parent) return null;
+    const index = parent.children.indexOf(this);
+    return parent.children[index + 1] ?? null;
   }
   remove() { this.parentNode?.removeChild(this); }
 }
@@ -106,9 +118,14 @@ class FakeElement {
   value = "";
   checked = false;
   textContent = "";
+  // Present so Preact normalises `onClick` to the lowercase event name.
+  onclick: ((event: any) => void) | null = null;
   private html = "";
   constructor(public id = "", public tagName = "DIV") {}
-  get innerHTML() { return this.html; }
+  get innerHTML() {
+    if (this.html) return this.html;
+    return this.children.map((child) => this.serializeChild(child)).join("");
+  }
   set innerHTML(value: string) {
     this.html = String(value);
     this.children = [];
@@ -126,11 +143,30 @@ class FakeElement {
       this.children.push(child);
     }
   }
+  private serializeChild(child: FakeElement | FakeText): string {
+    if (child instanceof FakeText) return child.textContent;
+    const attrs: string[] = [];
+    for (const [name, value] of child.attributes) attrs.push(`${name}="${value}"`);
+    for (const [key, value] of Object.entries(child.dataset)) {
+      const name = `data-${key.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`)}`;
+      attrs.push(`${name}="${value}"`);
+    }
+    const tag = child.tagName.toLowerCase();
+    const open = `<${tag}${attrs.length ? ` ${attrs.join(" ")}` : ""}>`;
+    return `${open}${child.innerHTML}</${tag}>`;
+  }
   get firstChild() { return this.children[0] ?? null; }
   get childNodes() { return this.children; }
+  get nextSibling(): any {
+    const parent = this.parentNode;
+    if (!parent) return null;
+    const index = parent.children.indexOf(this);
+    return parent.children[index + 1] ?? null;
+  }
   appendChild<T extends FakeElement | FakeText>(child: T): T {
     child.parentNode = this;
     this.children.push(child);
+    this.html = "";
     return child;
   }
   insertBefore<T extends FakeElement | FakeText>(child: T, before: FakeElement | FakeText | null): T {
@@ -138,6 +174,7 @@ class FakeElement {
     child.parentNode = this;
     if (index === -1) this.children.push(child);
     else this.children.splice(index, 0, child);
+    this.html = "";
     return child;
   }
   removeChild<T extends FakeElement | FakeText>(child: T): T {
@@ -147,15 +184,40 @@ class FakeElement {
     return child;
   }
   remove() { this.parentNode?.removeChild(this); }
-  setAttribute(name: string, value: string) { this.attributes.set(name, String(value)); }
-  removeAttribute(name: string) { this.attributes.delete(name); }
+  setAttribute(name: string, value: string) {
+    const text = String(value);
+    if (name === "class") {
+      this.className = text;
+      this.classList = new ClassList();
+      this.classList.add(...text.split(/\s+/).filter(Boolean));
+      return;
+    }
+    if (name === "id") {
+      this.id = text;
+      return;
+    }
+    if (name.startsWith("data-")) {
+      const key = name.slice(5).replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
+      this.dataset[key] = text;
+      return;
+    }
+    this.attributes.set(name, text);
+  }
+  removeAttribute(name: string) {
+    this.attributes.delete(name);
+    if (name.startsWith("data-")) {
+      const key = name.slice(5).replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
+      delete this.dataset[key];
+    }
+  }
   getAttribute(name: string) { return this.attributes.get(name) ?? null; }
   addEventListener(type: string, handler: (e: any) => void) {
     this.handlers.set(type, [...(this.handlers.get(type) ?? []), handler]);
   }
   dispatch(type: string, target: FakeElement = this) {
+    const event = { type, target, currentTarget: target, stopPropagation() {}, preventDefault() {} };
     for (const handler of this.handlers.get(type) ?? []) {
-      handler({ target, stopPropagation() {}, preventDefault() {} });
+      handler.call(this, event);
     }
   }
   closest(selector: string): FakeElement | null {
@@ -252,7 +314,27 @@ async function buildHarness(): Promise<Harness> {
   await import("../web/app.js");
   await Bun.sleep(40);
 
-  const get = (id: string) => elements.get(id)!;
+  const findById = (node: FakeElement, id: string): FakeElement | null => {
+    if (node.id === id) return node;
+    for (const child of node.children) {
+      if (!(child instanceof FakeElement)) continue;
+      const found = findById(child, id);
+      if (found) return found;
+    }
+    return null;
+  };
+  // Preact replaces host children, so a rendered button is not the static one
+  // created from index.html. Search live hosts first and fall back to the map.
+  const get = (id: string): FakeElement => {
+    for (const host of elements.values()) {
+      for (const child of host.children) {
+        if (!(child instanceof FakeElement)) continue;
+        const found = findById(child, id);
+        if (found) return found;
+      }
+    }
+    return elements.get(id)!;
+  };
   const navIds = ["btn-start", "btn-prev", "btn-next", "btn-current"];
   return {
     elements,
@@ -348,6 +430,15 @@ test(
     expect(ui.navState()["btn-prev"]).toBe(false);
     expect(ui.get("board-column").classList.contains("flipped")).toBe(true); // game A orientation again
     expect(ui.reviewInfo()).toContain(fa("حرکت 8 از 8"));
+
+    // Phase 2 renderers are live in the production bundle.
+    expect(ui.get("status").innerHTML).toContain("نوبت");
+    expect(ui.get("eval-label").innerHTML).toBe("—");
+    expect((ui.get("eval-white") as any).style.height).toBe("50%");
+    const renderedSquares = new Set(
+      [...ui.get("board").innerHTML.matchAll(/data-square="([a-h][1-8])"/g)].map((m) => m[1]),
+    );
+    expect(renderedSquares.size).toBe(64);
   },
   20_000,
 );

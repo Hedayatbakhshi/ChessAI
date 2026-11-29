@@ -37,7 +37,7 @@
       </div>
 
       <div class="board-shell">
-        <div class="eval-wrap" dir="ltr">
+        <div id="eval-wrap" class="eval-wrap" dir="ltr">
           <div class="eval-bar">
             <div class="eval-black"></div>
             <div id="eval-white" class="eval-white"></div>
@@ -67,7 +67,7 @@
         </div>
         <button id="btn-review-new" type="button">بازگشت به بازی</button>
       </div>
-      <nav class="toolbar" aria-label="ابزارهای بازی و تحلیل">
+      <nav id="toolbar" class="toolbar" aria-label="ابزارهای بازی و تحلیل">
         <div class="toolbar-group nav-group">
           <button id="btn-new" type="button" title="شروع بازی جدید">
             <span class="toolbar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg></span>
@@ -200,7 +200,7 @@
           </div>
           <div class="settings-group">
             <h3>سیستم</h3>
-            <label class="checkbox-field"><input id="setting-wake-lock" type="checkbox"><span>قفل بیداری Termux هنگام تحلیل بازی</span></label>
+            <label class="checkbox-field"><input id="setting-wake-lock" type="checkbox"><span>روشن ماندن صفحه هنگام تحلیل بازی</span></label>
             <div id="wake-lock-status" class="wake-lock-status" dir="auto">در حال بررسی…</div>
           </div>
           <div class="play-settings">
