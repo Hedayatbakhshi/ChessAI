@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./docs/images/Chess%20Analyzer%20AI%20-%20Offline.png" alt="Chess AI Analyzer" width="180">
+</p>
+
 # Chess AI Analyzer
 
 **Offline chess analysis and play, powered by a real local Stockfish engine.**
