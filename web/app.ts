@@ -474,7 +474,6 @@ let gameAnalysisPolling = false;
 let cachedAnalysisSeq = 0;
 
 const FILES = "abcdefgh";
-const EASTERN_DIGITS = "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩";
 const PIECE_LABELS: Record<string, string> = {
   wp: "سرباز سفید", wn: "اسب سفید", wb: "فیل سفید", wr: "رخ سفید", wq: "وزیر سفید", wk: "شاه سفید",
   bp: "سرباز سیاه", bn: "اسب سیاه", bb: "فیل سیاه", br: "رخ سیاه", bq: "وزیر سیاه", bk: "شاه سیاه",
@@ -491,9 +490,8 @@ function escapeHtml(value: string): string {
 }
 
 function westernDigits(value: string | number): string {
-  return String(value).replace(/[۰-۹٠-٩]/g, (digit) => {
-    const index = EASTERN_DIGITS.indexOf(digit);
-    return String(index % 10);
+  return String(value).replace(/[\u0660-\u0669\u06f0-\u06f9]/g, (digit) => {
+    return String(digit.charCodeAt(0) % 16);
   });
 }
 
@@ -823,11 +821,11 @@ function renderPlayers(snapshot: GameSnapshot): void {
   whitePlayer.classList.toggle("active", turn === "w" && !previewFen);
   blackPlayer.innerHTML = `
     <span class="avatar black-avatar">♟</span>
-    <div class="player-info"><strong>${escapeHtml(names.black)}</strong><span class="player-time" data-clock="b" dir="ltr">${clockText("b")}</span></div>
+    <div class="player-info"><strong>${escapeHtml(westernDigits(names.black))}</strong><span class="player-time" data-clock="b" dir="ltr">${clockText("b")}</span></div>
     <span class="player-state">${statusFor("b")}</span>`;
   whitePlayer.innerHTML = `
     <span class="avatar white-avatar">♙</span>
-    <div class="player-info"><strong>${escapeHtml(names.white)}</strong><span class="player-time" data-clock="w" dir="ltr">${clockText("w")}</span></div>
+    <div class="player-info"><strong>${escapeHtml(westernDigits(names.white))}</strong><span class="player-time" data-clock="w" dir="ltr">${clockText("w")}</span></div>
     <span class="player-state">${statusFor("w")}</span>`;
   updateClockLabels();
 }
@@ -1239,8 +1237,8 @@ function renderSavedList(): void {
     .map((item) => {
       const active = item.id === activeGameId;
       return `<article class="saved-item ${active ? "active" : ""}">
-        <div class="saved-title strong">${escapeHtml(displayGameName(item.name, item.createdAt))}</div>
-        <div class="saved-subtitle">${escapeHtml(item.white)} <span dir="ltr">–</span> ${escapeHtml(item.black)}</div>
+        <div class="saved-title strong">${escapeHtml(westernDigits(displayGameName(item.name, item.createdAt)))}</div>
+        <div class="saved-subtitle">${escapeHtml(westernDigits(item.white))} <span dir="ltr">–</span> ${escapeHtml(westernDigits(item.black))}</div>
         <div class="saved-result" dir="ltr">${escapeHtml(item.result)}</div>
         <div class="saved-meta">${escapeHtml(formatSavedDate(item.createdAt))} · ${westernDigits(item.moveCount)} حرکت</div>
         <div class="saved-buttons">

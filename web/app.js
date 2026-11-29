@@ -6976,7 +6976,6 @@
   var gameAnalysisPolling = false;
   var cachedAnalysisSeq = 0;
   var FILES = "abcdefgh";
-  var EASTERN_DIGITS = "\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669";
   var PIECE_LABELS = {
     wp: "\u0633\u0631\u0628\u0627\u0632 \u0633\u0641\u06CC\u062F",
     wn: "\u0627\u0633\u0628 \u0633\u0641\u06CC\u062F",
@@ -7001,9 +7000,8 @@
     });
   }
   function westernDigits(value) {
-    return String(value).replace(/[۰-۹٠-٩]/g, (digit) => {
-      const index = EASTERN_DIGITS.indexOf(digit);
-      return String(index % 10);
+    return String(value).replace(/[\u0660-\u0669\u06f0-\u06f9]/g, (digit) => {
+      return String(digit.charCodeAt(0) % 16);
     });
   }
   function formatSavedDate(iso) {
@@ -7264,8 +7262,8 @@
     const names = currentNames();
     blackPlayer.classList.toggle("active", turn === "b" && !previewFen);
     whitePlayer.classList.toggle("active", turn === "w" && !previewFen);
-    blackPlayer.innerHTML = '\n    <span class="avatar black-avatar">\u265F</span>\n    <div class="player-info"><strong>'.concat(escapeHtml(names.black), '</strong><span class="player-time" data-clock="b" dir="ltr">').concat(clockText("b"), '</span></div>\n    <span class="player-state">').concat(statusFor("b"), "</span>");
-    whitePlayer.innerHTML = '\n    <span class="avatar white-avatar">\u2659</span>\n    <div class="player-info"><strong>'.concat(escapeHtml(names.white), '</strong><span class="player-time" data-clock="w" dir="ltr">').concat(clockText("w"), '</span></div>\n    <span class="player-state">').concat(statusFor("w"), "</span>");
+    blackPlayer.innerHTML = '\n    <span class="avatar black-avatar">\u265F</span>\n    <div class="player-info"><strong>'.concat(escapeHtml(westernDigits(names.black)), '</strong><span class="player-time" data-clock="b" dir="ltr">').concat(clockText("b"), '</span></div>\n    <span class="player-state">').concat(statusFor("b"), "</span>");
+    whitePlayer.innerHTML = '\n    <span class="avatar white-avatar">\u2659</span>\n    <div class="player-info"><strong>'.concat(escapeHtml(westernDigits(names.white)), '</strong><span class="player-time" data-clock="w" dir="ltr">').concat(clockText("w"), '</span></div>\n    <span class="player-state">').concat(statusFor("w"), "</span>");
     updateClockLabels();
   }
   function renderStatus(snapshot) {
@@ -7554,7 +7552,7 @@
     }
     savedList.innerHTML = savedGames.map((item) => {
       const active = item.id === activeGameId;
-      return '<article class="saved-item '.concat(active ? "active" : "", '">\n        <div class="saved-title strong">').concat(escapeHtml(displayGameName(item.name, item.createdAt)), '</div>\n        <div class="saved-subtitle">').concat(escapeHtml(item.white), ' <span dir="ltr">\u2013</span> ').concat(escapeHtml(item.black), '</div>\n        <div class="saved-result" dir="ltr">').concat(escapeHtml(item.result), '</div>\n        <div class="saved-meta">').concat(escapeHtml(formatSavedDate(item.createdAt)), " \xB7 ").concat(westernDigits(item.moveCount), ' \u062D\u0631\u06A9\u062A</div>\n        <div class="saved-buttons">\n          <button type="button" data-action="open" data-id="').concat(item.id, '">\u0628\u0627\u0632\u0628\u06CC\u0646\u06CC</button>\n          <button type="button" data-action="resume" data-id="').concat(item.id, '"').concat(["1-0", "0-1", "1/2-1/2"].includes(item.result) ? ' disabled title="\u0628\u0627\u0632\u06CC \u062A\u0645\u0627\u0645\u0634\u062F\u0647 \u0642\u0627\u0628\u0644 \u0627\u062F\u0627\u0645\u0647 \u0646\u06CC\u0633\u062A"' : "", '>\u0627\u062F\u0627\u0645\u0647 \u0628\u0627\u0632\u06CC</button>\n          <button type="button" data-action="rename" data-id="').concat(item.id, '">\u062A\u063A\u06CC\u06CC\u0631 \u0646\u0627\u0645</button>\n          <button type="button" data-action="export" data-id="').concat(item.id, '">PGN</button>\n          <button type="button" class="danger" data-action="delete" data-id="').concat(item.id, '">\u062D\u0630\u0641</button>\n        </div>\n      </article>');
+      return '<article class="saved-item '.concat(active ? "active" : "", '">\n        <div class="saved-title strong">').concat(escapeHtml(westernDigits(displayGameName(item.name, item.createdAt))), '</div>\n        <div class="saved-subtitle">').concat(escapeHtml(westernDigits(item.white)), ' <span dir="ltr">\u2013</span> ').concat(escapeHtml(westernDigits(item.black)), '</div>\n        <div class="saved-result" dir="ltr">').concat(escapeHtml(item.result), '</div>\n        <div class="saved-meta">').concat(escapeHtml(formatSavedDate(item.createdAt)), " \xB7 ").concat(westernDigits(item.moveCount), ' \u062D\u0631\u06A9\u062A</div>\n        <div class="saved-buttons">\n          <button type="button" data-action="open" data-id="').concat(item.id, '">\u0628\u0627\u0632\u0628\u06CC\u0646\u06CC</button>\n          <button type="button" data-action="resume" data-id="').concat(item.id, '"').concat(["1-0", "0-1", "1/2-1/2"].includes(item.result) ? ' disabled title="\u0628\u0627\u0632\u06CC \u062A\u0645\u0627\u0645\u0634\u062F\u0647 \u0642\u0627\u0628\u0644 \u0627\u062F\u0627\u0645\u0647 \u0646\u06CC\u0633\u062A"' : "", '>\u0627\u062F\u0627\u0645\u0647 \u0628\u0627\u0632\u06CC</button>\n          <button type="button" data-action="rename" data-id="').concat(item.id, '">\u062A\u063A\u06CC\u06CC\u0631 \u0646\u0627\u0645</button>\n          <button type="button" data-action="export" data-id="').concat(item.id, '">PGN</button>\n          <button type="button" class="danger" data-action="delete" data-id="').concat(item.id, '">\u062D\u0630\u0641</button>\n        </div>\n      </article>');
     }).join("");
   }
   function renderBoardSkinPreview() {
