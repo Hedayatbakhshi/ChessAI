@@ -80,8 +80,6 @@ import { grainClass, isLightSquare } from "./boardPattern";
 const tauriBridge = tauriBridgeFromWindow();
 if (tauriBridge) {
   setApiClient(createTauriApiClient(tauriBridge));
-  const wakeLockLabel = settingWakeLock.closest("label")?.querySelector("span");
-  if (wakeLockLabel) wakeLockLabel.textContent = "روشن ماندن صفحه هنگام تحلیل بازی";
 }
 
 type Score = { kind: "cp" | "mate"; value: number };
@@ -161,6 +159,10 @@ const btnClock = el<HTMLButtonElement>("btn-clock");
 const clockIcon = el<HTMLSpanElement>("clock-icon");
 const clockAction = el<HTMLElement>("clock-action");
 const settingWakeLock = el<HTMLInputElement>("setting-wake-lock");
+if (tauriBridge) {
+  const wakeLockLabel = settingWakeLock.closest("label")?.querySelector("span");
+  if (wakeLockLabel) wakeLockLabel.textContent = "روشن ماندن صفحه هنگام تحلیل بازی";
+}
 const wakeLockStatus = el<HTMLDivElement>("wake-lock-status");
 const settingPlayEnabled = el<HTMLInputElement>("setting-play-enabled");
 const settingPlayMode = el<HTMLSelectElement>("setting-play-mode");

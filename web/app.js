@@ -6678,11 +6678,8 @@
 
   // web/app.ts
   var tauriBridge = tauriBridgeFromWindow();
-  var _a;
   if (tauriBridge) {
     setApiClient(createTauriApiClient(tauriBridge));
-    const wakeLockLabel = (_a = settingWakeLock.closest("label")) == null ? void 0 : _a.querySelector("span");
-    if (wakeLockLabel) wakeLockLabel.textContent = "\u0631\u0648\u0634\u0646 \u0645\u0627\u0646\u062F\u0646 \u0635\u0641\u062D\u0647 \u0647\u0646\u06AF\u0627\u0645 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC";
   }
   var game = new ChessGame();
   var el = (id) => document.getElementById(id);
@@ -6738,6 +6735,11 @@
   var clockIcon = el("clock-icon");
   var clockAction = el("clock-action");
   var settingWakeLock = el("setting-wake-lock");
+  var _a;
+  if (tauriBridge) {
+    const wakeLockLabel = (_a = settingWakeLock.closest("label")) == null ? void 0 : _a.querySelector("span");
+    if (wakeLockLabel) wakeLockLabel.textContent = "\u0631\u0648\u0634\u0646 \u0645\u0627\u0646\u062F\u0646 \u0635\u0641\u062D\u0647 \u0647\u0646\u06AF\u0627\u0645 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC";
+  }
   var wakeLockStatus = el("wake-lock-status");
   var settingPlayEnabled = el("setting-play-enabled");
   var settingPlayMode = el("setting-play-mode");
