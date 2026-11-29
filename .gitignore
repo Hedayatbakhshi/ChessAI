@@ -13,11 +13,9 @@ dist/*.apk
 # Rust / Tauri build output
 src-tauri/target/
 src-tauri/gen/schemas/
+src-tauri/gen/android/
 # Engine binaries are build inputs, not source (see README)
 src-tauri/binaries/
-src-tauri/gen/android/app/build/
-src-tauri/gen/android/app/.gradle/
-src-tauri/gen/android/app/src/main/jniLibs/
 
 # Saved games and analyses are user data, never source
 data/games/*.json
