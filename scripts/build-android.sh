@@ -65,8 +65,16 @@ if [[ ! -d "$ANDROID_APP" ]]; then
   (cd "$ROOT/src-tauri" && cargo tauri android init --skip-targets-install)
 fi
 MANIFEST="$ANDROID_APP/src/main/AndroidManifest.xml"
-if ! grep -q 'android:extractNativeLibs' "$MANIFEST"; then
-  sed -i '0,/<application/{s/<application/<application android:extractNativeLibs="true"/;}' "$MANIFEST"
+if grep -q 'android:extractNativeLibs="true"' "$MANIFEST"; then
+  sed -i 's/ android:extractNativeLibs="true"//g' "$MANIFEST"
+fi
+BUILD_FILE="$ANDROID_APP/build.gradle.kts"
+if ! grep -q 'useLegacyPackaging' "$BUILD_FILE"; then
+  sed -i '/^android {/a\    packaging {\
+        jniLibs {\
+            useLegacyPackaging = true\
+        }\
+    }' "$BUILD_FILE"
 fi
 mkdir -p "$ANDROID_APP/src/main/jniLibs/arm64-v8a"
 install -m 755 "$SF_ROOT/src/stockfish" "$ANDROID_APP/src/main/jniLibs/arm64-v8a/libstockfish.so"
