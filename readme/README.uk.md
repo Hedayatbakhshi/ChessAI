@@ -9,9 +9,9 @@
 UCI; правила шахів походять від `chess.js`. Інтерфейс — локальний PWA, який
 працює у браузері, у Termux або в Android WebView.
 
-![Chess AI Analyzer — живий аналіз MultiPV зі стрілками на дошці](./screenshots/desktop-analysis.png)
+![Chess AI Analyzer — живий аналіз MultiPV зі стрілками на дошці](../screenshots/desktop-analysis.png)
 
-🌐 **Read in another language:** [فارسی](./README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
+🌐 **Read in another language:** [فارسی](../README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
 
 ## Чому вам це сподобається
 
@@ -35,7 +35,7 @@ UCI; правила шахів походять від `chess.js`. Інтерф�
 
 | Робочий стіл | Мобільний |
 | --- | --- |
-| ![Аналітичний робочий простір на робочому столі](./screenshots/desktop-analysis.png) | ![Аналітична дошка на мобільному пристрої](./screenshots/mobile-analysis.png) |
+| ![Аналітичний робочий простір на робочому столі](../screenshots/desktop-analysis.png) | ![Аналітична дошка на мобільному пристрої](../screenshots/mobile-analysis.png) |
 
 ## Швидкий старт
 
@@ -137,16 +137,16 @@ data/             runtime games and analyses (gitignored)
 | Браузер / PWA (сервер Bun) | Працює; встановлюється, автономна оболонка, живий движок через localhost |
 | Termux / Android WebView | Працює; блокування сну необов'язкове |
 | Tauri 2 для робочого столу | Серверна частина компілюється та її команди протестовано; повний запуск на робочому столі від початку до кінця ще не перевірено |
-| Окремий APK | У розробці; див. [docs/ANDROID.md](./docs/ANDROID.md) |
+| Окремий APK | У розробці; див. [docs/ANDROID.md](../docs/ANDROID.md) |
 
 ## Документація
 
-- [Архітектура](./docs/ARCHITECTURE.md)
-- [Нотатки щодо міграції фронтенду](./docs/FRONTEND-MIGRATION.md)
-- [Нотатки щодо збірки Android](./docs/ANDROID.md)
-- [Правила класифікації](./src/classification/README.md)
-- [Формат зберігання](./src/storage/README.md)
-- [Внутрішня будова сервера](./src/server/README.md)
+- [Архітектура](../docs/ARCHITECTURE.md)
+- [Нотатки щодо міграції фронтенду](../docs/FRONTEND-MIGRATION.md)
+- [Нотатки щодо збірки Android](../docs/ANDROID.md)
+- [Правила класифікації](../src/classification/README.md)
+- [Формат зберігання](../src/storage/README.md)
+- [Внутрішня будова сервера](../src/server/README.md)
 
 ## Відомі обмеження
 
@@ -160,4 +160,4 @@ data/             runtime games and analyses (gitignored)
 
 ## Ліцензія
 
-MIT — див. [LICENSE](./LICENSE).
+MIT — див. [LICENSE](../LICENSE).

@@ -6,9 +6,9 @@
 
 কোনো ক্লাউড API নেই, কোনো অ্যাকাউন্ট নেই, কোনো CDN নেই, কোনো দূরবর্তী ফন্ট নেই এবং কোনো অনুকরণকৃত ইঞ্জিন নেই। প্রতিটি মূল্যায়ন আপনার নিজের মেশিনে UCI-র মাধ্যমে একটি Stockfish প্রক্রিয়া থেকে আসে; দাবার নিয়ম `chess.js` থেকে আসে। ইন্টারফেসটি একটি স্থানীয় PWA যা ব্রাউজারে, Termux-এ অথবা Android WebView-এ কাজ করে।
 
-![Chess AI Analyzer — live MultiPV analysis with board arrows](./screenshots/desktop-analysis.png)
+![Chess AI Analyzer — live MultiPV analysis with board arrows](../screenshots/desktop-analysis.png)
 
-🌐 **Read in another language:** [فارسی](./README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
+🌐 **Read in another language:** [فارسی](../README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
 
 ## কেন আপনি এটি পছন্দ করবেন
 
@@ -20,7 +20,7 @@
 
 | ডেস্কটপ | মোবাইল |
 | --- | --- |
-| ![Analysis workspace on desktop](./screenshots/desktop-analysis.png) | ![Analysis board on mobile](./screenshots/mobile-analysis.png) |
+| ![Analysis workspace on desktop](../screenshots/desktop-analysis.png) | ![Analysis board on mobile](../screenshots/mobile-analysis.png) |
 
 ## দ্রুত শুরু
 
@@ -112,16 +112,16 @@ UCI ইনপুট সার্ভার-পাশে যাচাই করা
 | Browser / PWA (Bun server) | কাজ করে; ইনস্টলযোগ্য, অফলাইন শেল, localhost-এর মাধ্যমে লাইভ ইঞ্জিন |
 | Termux / Android WebView | কাজ করে; wake lock ঐচ্ছিক |
 | Tauri 2 desktop | ব্যাকএন্ড কম্পাইল হয় এবং তার কমান্ড পরীক্ষিত; সম্পূর্ণ এন্ড-টু-এন্ড ডেস্কটপ রান এখনো যাচাই করা হয়নি |
-| Standalone APK | চলছে; [docs/ANDROID.md](./docs/ANDROID.md) দেখুন |
+| Standalone APK | চলছে; [docs/ANDROID.md](../docs/ANDROID.md) দেখুন |
 
 ## ডকুমেন্টেশন
 
-- [Architecture](./docs/ARCHITECTURE.md)
-- [Frontend migration notes](./docs/FRONTEND-MIGRATION.md)
-- [Android build notes](./docs/ANDROID.md)
-- [Classification rules](./src/classification/README.md)
-- [Storage format](./src/storage/README.md)
-- [Server internals](./src/server/README.md)
+- [Architecture](../docs/ARCHITECTURE.md)
+- [Frontend migration notes](../docs/FRONTEND-MIGRATION.md)
+- [Android build notes](../docs/ANDROID.md)
+- [Classification rules](../src/classification/README.md)
+- [Storage format](../src/storage/README.md)
+- [Server internals](../src/server/README.md)
 
 ## পরিচিত সীমাবদ্ধতা
 
@@ -132,4 +132,4 @@ UCI ইনপুট সার্ভার-পাশে যাচাই করা
 
 ## লাইসেন্স
 
-MIT — [LICENSE](./LICENSE) দেখুন।
+MIT — [LICENSE](../LICENSE) দেখুন।

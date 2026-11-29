@@ -6,9 +6,9 @@
 
 لا توجد واجهة برمجة تطبيقات سحابية، ولا حساب، ولا CDN، ولا خطوط بعيدة، ولا محرك محاكى. كل تقييم يأتي من عملية Stockfish على جهازك عبر UCI؛ وقواعد الشطرنج من `chess.js`. الواجهة هي تطبيق PWA محلي يعمل في المتصفح أو في Termux أو في WebView على Android.
 
-![Chess AI Analyzer — live MultiPV analysis with board arrows](./screenshots/desktop-analysis.png)
+![Chess AI Analyzer — live MultiPV analysis with board arrows](../screenshots/desktop-analysis.png)
 
-🌐 **Read in another language:** [فارسی](./README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
+🌐 **Read in another language:** [فارسی](../README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
 
 ## لماذا ستحبه
 
@@ -20,7 +20,7 @@
 
 | سطح المكتب | الهاتف |
 | --- | --- |
-| ![Analysis workspace on desktop](./screenshots/desktop-analysis.png) | ![Analysis board on mobile](./screenshots/mobile-analysis.png) |
+| ![Analysis workspace on desktop](../screenshots/desktop-analysis.png) | ![Analysis board on mobile](../screenshots/mobile-analysis.png) |
 
 ## البدء السريع
 
@@ -112,16 +112,16 @@ data/             runtime games and analyses (gitignored)
 | Browser / PWA (Bun server) | يعمل؛ قابل للتثبيت، وهيكل دون اتصال، ومحرك مباشر عبر localhost |
 | Termux / Android WebView | يعمل؛ قفل الإيقاظ اختياري |
 | Tauri 2 desktop | الخلفية تُترجم وأوامرها مُختبرة؛ ولم يتم بعد التحقق من تشغيل سطح المكتب كاملاً من طرف إلى طرف |
-| Standalone APK | قيد التطوير؛ انظر [docs/ANDROID.md](./docs/ANDROID.md) |
+| Standalone APK | قيد التطوير؛ انظر [docs/ANDROID.md](../docs/ANDROID.md) |
 
 ## التوثيق
 
-- [Architecture](./docs/ARCHITECTURE.md)
-- [Frontend migration notes](./docs/FRONTEND-MIGRATION.md)
-- [Android build notes](./docs/ANDROID.md)
-- [Classification rules](./src/classification/README.md)
-- [Storage format](./src/storage/README.md)
-- [Server internals](./src/server/README.md)
+- [Architecture](../docs/ARCHITECTURE.md)
+- [Frontend migration notes](../docs/FRONTEND-MIGRATION.md)
+- [Android build notes](../docs/ANDROID.md)
+- [Classification rules](../src/classification/README.md)
+- [Storage format](../src/storage/README.md)
+- [Server internals](../src/server/README.md)
 
 ## قيود معروفة
 
@@ -132,4 +132,4 @@ data/             runtime games and analyses (gitignored)
 
 ## الترخيص
 
-MIT — انظر [LICENSE](./LICENSE).
+MIT — انظر [LICENSE](../LICENSE).

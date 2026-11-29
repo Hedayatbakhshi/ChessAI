@@ -9,9 +9,9 @@ UCI के माध्यम से आपके अपने कंप्य�
 के नियम `chess.js` से आते हैं। इंटरफ़ेस एक स्थानीय PWA है जो ब्राउज़र, Termux या Android
 WebView में काम करता है।
 
-![Chess AI Analyzer — लाइव MultiPV विश्लेषण, बोर्ड पर तीरों के साथ](./screenshots/desktop-analysis.png)
+![Chess AI Analyzer — लाइव MultiPV विश्लेषण, बोर्ड पर तीरों के साथ](../screenshots/desktop-analysis.png)
 
-🌐 **Read in another language:** [فارسی](./README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
+🌐 **Read in another language:** [فارسی](../README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
 
 ## आपको यह क्यों पसंद आएगा
 
@@ -32,7 +32,7 @@ WebView में काम करता है।
 
 | डेस्कटॉप | मोबाइल |
 | --- | --- |
-| ![डेस्कटॉप पर विश्लेषण वर्कस्पेस](./screenshots/desktop-analysis.png) | ![मोबाइल पर विश्लेषण बोर्ड](./screenshots/mobile-analysis.png) |
+| ![डेस्कटॉप पर विश्लेषण वर्कस्पेस](../screenshots/desktop-analysis.png) | ![मोबाइल पर विश्लेषण बोर्ड](../screenshots/mobile-analysis.png) |
 
 ## त्वरित शुरुआत
 
@@ -131,16 +131,16 @@ UCI इनपुट सर्वर पर मान्य किया जा�
 | ब्राउज़र / PWA (Bun सर्वर) | काम करता है; इंस्टॉल करने योग्य, ऑफ़लाइन शेल, localhost के माध्यम से लाइव इंजन |
 | Termux / Android WebView | काम करता है; wake lock वैकल्पिक है |
 | Tauri 2 डेस्कटॉप | बैक एंड कंपाइल होता है और उसके कमांड परीक्षित हैं; पूर्ण एंड-टू-एंड डेस्कटॉप रन अभी सत्यापित नहीं हुआ |
-| स्टैंडअलोन APK | प्रगति में; [docs/ANDROID.md](./docs/ANDROID.md) देखें |
+| स्टैंडअलोन APK | प्रगति में; [docs/ANDROID.md](../docs/ANDROID.md) देखें |
 
 ## दस्तावेज़ीकरण
 
-- [आर्किटेक्चर](./docs/ARCHITECTURE.md)
-- [फ़्रंटएंड माइग्रेशन नोट्स](./docs/FRONTEND-MIGRATION.md)
-- [Android बिल्ड नोट्स](./docs/ANDROID.md)
-- [वर्गीकरण नियम](./src/classification/README.md)
-- [स्टोरेज फ़ॉर्मैट](./src/storage/README.md)
-- [सर्वर इंटर्नल्स](./src/server/README.md)
+- [आर्किटेक्चर](../docs/ARCHITECTURE.md)
+- [फ़्रंटएंड माइग्रेशन नोट्स](../docs/FRONTEND-MIGRATION.md)
+- [Android बिल्ड नोट्स](../docs/ANDROID.md)
+- [वर्गीकरण नियम](../src/classification/README.md)
+- [स्टोरेज फ़ॉर्मैट](../src/storage/README.md)
+- [सर्वर इंटर्नल्स](../src/server/README.md)
 
 ## ज्ञात सीमाएँ
 
@@ -152,4 +152,4 @@ UCI इनपुट सर्वर पर मान्य किया जा�
 
 ## लाइसेंस
 
-MIT — [LICENSE](./LICENSE) देखें।
+MIT — [LICENSE](../LICENSE) देखें।

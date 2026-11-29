@@ -6,9 +6,9 @@
 
 Geen cloud-API, geen account, geen CDN, geen externe lettertypen en geen gesimuleerde engine. Elke evaluatie komt van een Stockfish-proces op je eigen machine via UCI; de schaakregels komen van `chess.js`. De interface is een lokale PWA die werkt in een browser, in Termux of in een Android WebView.
 
-![Chess AI Analyzer — live MultiPV-analyse met bordpijlen](./screenshots/desktop-analysis.png)
+![Chess AI Analyzer — live MultiPV-analyse met bordpijlen](../screenshots/desktop-analysis.png)
 
-🌐 **Read in another language:** [فارسی](./README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
+🌐 **Read in another language:** [فارسی](../README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
 
 ## Waarom je het zult waarderen
 
@@ -20,7 +20,7 @@ Geen cloud-API, geen account, geen CDN, geen externe lettertypen en geen gesimul
 
 | Desktop | Mobiel |
 | --- | --- |
-| ![Analysewerkblad op desktop](./screenshots/desktop-analysis.png) | ![Analysebord op mobiel](./screenshots/mobile-analysis.png) |
+| ![Analysewerkblad op desktop](../screenshots/desktop-analysis.png) | ![Analysebord op mobiel](../screenshots/mobile-analysis.png) |
 
 ## Snel aan de slag
 
@@ -111,16 +111,16 @@ UCI-invoer wordt serverzijdig gevalideerd (alleen FEN-posities, begrensde velden
 | Browser / PWA (Bun server) | Werkt; installeerbaar, offline schil, live engine via localhost |
 | Termux / Android WebView | Werkt; wakelock is optioneel |
 | Tauri 2 desktop | De backend compileert en de commando's zijn getest; een volledige end-to-end desktoprun is nog niet geverifieerd |
-| Standalone APK | In ontwikkeling; zie [docs/ANDROID.md](./docs/ANDROID.md) |
+| Standalone APK | In ontwikkeling; zie [docs/ANDROID.md](../docs/ANDROID.md) |
 
 ## Documentatie
 
-- [Architectuur](./docs/ARCHITECTURE.md)
-- [Migratienotities frontend](./docs/FRONTEND-MIGRATION.md)
-- [Bouwnotities Android](./docs/ANDROID.md)
-- [Classificatieregels](./src/classification/README.md)
-- [Opslagformaat](./src/storage/README.md)
-- [Interne werking van de server](./src/server/README.md)
+- [Architectuur](../docs/ARCHITECTURE.md)
+- [Migratienotities frontend](../docs/FRONTEND-MIGRATION.md)
+- [Bouwnotities Android](../docs/ANDROID.md)
+- [Classificatieregels](../src/classification/README.md)
+- [Opslagformaat](../src/storage/README.md)
+- [Interne werking van de server](../src/server/README.md)
 
 ## Bekende beperkingen
 
@@ -131,4 +131,4 @@ UCI-invoer wordt serverzijdig gevalideerd (alleen FEN-posities, begrensde velden
 
 ## Licentie
 
-MIT — zie [LICENSE](./LICENSE).
+MIT — zie [LICENSE](../LICENSE).

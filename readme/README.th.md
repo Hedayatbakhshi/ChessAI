@@ -6,9 +6,9 @@
 
 ไม่มี cloud API ไม่มีบัญชี ไม่มี CDN ไม่มีฟอนต์จากระยะไกล และไม่มีเครื่องยนต์จำลอง ทุกการประเมินมาจากกระบวนการ Stockfish บนเครื่องของคุณผ่าน UCI กฎหมากรุกมาจาก `chess.js` อินเทอร์เฟซเป็น PWA แบบภายในเครื่องที่ทำงานในเบราว์เซอร์ ใน Termux หรือใน WebView ของ Android
 
-![Chess AI Analyzer — การวิเคราะห์ MultiPV แบบสดพร้อมลูกศรบนกระดาน](./screenshots/desktop-analysis.png)
+![Chess AI Analyzer — การวิเคราะห์ MultiPV แบบสดพร้อมลูกศรบนกระดาน](../screenshots/desktop-analysis.png)
 
-🌐 **Read in another language:** [فارسی](./README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
+🌐 **Read in another language:** [فارسی](../README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
 
 ## เหตุผลที่คุณจะชอบ
 
@@ -20,7 +20,7 @@
 
 | เดสก์ท็อป | มือถือ |
 | --- | --- |
-| ![พื้นที่วิเคราะห์บนเดสก์ท็อป](./screenshots/desktop-analysis.png) | ![กระดานวิเคราะห์บนมือถือ](./screenshots/mobile-analysis.png) |
+| ![พื้นที่วิเคราะห์บนเดสก์ท็อป](../screenshots/desktop-analysis.png) | ![กระดานวิเคราะห์บนมือถือ](../screenshots/mobile-analysis.png) |
 
 ## เริ่มต้นอย่างรวดเร็ว
 
@@ -111,16 +111,16 @@ data/             runtime games and analyses (gitignored)
 | Browser / PWA (Bun server) | ใช้งานได้ ติดตั้งได้ เปลือกแบบออฟไลน์ เครื่องยนต์แบบสดผ่าน localhost |
 | Termux / Android WebView | ใช้งานได้ การล็อกไม่ให้หลับเป็นแบบเลือกได้ |
 | Tauri 2 desktop | แบ็กเอนด์คอมไพล์ได้และคำสั่งต่าง ๆ ได้รับการทดสอบ แต่ยังไม่ได้ตรวจสอบการรันบนเดสก์ท็อปแบบครบวงจร |
-| Standalone APK | กำลังพัฒนา ดู [docs/ANDROID.md](./docs/ANDROID.md) |
+| Standalone APK | กำลังพัฒนา ดู [docs/ANDROID.md](../docs/ANDROID.md) |
 
 ## เอกสาร
 
-- [สถาปัตยกรรม](./docs/ARCHITECTURE.md)
-- [บันทึกการย้าย frontend](./docs/FRONTEND-MIGRATION.md)
-- [บันทึกการสร้างสำหรับ Android](./docs/ANDROID.md)
-- [กฎการจัดประเภท](./src/classification/README.md)
-- [รูปแบบการจัดเก็บ](./src/storage/README.md)
-- [รายละเอียดภายในเซิร์ฟเวอร์](./src/server/README.md)
+- [สถาปัตยกรรม](../docs/ARCHITECTURE.md)
+- [บันทึกการย้าย frontend](../docs/FRONTEND-MIGRATION.md)
+- [บันทึกการสร้างสำหรับ Android](../docs/ANDROID.md)
+- [กฎการจัดประเภท](../src/classification/README.md)
+- [รูปแบบการจัดเก็บ](../src/storage/README.md)
+- [รายละเอียดภายในเซิร์ฟเวอร์](../src/server/README.md)
 
 ## ข้อจำกัดที่ทราบ
 
@@ -131,4 +131,4 @@ data/             runtime games and analyses (gitignored)
 
 ## สิทธิ์การใช้งาน
 
-MIT — ดู [LICENSE](./LICENSE).
+MIT — ดู [LICENSE](../LICENSE).

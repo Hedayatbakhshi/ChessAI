@@ -9,9 +9,9 @@ evaluation comes from a Stockfish process on your own machine over UCI; chess
 rules come from `chess.js`. The interface is a local PWA that works in a
 browser, in Termux, or in an Android WebView.
 
-![Chess AI Analyzer — live MultiPV analysis with board arrows](./screenshots/desktop-analysis.png)
+![Chess AI Analyzer — live MultiPV analysis with board arrows](../screenshots/desktop-analysis.png)
 
-🌐 **Read in another language:** [فارسی](./README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
+🌐 **Read in another language:** [فارسی](../README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
 
 ## Why you'll like it
 
@@ -32,7 +32,7 @@ browser, in Termux, or in an Android WebView.
 
 | Desktop | Mobile |
 | --- | --- |
-| ![Analysis workspace on desktop](./screenshots/desktop-analysis.png) | ![Analysis board on mobile](./screenshots/mobile-analysis.png) |
+| ![Analysis workspace on desktop](../screenshots/desktop-analysis.png) | ![Analysis board on mobile](../screenshots/mobile-analysis.png) |
 
 ## Quick start
 
@@ -131,16 +131,16 @@ command whitelist); invalid input returns 422. Try `curl -sS http://127.0.0.1:87
 | Browser / PWA (Bun server) | Working; installable, offline shell, live engine via localhost |
 | Termux / Android WebView | Working; wake lock is optional |
 | Tauri 2 desktop | Back end compiles and its commands are tested; full end-to-end desktop run is not yet verified |
-| Standalone APK | In progress; see [docs/ANDROID.md](./docs/ANDROID.md) |
+| Standalone APK | In progress; see [docs/ANDROID.md](../docs/ANDROID.md) |
 
 ## Documentation
 
-- [Architecture](./docs/ARCHITECTURE.md)
-- [Frontend migration notes](./docs/FRONTEND-MIGRATION.md)
-- [Android build notes](./docs/ANDROID.md)
-- [Classification rules](./src/classification/README.md)
-- [Storage format](./src/storage/README.md)
-- [Server internals](./src/server/README.md)
+- [Architecture](../docs/ARCHITECTURE.md)
+- [Frontend migration notes](../docs/FRONTEND-MIGRATION.md)
+- [Android build notes](../docs/ANDROID.md)
+- [Classification rules](../src/classification/README.md)
+- [Storage format](../src/storage/README.md)
+- [Server internals](../src/server/README.md)
 
 ## Known limits
 
@@ -152,4 +152,4 @@ command whitelist); invalid input returns 422. Try `curl -sS http://127.0.0.1:87
 
 ## License
 
-MIT — see [LICENSE](./LICENSE).
+MIT — see [LICENSE](../LICENSE).

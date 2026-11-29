@@ -6,9 +6,9 @@
 
 Żadnego cloud API, konta, CDN, zdalnych fontów ani symulowanego silnika. Każda ocena pochodzi z procesu Stockfish na Twoim komputerze przez UCI; zasady szachów pochodzą z `chess.js`. Interfejs to lokalna PWA, która działa w przeglądarce, w Termux lub w Android WebView.
 
-![Chess AI Analyzer — analiza MultiPV na żywo ze strzałkami na szachownicy](./screenshots/desktop-analysis.png)
+![Chess AI Analyzer — analiza MultiPV na żywo ze strzałkami na szachownicy](../screenshots/desktop-analysis.png)
 
-🌐 **Read in another language:** [فارسی](./README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
+🌐 **Read in another language:** [فارسی](../README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
 
 ## Dlaczego Ci się spodoba
 
@@ -20,7 +20,7 @@
 
 | Desktop | Mobilne |
 | --- | --- |
-| ![Obszar analizy na desktopie](./screenshots/desktop-analysis.png) | ![Szachownica analizy na telefonie](./screenshots/mobile-analysis.png) |
+| ![Obszar analizy na desktopie](../screenshots/desktop-analysis.png) | ![Szachownica analizy na telefonie](../screenshots/mobile-analysis.png) |
 
 ## Szybki start
 
@@ -111,16 +111,16 @@ Dane wejściowe UCI są walidowane po stronie serwera (tylko pozycje FEN, ograni
 | Browser / PWA (Bun server) | Działa; instalowalna, offline'owa powłoka, silnik na żywo przez localhost |
 | Termux / Android WebView | Działa; blokada uśpienia jest opcjonalna |
 | Tauri 2 desktop | Backend się kompiluje, a jego polecenia są przetestowane; pełny przebieg desktopowy end-to-end nie został jeszcze zweryfikowany |
-| Standalone APK | W toku; zob. [docs/ANDROID.md](./docs/ANDROID.md) |
+| Standalone APK | W toku; zob. [docs/ANDROID.md](../docs/ANDROID.md) |
 
 ## Dokumentacja
 
-- [Architektura](./docs/ARCHITECTURE.md)
-- [Notatki o migracji frontendu](./docs/FRONTEND-MIGRATION.md)
-- [Notatki o budowie Androida](./docs/ANDROID.md)
-- [Zasady klasyfikacji](./src/classification/README.md)
-- [Format przechowywania danych](./src/storage/README.md)
-- [Wnętrze serwera](./src/server/README.md)
+- [Architektura](../docs/ARCHITECTURE.md)
+- [Notatki o migracji frontendu](../docs/FRONTEND-MIGRATION.md)
+- [Notatki o budowie Androida](../docs/ANDROID.md)
+- [Zasady klasyfikacji](../src/classification/README.md)
+- [Format przechowywania danych](../src/storage/README.md)
+- [Wnętrze serwera](../src/server/README.md)
 
 ## Znane ograniczenia
 
@@ -131,4 +131,4 @@ Dane wejściowe UCI są walidowane po stronie serwera (tylko pozycje FEN, ograni
 
 ## Licencja
 
-MIT — zob. [LICENSE](./LICENSE).
+MIT — zob. [LICENSE](../LICENSE).

@@ -9,9 +9,9 @@ yok. Her değerlendirme, kendi makinenizde UCI üzerinden çalışan bir Stockfi
 sürecinden gelir; satranç kuralları `chess.js` kaynaklıdır. Arayüz, bir
 tarayıcıda, Termux'ta veya bir Android WebView'de çalışan yerel bir PWA'dır.
 
-![Chess AI Analyzer — tahta oklarıyla canlı MultiPV analizi](./screenshots/desktop-analysis.png)
+![Chess AI Analyzer — tahta oklarıyla canlı MultiPV analizi](../screenshots/desktop-analysis.png)
 
-🌐 **Read in another language:** [فارسی](./README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
+🌐 **Read in another language:** [فارسی](../README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
 
 ## Beğenmenizin nedenleri
 
@@ -36,7 +36,7 @@ tarayıcıda, Termux'ta veya bir Android WebView'de çalışan yerel bir PWA'dı
 
 | Masaüstü | Mobil |
 | --- | --- |
-| ![Masaüstünde analiz çalışma alanı](./screenshots/desktop-analysis.png) | ![Mobilde analiz tahtası](./screenshots/mobile-analysis.png) |
+| ![Masaüstünde analiz çalışma alanı](../screenshots/desktop-analysis.png) | ![Mobilde analiz tahtası](../screenshots/mobile-analysis.png) |
 
 ## Hızlı başlangıç
 
@@ -139,16 +139,16 @@ komutunu deneyin.
 | Tarayıcı / PWA (Bun sunucusu) | Çalışıyor; kurulabilir, çevrimdışı kabuk, localhost üzerinden canlı motor |
 | Termux / Android WebView | Çalışıyor; uyku kilidi isteğe bağlı |
 | Tauri 2 masaüstü | Arka uç derleniyor ve komutları test edildi; masaüstünde tam uçtan uca çalışma henüz doğrulanmadı |
-| Standalone APK | Devam ediyor; bkz. [docs/ANDROID.md](./docs/ANDROID.md) |
+| Standalone APK | Devam ediyor; bkz. [docs/ANDROID.md](../docs/ANDROID.md) |
 
 ## Belgeler
 
-- [Mimari](./docs/ARCHITECTURE.md)
-- [Ön yüz geçiş notları](./docs/FRONTEND-MIGRATION.md)
-- [Android derleme notları](./docs/ANDROID.md)
-- [Sınıflandırma kuralları](./src/classification/README.md)
-- [Depolama biçimi](./src/storage/README.md)
-- [Sunucu iç yapısı](./src/server/README.md)
+- [Mimari](../docs/ARCHITECTURE.md)
+- [Ön yüz geçiş notları](../docs/FRONTEND-MIGRATION.md)
+- [Android derleme notları](../docs/ANDROID.md)
+- [Sınıflandırma kuralları](../src/classification/README.md)
+- [Depolama biçimi](../src/storage/README.md)
+- [Sunucu iç yapısı](../src/server/README.md)
 
 ## Bilinen sınırlamalar
 
@@ -162,4 +162,4 @@ komutunu deneyin.
 
 ## Lisans
 
-MIT — bkz. [LICENSE](./LICENSE).
+MIT — bkz. [LICENSE](../LICENSE).

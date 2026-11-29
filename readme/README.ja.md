@@ -9,9 +9,9 @@
 チェスのルールは `chess.js` に由来します。インターフェースはローカル PWA で、ブラウザ、
 Termux、Android WebView で動作します。
 
-![Chess AI Analyzer — ボード上の矢印付きライブ MultiPV 解析](./screenshots/desktop-analysis.png)
+![Chess AI Analyzer — ボード上の矢印付きライブ MultiPV 解析](../screenshots/desktop-analysis.png)
 
-🌐 **Read in another language:** [فارسی](./README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
+🌐 **Read in another language:** [فارسی](../README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
 
 ## このアプリが気に入る理由
 
@@ -32,7 +32,7 @@ Termux、Android WebView で動作します。
 
 | デスクトップ | モバイル |
 | --- | --- |
-| ![デスクトップでの解析ワークスペース](./screenshots/desktop-analysis.png) | ![モバイルでの解析ボード](./screenshots/mobile-analysis.png) |
+| ![デスクトップでの解析ワークスペース](../screenshots/desktop-analysis.png) | ![モバイルでの解析ボード](../screenshots/mobile-analysis.png) |
 
 ## クイックスタート
 
@@ -131,16 +131,16 @@ UCI 入力はサーバー側で検証されます（FEN のみの局面、フィ
 | ブラウザ / PWA（Bun サーバー） | 動作可。インストール可能、オフラインシェル、localhost 経由のライブエンジン |
 | Termux / Android WebView | 動作可。wake lock は任意 |
 | Tauri 2 デスクトップ | バックエンドはコンパイルされ、コマンドのテストも済んでいますが、完全なエンドツーエンドのデスクトップ実行は未検証です |
-| スタンドアロン APK | 開発中。[docs/ANDROID.md](./docs/ANDROID.md) を参照 |
+| スタンドアロン APK | 開発中。[docs/ANDROID.md](../docs/ANDROID.md) を参照 |
 
 ## ドキュメント
 
-- [アーキテクチャ](./docs/ARCHITECTURE.md)
-- [フロントエンド移行ノート](./docs/FRONTEND-MIGRATION.md)
-- [Android ビルドノート](./docs/ANDROID.md)
-- [分類ルール](./src/classification/README.md)
-- [ストレージ形式](./src/storage/README.md)
-- [サーバーの内部構造](./src/server/README.md)
+- [アーキテクチャ](../docs/ARCHITECTURE.md)
+- [フロントエンド移行ノート](../docs/FRONTEND-MIGRATION.md)
+- [Android ビルドノート](../docs/ANDROID.md)
+- [分類ルール](../src/classification/README.md)
+- [ストレージ形式](../src/storage/README.md)
+- [サーバーの内部構造](../src/server/README.md)
 
 ## 既知の制限
 
@@ -152,4 +152,4 @@ UCI 入力はサーバー側で検証されます（FEN のみの局面、フィ
 
 ## ライセンス
 
-MIT — [LICENSE](./LICENSE) を参照してください。
+MIT — [LICENSE](../LICENSE) を参照してください。

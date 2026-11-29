@@ -11,7 +11,7 @@ WebView اندروید کار میکند.
 
 ![تحلیل زنده MultiPV با فلشهای روی صفحه](./screenshots/desktop-analysis.png)
 
-🌐 **به زبان دیگر بخوانید:** [فارسی](./README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
+🌐 **به زبان دیگر بخوانید:** [فارسی](./README.md) · [English](./readme/README.en.md) · [العربية](./readme/README.ar.md) · [বাংলা](./readme/README.bn.md) · [Deutsch](./readme/README.de.md) · [Español](./readme/README.es.md) · [Français](./readme/README.fr.md) · [हिन्दी](./readme/README.hi.md) · [Bahasa Indonesia](./readme/README.id.md) · [Italiano](./readme/README.it.md) · [日本語](./readme/README.ja.md) · [한국어](./readme/README.ko.md) · [Nederlands](./readme/README.nl.md) · [Polski](./readme/README.pl.md) · [Português](./readme/README.pt.md) · [Русский](./readme/README.ru.md) · [ไทย](./readme/README.th.md) · [Türkçe](./readme/README.tr.md) · [Українська](./readme/README.uk.md) · [Tiếng Việt](./readme/README.vi.md) · [简体中文](./readme/README.zh-CN.md) · [繁體中文](./readme/README.zh-TW.md)
 
 ## چرا این پروژه؟
 

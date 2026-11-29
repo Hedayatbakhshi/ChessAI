@@ -6,9 +6,9 @@
 
 Никакого облачного API, аккаунта, CDN, удалённых шрифтов и имитации движка. Каждая оценка поступает от процесса Stockfish на вашем компьютере через UCI; правила шахмат берутся из `chess.js`. Интерфейс — локальное PWA, которое работает в браузере, в Termux или в Android WebView.
 
-![Chess AI Analyzer — живой MultiPV-анализ со стрелками на доске](./screenshots/desktop-analysis.png)
+![Chess AI Analyzer — живой MultiPV-анализ со стрелками на доске](../screenshots/desktop-analysis.png)
 
-🌐 **Read in another language:** [فارسی](./README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
+🌐 **Read in another language:** [فارسی](../README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
 
 ## Почему он вам понравится
 
@@ -20,7 +20,7 @@
 
 | Компьютер | Мобильный |
 | --- | --- |
-| ![Рабочее пространство анализа на компьютере](./screenshots/desktop-analysis.png) | ![Доска анализа на мобильном](./screenshots/mobile-analysis.png) |
+| ![Рабочее пространство анализа на компьютере](../screenshots/desktop-analysis.png) | ![Доска анализа на мобильном](../screenshots/mobile-analysis.png) |
 
 ## Быстрый старт
 
@@ -111,16 +111,16 @@ data/             runtime games and analyses (gitignored)
 | Browser / PWA (Bun server) | Работает; устанавливаемое офлайн-приложение, живой движок через localhost |
 | Termux / Android WebView | Работает; блокировка сна необязательна |
 | Tauri 2 desktop | Бэкенд компилируется, его команды протестированы; полный сквозной запуск на десктопе ещё не проверен |
-| Standalone APK | В разработке; см. [docs/ANDROID.md](./docs/ANDROID.md) |
+| Standalone APK | В разработке; см. [docs/ANDROID.md](../docs/ANDROID.md) |
 
 ## Документация
 
-- [Архитектура](./docs/ARCHITECTURE.md)
-- [Заметки о миграции фронтенда](./docs/FRONTEND-MIGRATION.md)
-- [Заметки о сборке для Android](./docs/ANDROID.md)
-- [Правила классификации](./src/classification/README.md)
-- [Формат хранилища](./src/storage/README.md)
-- [Внутреннее устройство сервера](./src/server/README.md)
+- [Архитектура](../docs/ARCHITECTURE.md)
+- [Заметки о миграции фронтенда](../docs/FRONTEND-MIGRATION.md)
+- [Заметки о сборке для Android](../docs/ANDROID.md)
+- [Правила классификации](../src/classification/README.md)
+- [Формат хранилища](../src/storage/README.md)
+- [Внутреннее устройство сервера](../src/server/README.md)
 
 ## Известные ограничения
 
@@ -131,4 +131,4 @@ data/             runtime games and analyses (gitignored)
 
 ## Лицензия
 
-MIT — см. [LICENSE](./LICENSE).
+MIT — см. [LICENSE](../LICENSE).

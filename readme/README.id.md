@@ -9,9 +9,9 @@ simulasi. Setiap evaluasi berasal dari proses Stockfish di komputer Anda sendiri
 melalui UCI; aturan catur berasal dari `chess.js`. Antarmukanya adalah PWA lokal
 yang berfungsi di browser, di Termux, maupun di Android WebView.
 
-![Chess AI Analyzer — analisis MultiPV langsung dengan panah di papan](./screenshots/desktop-analysis.png)
+![Chess AI Analyzer — analisis MultiPV langsung dengan panah di papan](../screenshots/desktop-analysis.png)
 
-🌐 **Read in another language:** [فارسی](./README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
+🌐 **Read in another language:** [فارسی](../README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
 
 ## Mengapa Anda akan menyukainya
 
@@ -32,7 +32,7 @@ yang berfungsi di browser, di Termux, maupun di Android WebView.
 
 | Desktop | Seluler |
 | --- | --- |
-| ![Ruang kerja analisis di desktop](./screenshots/desktop-analysis.png) | ![Papan analisis di seluler](./screenshots/mobile-analysis.png) |
+| ![Ruang kerja analisis di desktop](../screenshots/desktop-analysis.png) | ![Papan analisis di seluler](../screenshots/mobile-analysis.png) |
 
 ## Mulai cepat
 
@@ -131,16 +131,16 @@ perintah yang diizinkan); input tidak valid mengembalikan 422. Coba `curl -sS ht
 | Browser / PWA (server Bun) | Berfungsi; dapat dipasang, shell offline, mesin langsung via localhost |
 | Termux / Android WebView | Berfungsi; wake lock bersifat opsional |
 | Tauri 2 desktop | Backend terkompilasi dan perintahnya sudah diuji; menjalankan desktop end-to-end penuh belum diverifikasi |
-| Standalone APK | Sedang dikerjakan; lihat [docs/ANDROID.md](./docs/ANDROID.md) |
+| Standalone APK | Sedang dikerjakan; lihat [docs/ANDROID.md](../docs/ANDROID.md) |
 
 ## Dokumentasi
 
-- [Arsitektur](./docs/ARCHITECTURE.md)
-- [Catatan migrasi frontend](./docs/FRONTEND-MIGRATION.md)
-- [Catatan build Android](./docs/ANDROID.md)
-- [Aturan klasifikasi](./src/classification/README.md)
-- [Format penyimpanan](./src/storage/README.md)
-- [Internals server](./src/server/README.md)
+- [Arsitektur](../docs/ARCHITECTURE.md)
+- [Catatan migrasi frontend](../docs/FRONTEND-MIGRATION.md)
+- [Catatan build Android](../docs/ANDROID.md)
+- [Aturan klasifikasi](../src/classification/README.md)
+- [Format penyimpanan](../src/storage/README.md)
+- [Internals server](../src/server/README.md)
 
 ## Batasan yang diketahui
 
@@ -152,4 +152,4 @@ perintah yang diizinkan); input tidak valid mengembalikan 422. Coba `curl -sS ht
 
 ## Lisensi
 
-MIT — lihat [LICENSE](./LICENSE).
+MIT — lihat [LICENSE](../LICENSE).

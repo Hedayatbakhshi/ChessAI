@@ -9,9 +9,9 @@
 인터페이스는 브라우저, Termux, Android WebView에서 동작하는
 로컬 PWA입니다.
 
-![Chess AI Analyzer — 보드 화살표가 있는 실시간 MultiPV 분석](./screenshots/desktop-analysis.png)
+![Chess AI Analyzer — 보드 화살표가 있는 실시간 MultiPV 분석](../screenshots/desktop-analysis.png)
 
-🌐 **Read in another language:** [فارسی](./README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
+🌐 **Read in another language:** [فارسی](../README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
 
 ## 이런 점이 마음에 들 이유
 
@@ -32,7 +32,7 @@
 
 | 데스크톱 | 모바일 |
 | --- | --- |
-| ![데스크톱의 분석 작업 공간](./screenshots/desktop-analysis.png) | ![모바일의 분석 보드](./screenshots/mobile-analysis.png) |
+| ![데스크톱의 분석 작업 공간](../screenshots/desktop-analysis.png) | ![모바일의 분석 보드](../screenshots/mobile-analysis.png) |
 
 ## 빠른 시작
 
@@ -131,16 +131,16 @@ UCI 입력은 서버에서 검증됩니다(FEN 전용 위치, 필드 값 제한,
 | 브라우저 / PWA (Bun 서버) | 동작함. 설치 가능, 오프라인 셸, localhost를 통한 실시간 엔진 |
 | Termux / Android WebView | 동작함. wake lock은 선택 사항 |
 | Tauri 2 데스크톱 | 백엔드가 컴파일되고 명령이 테스트되었으나, 전체 종단 간 데스크톱 실행은 아직 검증되지 않음 |
-| 독립 실행형 APK | 진행 중. [docs/ANDROID.md](./docs/ANDROID.md) 참조 |
+| 독립 실행형 APK | 진행 중. [docs/ANDROID.md](../docs/ANDROID.md) 참조 |
 
 ## 문서
 
-- [아키텍처](./docs/ARCHITECTURE.md)
-- [프런트엔드 마이그레이션 노트](./docs/FRONTEND-MIGRATION.md)
-- [Android 빌드 노트](./docs/ANDROID.md)
-- [분류 규칙](./src/classification/README.md)
-- [저장 형식](./src/storage/README.md)
-- [서버 내부 구조](./src/server/README.md)
+- [아키텍처](../docs/ARCHITECTURE.md)
+- [프런트엔드 마이그레이션 노트](../docs/FRONTEND-MIGRATION.md)
+- [Android 빌드 노트](../docs/ANDROID.md)
+- [분류 규칙](../src/classification/README.md)
+- [저장 형식](../src/storage/README.md)
+- [서버 내부 구조](../src/server/README.md)
 
 ## 알려진 제한
 
@@ -152,4 +152,4 @@ UCI 입력은 서버에서 검증됩니다(FEN 전용 위치, 필드 값 제한,
 
 ## 라이선스
 
-MIT — [LICENSE](./LICENSE) 참조.
+MIT — [LICENSE](../LICENSE) 참조.

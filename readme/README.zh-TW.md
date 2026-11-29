@@ -8,9 +8,9 @@
 評估都來自您自己機器上透過 UCI 執行的 Stockfish 處理程序；西洋棋規則來自
 `chess.js`。介面是一個本地 PWA，可在瀏覽器、Termux 或 Android WebView 中執行。
 
-![Chess AI Analyzer — 附棋盤箭頭的即時 MultiPV 分析](./screenshots/desktop-analysis.png)
+![Chess AI Analyzer — 附棋盤箭頭的即時 MultiPV 分析](../screenshots/desktop-analysis.png)
 
-🌐 **Read in another language:** [فارسی](./README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
+🌐 **Read in another language:** [فارسی](../README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
 
 ## 為什麼你會喜歡它
 
@@ -28,7 +28,7 @@
 
 | 桌面端 | 行動端 |
 | --- | --- |
-| ![桌面端分析工作區](./screenshots/desktop-analysis.png) | ![行動端分析棋盤](./screenshots/mobile-analysis.png) |
+| ![桌面端分析工作區](../screenshots/desktop-analysis.png) | ![行動端分析棋盤](../screenshots/mobile-analysis.png) |
 
 ## 快速開始
 
@@ -125,16 +125,16 @@ UCI 輸入在伺服器端進行驗證（僅接受 FEN 局面、欄位有界限�
 | 瀏覽器 / PWA（Bun 伺服器） | 可用；可安裝、離線外殼、透過 localhost 使用即時引擎 |
 | Termux / Android WebView | 可用；喚醒鎖為選用 |
 | Tauri 2 桌面端 | 後端可編譯且其命令已通過測試；桌面端完整端到端執行尚未驗證 |
-| 獨立 APK | 進行中；請參閱 [docs/ANDROID.md](./docs/ANDROID.md) |
+| 獨立 APK | 進行中；請參閱 [docs/ANDROID.md](../docs/ANDROID.md) |
 
 ## 文件
 
-- [架構](./docs/ARCHITECTURE.md)
-- [前端遷移說明](./docs/FRONTEND-MIGRATION.md)
-- [Android 建置說明](./docs/ANDROID.md)
-- [分類規則](./src/classification/README.md)
-- [儲存格式](./src/storage/README.md)
-- [伺服器內部實作](./src/server/README.md)
+- [架構](../docs/ARCHITECTURE.md)
+- [前端遷移說明](../docs/FRONTEND-MIGRATION.md)
+- [Android 建置說明](../docs/ANDROID.md)
+- [分類規則](../src/classification/README.md)
+- [儲存格式](../src/storage/README.md)
+- [伺服器內部實作](../src/server/README.md)
 
 ## 已知限制
 
@@ -145,4 +145,4 @@ UCI 輸入在伺服器端進行驗證（僅接受 FEN 局面、欄位有界限�
 
 ## 授權
 
-MIT — 請參閱 [LICENSE](./LICENSE)。
+MIT — 請參閱 [LICENSE](../LICENSE)。

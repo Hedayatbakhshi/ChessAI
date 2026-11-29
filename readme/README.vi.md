@@ -9,9 +9,9 @@ không có engine giả lập. Mọi đánh giá đều đến từ một tiến
 chính máy của bạn qua UCI; luật cờ vua đến từ `chess.js`. Giao diện là một PWA
 cục bộ hoạt động trong trình duyệt, trong Termux hoặc trong Android WebView.
 
-![Chess AI Analyzer — phân tích MultiPV trực tiếp với các mũi tên trên bàn cờ](./screenshots/desktop-analysis.png)
+![Chess AI Analyzer — phân tích MultiPV trực tiếp với các mũi tên trên bàn cờ](../screenshots/desktop-analysis.png)
 
-🌐 **Read in another language:** [فارسی](./README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
+🌐 **Read in another language:** [فارسی](../README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
 
 ## Lý do bạn sẽ thích nó
 
@@ -34,7 +34,7 @@ cục bộ hoạt động trong trình duyệt, trong Termux hoặc trong Androi
 
 | Máy tính để bàn | Điện thoại |
 | --- | --- |
-| ![Không gian làm việc phân tích trên máy tính để bàn](./screenshots/desktop-analysis.png) | ![Bàn cờ phân tích trên điện thoại](./screenshots/mobile-analysis.png) |
+| ![Không gian làm việc phân tích trên máy tính để bàn](../screenshots/desktop-analysis.png) | ![Bàn cờ phân tích trên điện thoại](../screenshots/mobile-analysis.png) |
 
 ## Bắt đầu nhanh
 
@@ -134,16 +134,16 @@ Hãy thử `curl -sS http://127.0.0.1:8787/api/status`.
 | Trình duyệt / PWA (máy chủ Bun) | Hoạt động; có thể cài đặt, lớp vỏ ngoại tuyến, engine trực tiếp qua localhost |
 | Termux / Android WebView | Hoạt động; khóa thức màn hình là tùy chọn |
 | Tauri 2 trên máy tính để bàn | Phần back end biên dịch được và các lệnh đã được kiểm tra; việc chạy đầy đủ từ đầu đến cuối trên máy tính để bàn vẫn chưa được xác minh |
-| APK độc lập | Đang phát triển; xem [docs/ANDROID.md](./docs/ANDROID.md) |
+| APK độc lập | Đang phát triển; xem [docs/ANDROID.md](../docs/ANDROID.md) |
 
 ## Tài liệu
 
-- [Kiến trúc](./docs/ARCHITECTURE.md)
-- [Ghi chú chuyển đổi frontend](./docs/FRONTEND-MIGRATION.md)
-- [Ghi chú xây dựng Android](./docs/ANDROID.md)
-- [Quy tắc phân loại](./src/classification/README.md)
-- [Định dạng lưu trữ](./src/storage/README.md)
-- [Chi tiết bên trong máy chủ](./src/server/README.md)
+- [Kiến trúc](../docs/ARCHITECTURE.md)
+- [Ghi chú chuyển đổi frontend](../docs/FRONTEND-MIGRATION.md)
+- [Ghi chú xây dựng Android](../docs/ANDROID.md)
+- [Quy tắc phân loại](../src/classification/README.md)
+- [Định dạng lưu trữ](../src/storage/README.md)
+- [Chi tiết bên trong máy chủ](../src/server/README.md)
 
 ## Giới hạn đã biết
 
@@ -157,4 +157,4 @@ Hãy thử `curl -sS http://127.0.0.1:8787/api/status`.
 
 ## Giấy phép
 
-MIT — xem [LICENSE](./LICENSE).
+MIT — xem [LICENSE](../LICENSE).

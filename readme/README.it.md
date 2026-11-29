@@ -9,9 +9,9 @@ simulato. Ogni valutazione proviene da un processo Stockfish sulla tua macchina
 tramite UCI; le regole degli scacchi provengono da `chess.js`. L'interfaccia è una
 PWA locale che funziona in un browser, in Termux o in un Android WebView.
 
-![Chess AI Analyzer — analisi MultiPV dal vivo con frecce sulla scacchiera](./screenshots/desktop-analysis.png)
+![Chess AI Analyzer — analisi MultiPV dal vivo con frecce sulla scacchiera](../screenshots/desktop-analysis.png)
 
-🌐 **Read in another language:** [فارسی](./README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
+🌐 **Read in another language:** [فارسی](../README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
 
 ## Perché ti piacerà
 
@@ -32,7 +32,7 @@ PWA locale che funziona in un browser, in Termux o in un Android WebView.
 
 | Desktop | Mobile |
 | --- | --- |
-| ![Area di lavoro di analisi su desktop](./screenshots/desktop-analysis.png) | ![Scacchiera di analisi su mobile](./screenshots/mobile-analysis.png) |
+| ![Area di lavoro di analisi su desktop](../screenshots/desktop-analysis.png) | ![Scacchiera di analisi su mobile](../screenshots/mobile-analysis.png) |
 
 ## Avvio rapido
 
@@ -131,16 +131,16 @@ di comandi); un input non valido restituisce 422. Prova `curl -sS http://127.0.0
 | Browser / PWA (server Bun) | Funzionante; installabile, shell offline, motore dal vivo via localhost |
 | Termux / Android WebView | Funzionante; wake lock opzionale |
 | Tauri 2 desktop | Il backend compila e i suoi comandi sono testati; un'esecuzione desktop completa end-to-end non è ancora verificata |
-| Standalone APK | In corso; vedi [docs/ANDROID.md](./docs/ANDROID.md) |
+| Standalone APK | In corso; vedi [docs/ANDROID.md](../docs/ANDROID.md) |
 
 ## Documentazione
 
-- [Architettura](./docs/ARCHITECTURE.md)
-- [Note sulla migrazione del frontend](./docs/FRONTEND-MIGRATION.md)
-- [Note sulla build Android](./docs/ANDROID.md)
-- [Regole di classificazione](./src/classification/README.md)
-- [Formato di archiviazione](./src/storage/README.md)
-- [Internals del server](./src/server/README.md)
+- [Architettura](../docs/ARCHITECTURE.md)
+- [Note sulla migrazione del frontend](../docs/FRONTEND-MIGRATION.md)
+- [Note sulla build Android](../docs/ANDROID.md)
+- [Regole di classificazione](../src/classification/README.md)
+- [Formato di archiviazione](../src/storage/README.md)
+- [Internals del server](../src/server/README.md)
 
 ## Limiti noti
 
@@ -152,4 +152,4 @@ di comandi); un input non valido restituisce 422. Prova `curl -sS http://127.0.0
 
 ## Licenza
 
-MIT — vedi [LICENSE](./LICENSE).
+MIT — vedi [LICENSE](../LICENSE).

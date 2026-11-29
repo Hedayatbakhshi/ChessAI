@@ -6,9 +6,9 @@
 
 Sin API en la nube, sin cuenta, sin CDN, sin fuentes remotas y sin motor simulado. Cada evaluación proviene de un proceso de Stockfish en tu propia máquina a través de UCI; las reglas del ajedrez provienen de `chess.js`. La interfaz es una PWA local que funciona en un navegador, en Termux o en un WebView de Android.
 
-![Chess AI Analyzer — live MultiPV analysis with board arrows](./screenshots/desktop-analysis.png)
+![Chess AI Analyzer — live MultiPV analysis with board arrows](../screenshots/desktop-analysis.png)
 
-🌐 **Read in another language:** [فارسی](./README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
+🌐 **Read in another language:** [فارسی](../README.md) · [English](./README.en.md) · [العربية](./README.ar.md) · [বাংলা](./README.bn.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [हिन्दी](./README.hi.md) · [Bahasa Indonesia](./README.id.md) · [Italiano](./README.it.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Nederlands](./README.nl.md) · [Polski](./README.pl.md) · [Português](./README.pt.md) · [Русский](./README.ru.md) · [ไทย](./README.th.md) · [Türkçe](./README.tr.md) · [Українська](./README.uk.md) · [Tiếng Việt](./README.vi.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
 
 ## Por qué te gustará
 
@@ -20,7 +20,7 @@ Sin API en la nube, sin cuenta, sin CDN, sin fuentes remotas y sin motor simulad
 
 | Escritorio | Móvil |
 | --- | --- |
-| ![Analysis workspace on desktop](./screenshots/desktop-analysis.png) | ![Analysis board on mobile](./screenshots/mobile-analysis.png) |
+| ![Analysis workspace on desktop](../screenshots/desktop-analysis.png) | ![Analysis board on mobile](../screenshots/mobile-analysis.png) |
 
 ## Inicio rápido
 
@@ -112,16 +112,16 @@ La entrada UCI se valida en el servidor (solo posiciones FEN, campos acotados y 
 | Browser / PWA (Bun server) | Funciona; instalable, interfaz sin conexión, motor en vivo vía localhost |
 | Termux / Android WebView | Funciona; el bloqueo de suspensión es opcional |
 | Tauri 2 desktop | El backend compila y sus comandos están probados; la ejecución completa de escritorio de extremo a extremo aún no está verificada |
-| Standalone APK | En curso; consulta [docs/ANDROID.md](./docs/ANDROID.md) |
+| Standalone APK | En curso; consulta [docs/ANDROID.md](../docs/ANDROID.md) |
 
 ## Documentación
 
-- [Architecture](./docs/ARCHITECTURE.md)
-- [Frontend migration notes](./docs/FRONTEND-MIGRATION.md)
-- [Android build notes](./docs/ANDROID.md)
-- [Classification rules](./src/classification/README.md)
-- [Storage format](./src/storage/README.md)
-- [Server internals](./src/server/README.md)
+- [Architecture](../docs/ARCHITECTURE.md)
+- [Frontend migration notes](../docs/FRONTEND-MIGRATION.md)
+- [Android build notes](../docs/ANDROID.md)
+- [Classification rules](../src/classification/README.md)
+- [Storage format](../src/storage/README.md)
+- [Server internals](../src/server/README.md)
 
 ## Limitaciones conocidas
 
@@ -132,4 +132,4 @@ La entrada UCI se valida en el servidor (solo posiciones FEN, campos acotados y 
 
 ## Licencia
 
-MIT — consulta [LICENSE](./LICENSE).
+MIT — consulta [LICENSE](../LICENSE).
