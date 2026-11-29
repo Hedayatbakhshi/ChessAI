@@ -76,6 +76,7 @@ import { SideNav } from "./components/SideNav";
 import { SideTabs } from "./components/SideTabs";
 import { StatusLine } from "./components/StatusLine";
 import { Toolbar } from "./components/Toolbar";
+import { moveSoundsEnabled, playMoveSound, setMoveSoundsEnabled } from "./moveSound";
 import { isLightSquare } from "./boardPattern";
 import {
   EMPTY_EVAL,
@@ -191,6 +192,7 @@ const newGameIncrement = el<HTMLInputElement>("new-game-increment");
 const timeControlSummary = el<HTMLParagraphElement>("time-control-summary");
 const toolbarEl = el<HTMLElement>("toolbar");
 const settingWakeLock = el<HTMLInputElement>("setting-wake-lock");
+const settingMoveSounds = el<HTMLInputElement>("setting-move-sounds");
 const wakeLockStatus = el<HTMLDivElement>("wake-lock-status");
 const settingPlayEnabled = el<HTMLInputElement>("setting-play-enabled");
 const settingPlayMode = el<HTMLSelectElement>("setting-play-mode");
@@ -2352,6 +2354,7 @@ async function pollPlay(seq: number): Promise<void> {
         const mover = playGame.snapshot().turn;
         const applied = playGame.playMove(result.chosen);
         if (applied.ok) {
+          playMoveSound(applied.move.isCapture);
           applyPlayClockForMove(mover);
           // The arrows belonged to the position before the engine moved.
           playArrows = [];
@@ -2382,6 +2385,7 @@ function playCommitMove(uci: string): void {
   clearSelection();
   exitPreview();
   if (result.ok) {
+    playMoveSound(result.move.isCapture);
     applyPlayClockForMove(mover);
     // Discard an in-flight suggestion search for the previous position.
     playSeq++;
@@ -2469,6 +2473,7 @@ function commitMove(uci: string): void {
   const result = game.playMove(uci);
   // chess.js is the only legality authority; an illegal move must not touch clocks.
   if (result.ok && !boardSession.previewFen && !activeGameId && !clockWinner) {
+    playMoveSound(result.move.isCapture);
     clock = applyMoveClock(clock, mover, Date.now());
     applyClockWinner();
   }
@@ -2782,6 +2787,10 @@ settingWakeLock.addEventListener("change", () => {
   persistWakeLockEnabled(wakeLockEnabled);
   if (!wakeLockEnabled) void setWakeLock(false);
   renderWakeLockStatus(null);
+});
+settingMoveSounds.checked = moveSoundsEnabled();
+settingMoveSounds.addEventListener("change", () => {
+  setMoveSoundsEnabled(settingMoveSounds.checked);
 });
 reviewFirst.addEventListener("click", () => reviewNavigate("first"));
 reviewPrev.addEventListener("click", () => reviewNavigate("prev"));

@@ -7075,6 +7075,7 @@
       "\u067E\u0648\u0633\u062A\u0647\u0654 \u0642\u0628\u0644\u06CC (Staunton)": "Legacy theme (Staunton)",
       "\u0633\u06CC\u0633\u062A\u0645": "System",
       "\u0631\u0648\u0634\u0646 \u0645\u0627\u0646\u062F\u0646 \u0635\u0641\u062D\u0647 \u0647\u0646\u06AF\u0627\u0645 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC": "Keep the screen awake during game analysis",
+      "\u0635\u062F\u0627\u06CC \u062D\u0631\u06A9\u062A \u0645\u0647\u0631\u0647\u200C\u0647\u0627": "Piece move sounds",
       "\u062F\u0631 \u062D\u0627\u0644 \u0628\u0631\u0631\u0633\u06CC\u2026": "Checking\u2026",
       "\u0628\u0627\u0632\u06CC \u0628\u0627 \u0645\u0648\u062A\u0648\u0631": "Play against the engine",
       "\u062D\u0627\u0644\u062A \u0628\u0627\u0632\u06CC \u0628\u0627 \u0642\u062F\u0631\u062A \u0645\u0633\u062A\u0642\u0644": "Play mode with independent strength",
@@ -7507,6 +7508,89 @@
     ] });
   }
 
+  // web/moveSound.ts
+  var SOUND_KEY = "chessai.moveSounds";
+  function storedPreference() {
+    try {
+      return localStorage.getItem(SOUND_KEY) !== "off";
+    } catch (e2) {
+      return true;
+    }
+  }
+  var enabled = storedPreference();
+  var context = null;
+  var noiseBuffer = null;
+  function moveSoundsEnabled() {
+    return enabled;
+  }
+  function audioContext() {
+    if (context) return context;
+    if (typeof window === "undefined" || !window.AudioContext) return null;
+    try {
+      context = new window.AudioContext();
+      return context;
+    } catch (e2) {
+      return null;
+    }
+  }
+  function unlockMoveSound() {
+    if (!enabled) return;
+    const audio = audioContext();
+    if ((audio == null ? void 0 : audio.state) === "suspended") void audio.resume().catch(() => void 0);
+  }
+  function setMoveSoundsEnabled(value) {
+    enabled = value;
+    try {
+      localStorage.setItem(SOUND_KEY, value ? "on" : "off");
+    } catch (e2) {
+    }
+    if (value) unlockMoveSound();
+  }
+  function playMoveSound(capture = false) {
+    if (!enabled) return;
+    const audio = audioContext();
+    if (!audio) return;
+    if (audio.state === "suspended") void audio.resume().catch(() => void 0);
+    const now = audio.currentTime;
+    if (!noiseBuffer) {
+      noiseBuffer = audio.createBuffer(1, Math.floor(audio.sampleRate * 0.08), audio.sampleRate);
+      const samples = noiseBuffer.getChannelData(0);
+      for (let index = 0; index < samples.length; index++) {
+        samples[index] = (Math.random() * 2 - 1) * (1 - index / samples.length);
+      }
+    }
+    const noise = audio.createBufferSource();
+    const filter = audio.createBiquadFilter();
+    const noiseGain = audio.createGain();
+    noise.buffer = noiseBuffer;
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(capture ? 1450 : 2300, now);
+    noiseGain.gain.setValueAtTime(1e-4, now);
+    noiseGain.gain.exponentialRampToValueAtTime(capture ? 0.095 : 0.052, now + 4e-3);
+    noiseGain.gain.exponentialRampToValueAtTime(1e-4, now + (capture ? 0.075 : 0.045));
+    noise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(audio.destination);
+    noise.start(now);
+    noise.stop(now + 0.08);
+    const knock = audio.createOscillator();
+    const knockGain = audio.createGain();
+    knock.type = "triangle";
+    knock.frequency.setValueAtTime(capture ? 145 : 205, now);
+    knock.frequency.exponentialRampToValueAtTime(capture ? 72 : 105, now + 0.065);
+    knockGain.gain.setValueAtTime(1e-4, now);
+    knockGain.gain.exponentialRampToValueAtTime(capture ? 0.09 : 0.055, now + 3e-3);
+    knockGain.gain.exponentialRampToValueAtTime(1e-4, now + 0.075);
+    knock.connect(knockGain);
+    knockGain.connect(audio.destination);
+    knock.start(now);
+    knock.stop(now + 0.08);
+  }
+  if (typeof window !== "undefined") {
+    window.addEventListener("pointerdown", unlockMoveSound, { passive: true });
+    window.addEventListener("keydown", unlockMoveSound);
+  }
+
   // web/boardPattern.ts
   function isLightSquare(fileIndex, rank2) {
     return (fileIndex + rank2) % 2 === 0;
@@ -7827,6 +7911,7 @@
   var timeControlSummary = el("time-control-summary");
   var toolbarEl = el("toolbar");
   var settingWakeLock = el("setting-wake-lock");
+  var settingMoveSounds = el("setting-move-sounds");
   var wakeLockStatus = el("wake-lock-status");
   var settingPlayEnabled = el("setting-play-enabled");
   var settingPlayMode = el("setting-play-mode");
@@ -8035,9 +8120,9 @@
     } catch (e2) {
     }
   }
-  function persistPlayEnabled(enabled) {
+  function persistPlayEnabled(enabled2) {
     try {
-      localStorage.setItem(PLAY_ENABLED_KEY, enabled ? "1" : "0");
+      localStorage.setItem(PLAY_ENABLED_KEY, enabled2 ? "1" : "0");
     } catch (e2) {
     }
   }
@@ -8114,9 +8199,9 @@
     } catch (e2) {
     }
   }
-  function persistWakeLockEnabled(enabled) {
+  function persistWakeLockEnabled(enabled2) {
     try {
-      localStorage.setItem(WAKE_LOCK_KEY, enabled ? "1" : "0");
+      localStorage.setItem(WAKE_LOCK_KEY, enabled2 ? "1" : "0");
     } catch (e2) {
     }
   }
@@ -9565,6 +9650,7 @@
           const mover = playGame.snapshot().turn;
           const applied = playGame.playMove(result.chosen);
           if (applied.ok) {
+            playMoveSound(applied.move.isCapture);
             applyPlayClockForMove(mover);
             playArrows = [];
           } else {
@@ -9593,6 +9679,7 @@
     clearSelection();
     exitPreview();
     if (result.ok) {
+      playMoveSound(result.move.isCapture);
       applyPlayClockForMove(mover);
       playSeq++;
       stopPlayPolling();
@@ -9662,6 +9749,7 @@
     const mover = game.snapshot().turn;
     const result = game.playMove(uci);
     if (result.ok && !boardSession.previewFen && !activeGameId && !clockWinner) {
+      playMoveSound(result.move.isCapture);
       clock = applyMoveClock(clock, mover, Date.now());
       applyClockWinner();
     }
@@ -9946,6 +10034,10 @@
     persistWakeLockEnabled(wakeLockEnabled);
     if (!wakeLockEnabled) void setWakeLock(false);
     renderWakeLockStatus(null);
+  });
+  settingMoveSounds.checked = moveSoundsEnabled();
+  settingMoveSounds.addEventListener("change", () => {
+    setMoveSoundsEnabled(settingMoveSounds.checked);
   });
   reviewFirst.addEventListener("click", () => reviewNavigate("first"));
   reviewPrev.addEventListener("click", () => reviewNavigate("prev"));
