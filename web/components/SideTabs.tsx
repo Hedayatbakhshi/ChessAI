@@ -1,12 +1,15 @@
 /** Compact tab bar: one sidebar pane visible at a time, no stacked panels. */
 import { SIDE_PANEL_IDS, SIDE_TABS, type SideTab } from "../sideTabs";
+import type { Lang } from "../i18n";
 
 export function SideTabs({
   active,
   onSelect,
+  lang = "fa",
 }: {
   active: SideTab;
   onSelect: (tab: SideTab) => void;
+  lang?: Lang;
 }) {
   return (
     <>
@@ -26,7 +29,7 @@ export function SideTabs({
             <span class="side-tab-icon" aria-hidden="true">
               {tab.icon}
             </span>
-            <span>{tab.label}</span>
+            <span>{lang === "fa" ? tab.label : tab.labelEn}</span>
           </button>
         );
       })}

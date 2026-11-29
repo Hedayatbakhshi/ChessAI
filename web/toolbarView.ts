@@ -1,5 +1,6 @@
 /** Pure toolbar model: navigation, clock and toggle button state. */
 import { navigationDisabled } from "../src/shared/navigation";
+import { T, type Lang } from "./i18n";
 
 export type ToolbarView = {
   nav: { first: boolean; prev: boolean; next: boolean; last: boolean };
@@ -27,7 +28,9 @@ export function toolbarView(input: {
   showArrows: boolean;
   analysisActive: boolean;
   historyActive: boolean;
+  lang?: Lang;
 }): ToolbarView {
+  const lang = input.lang ?? "fa";
   const nav = navigationDisabled({
     cursor: input.cursor,
     moveCount: input.moveCount,
@@ -44,7 +47,11 @@ export function toolbarView(input: {
     clockDisabled,
     clockRunning,
     clockIcon: clockRunning ? "⏸" : "▶",
-    clockAction: clockDisabled ? "غیرفعال" : clockRunning ? "توقف" : "ادامه",
+    clockAction: clockDisabled
+      ? T(lang, "غیرفعال", "Disabled")
+      : clockRunning
+        ? T(lang, "توقف", "Pause")
+        : T(lang, "ادامه", "Resume"),
     showArrows: input.showArrows,
     analysisActive: input.analysisActive,
     historyActive: input.historyActive,

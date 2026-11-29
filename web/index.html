@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,24 +12,50 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <button id="btn-menu" class="menu-toggle" type="button" aria-label="منو" aria-expanded="false" aria-controls="app-menu" title="منو">☰</button>
-    <div class="brand">
-      <span class="brand-mark">♞</span>
-      <div>
-        <h1>Chess AI Analyzer</h1>
-        <p>تحلیلگر آفلاین شطرنج — Stockfish 19</p>
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <div class="brand side-brand">
+        <span class="brand-mark" aria-hidden="true">♞</span>
+        <div>
+          <h1>Chess AI Analyzer</h1>
+          <p>تحلیل آفلاین شطرنج</p>
+        </div>
       </div>
-    </div>
-    <div id="engine-badge" class="engine-badge" role="status" aria-live="polite">در حال بررسی موتور…</div>
-    <nav id="app-menu" class="app-menu" aria-label="منوی اصلی">
-      <button type="button" data-menu-item="analysis"><span class="menu-icon" aria-hidden="true">♟</span><span>حالت تحلیل</span></button>
-      <button type="button" data-menu-item="play"><span class="menu-icon" aria-hidden="true">⚔</span><span>حالت بازی</span></button>
-      <button type="button" data-menu-item="settings"><span class="menu-icon" aria-hidden="true">⚙</span><span>تنظیمات</span></button>
-    </nav>
-  </header>
+      <div id="side-nav" class="side-nav" role="navigation" aria-label="منوی اصلی"></div>
+      <div class="sidebar-foot">
+        <div id="engine-badge" class="engine-badge" role="status" aria-live="polite">در حال بررسی موتور…</div>
+      </div>
+    </aside>
 
-  <main class="layout">
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-row">
+          <div class="topbar-start">
+            <button id="btn-menu" class="menu-toggle" type="button" aria-label="منو" aria-expanded="false" aria-controls="app-menu" title="منو">☰</button>
+            <div class="engine-identity">
+              <span class="engine-avatar" aria-hidden="true">♞</span>
+              <div>
+                <h1>Stockfish 19 <span id="engine-state" class="engine-state">…</span></h1>
+                <p class="engine-tagline">تحلیل عمیق، موتور قدرتمند</p>
+              </div>
+            </div>
+          </div>
+          <div class="topbar-tools">
+            <div id="lang-switch" class="lang-switch" role="group" aria-label="Language">
+              <button type="button" data-lang="fa" aria-pressed="false">FA</button>
+              <button type="button" data-lang="en" class="active" aria-pressed="true">EN</button>
+            </div>
+            <button id="btn-top-settings" class="topbar-icon-button" type="button" title="تنظیمات" aria-label="تنظیمات">⚙</button>
+          </div>
+        </div>
+        <nav id="app-menu" class="app-menu" aria-label="منوی اصلی">
+          <button type="button" data-menu-item="analysis"><span class="menu-icon" aria-hidden="true">♟</span><span>حالت تحلیل</span></button>
+          <button type="button" data-menu-item="play"><span class="menu-icon" aria-hidden="true">⚔</span><span>حالت بازی</span></button>
+          <button type="button" data-menu-item="settings"><span class="menu-icon" aria-hidden="true">⚙</span><span>تنظیمات</span></button>
+        </nav>
+      </header>
+
+      <main class="layout">
     <section id="board-column" class="board-column">
       <div id="player-black" class="player black"></div>
       <div class="board-actions">
@@ -232,7 +258,9 @@
         </div>
       </section>
     </aside>
-  </main>
+      </main>
+    </div>
+  </div>
 
   <div id="new-game-modal" class="modal" hidden>
     <div class="modal-card wide">

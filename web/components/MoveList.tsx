@@ -1,12 +1,13 @@
 /** History panel. Click handling stays as one delegated listener on the host. */
+import { T, type Lang } from "../i18n";
 import type { MoveItemView, MoveRowView } from "../moveListView";
-import { QUALITY_LABELS, qualityClass } from "../quality";
+import { qualityClass, qualityLabel } from "../quality";
 
-function MoveButton({ move }: { move: MoveItemView }) {
+function MoveButton({ move, lang }: { move: MoveItemView; lang: Lang }) {
   return (
     <button class={`move ${move.current ? "current" : ""}`} data-ply={move.ply}>
       {move.marker ? (
-        <span class={`move-marker ${qualityClass(move.marker)}`} title={QUALITY_LABELS[move.marker]}>
+        <span class={`move-marker ${qualityClass(move.marker)}`} title={qualityLabel(move.marker, lang)}>
           ●
         </span>
       ) : null}
@@ -15,9 +16,9 @@ function MoveButton({ move }: { move: MoveItemView }) {
   );
 }
 
-export function MoveList({ rows }: { rows: MoveRowView[] }) {
+export function MoveList({ rows, lang = "fa" }: { rows: MoveRowView[]; lang?: Lang }) {
   if (rows.length === 0) {
-    return <div class="empty">هنوز حرکتی ثبت نشده است.</div>;
+    return <div class="empty">{T(lang, "هنوز حرکتی ثبت نشده است.", "No moves yet.")}</div>;
   }
 
   return (
@@ -25,8 +26,8 @@ export function MoveList({ rows }: { rows: MoveRowView[] }) {
       {rows.map((row) => (
         <div class="move-row" key={row.moveNumber}>
           <span class="move-no">{row.moveNumber}.</span>
-          {row.white ? <MoveButton move={row.white} /> : <span></span>}
-          {row.black ? <MoveButton move={row.black} /> : <span></span>}
+          {row.white ? <MoveButton move={row.white} lang={lang} /> : <span></span>}
+          {row.black ? <MoveButton move={row.black} lang={lang} /> : <span></span>}
         </div>
       ))}
     </>

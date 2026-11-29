@@ -49,7 +49,7 @@ test("polling updates progress locally instead of rebuilding the whole UI", () =
 test("clock state distinguishes review freeze from a user pause", () => {
   const view = readFileSync("web/toolbarView.ts", "utf8");
   expect(view).toContain("clockDisabled");
-  expect(view).toContain('clockAction: clockDisabled ? "غیرفعال"');
+  expect(view).toContain('T(lang, "غیرفعال", "Disabled")');
   const toolbar = app.slice(
     app.indexOf("function renderToolbar"),
     app.indexOf("function renderSavedList"),

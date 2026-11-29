@@ -4,13 +4,14 @@ export type SideTab = "analysis" | "history" | "review" | "saved" | "settings";
 export const SIDE_TABS: ReadonlyArray<{
   id: SideTab;
   label: string;
+  labelEn: string;
   icon: string;
 }> = [
-  { id: "analysis", label: "تحلیل", icon: "♞" },
-  { id: "history", label: "حرکت‌ها", icon: "☰" },
-  { id: "review", label: "مرور", icon: "◔" },
-  { id: "saved", label: "بازی‌ها", icon: "▤" },
-  { id: "settings", label: "تنظیمات", icon: "⚙" },
+  { id: "analysis", label: "تحلیل", labelEn: "Analysis", icon: "♞" },
+  { id: "history", label: "حرکت‌ها", labelEn: "Moves", icon: "☰" },
+  { id: "review", label: "مرور", labelEn: "Review", icon: "◔" },
+  { id: "saved", label: "بازی‌ها", labelEn: "Games", icon: "▤" },
+  { id: "settings", label: "تنظیمات", labelEn: "Settings", icon: "⚙" },
 ];
 
 export const SIDE_PANEL_IDS: Record<SideTab, string> = {

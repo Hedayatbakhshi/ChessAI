@@ -24,7 +24,8 @@ test("target colour is selectable in settings and persisted independently", () =
 
 test("the active target colour is visible in the analysis panel", () => {
   expect(html).toContain('id="target-focus-badge"');
-  expect(app).toContain("رنگ هدف: ${focusColorLabel(targetColor)}");
+  expect(app).toContain('T(lang, "رنگ هدف", "Target color")');
+  expect(app).toContain("colorText(targetColor)");
   expect(app).toContain('class="focus-note"');
   expect(css).toContain(".target-focus-badge");
   expect(css).toContain(".focus-note");

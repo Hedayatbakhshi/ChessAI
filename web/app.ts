@@ -40,7 +40,6 @@ import {
 import { displayGameName } from "../src/shared/gameName";
 import {
   focusAdvice,
-  focusColorLabel,
   focusScoreText,
   focusVerdict,
   focusValue,
@@ -73,6 +72,7 @@ import { Board, type BoardArrow } from "./components/Board";
 import { EvalBar } from "./components/EvalBar";
 import { MoveList } from "./components/MoveList";
 import { PlayerBar } from "./components/PlayerBar";
+import { SideNav } from "./components/SideNav";
 import { SideTabs } from "./components/SideTabs";
 import { StatusLine } from "./components/StatusLine";
 import { Toolbar } from "./components/Toolbar";
@@ -86,8 +86,16 @@ import {
   type EvalView,
 } from "./evalView";
 import { moveListRows } from "./moveListView";
+import {
+  applyStaticLanguage,
+  persistLang,
+  sideName as localizedSideName,
+  storedLang,
+  T,
+  type Lang,
+} from "./i18n";
 import { PIECE_LABELS } from "./pieceLabels";
-import { QUALITY_LABELS, qualityClass } from "./quality";
+import { qualityClass, qualityLabel } from "./quality";
 import { SIDE_PANEL_IDS, type SideTab } from "./sideTabs";
 import { statusView } from "./statusView";
 import { toolbarView } from "./toolbarView";
@@ -130,10 +138,14 @@ const boardEl = el<HTMLDivElement>("board");
 const boardColumn = el<HTMLElement>("board-column");
 const sideColumn = el<HTMLElement>("side-column");
 const sideTabsEl = el<HTMLElement>("side-tabs");
+const sideNavEl = el<HTMLElement>("side-nav");
 const statusEl = el<HTMLDivElement>("status");
 const engineBadge = el<HTMLDivElement>("engine-badge");
+const engineState = el<HTMLSpanElement>("engine-state");
+const langSwitch = el<HTMLDivElement>("lang-switch");
 const btnMenu = el<HTMLButtonElement>("btn-menu");
 const appMenu = el<HTMLElement>("app-menu");
+const btnTopSettings = el<HTMLButtonElement>("btn-top-settings");
 const blackPlayer = el<HTMLDivElement>("player-black");
 const whitePlayer = el<HTMLDivElement>("player-white");
 const moveListEl = el<HTMLDivElement>("move-list");
@@ -210,13 +222,9 @@ function applySideTab(tab: SideTab): void {
     const panel = document.getElementById(panelId);
     if (panel) panel.hidden = id !== tab;
   }
-  render(
-    h(SideTabs, {
-      active: activeSideTab,
-      onSelect: (next) => selectSideTab(next),
-    }),
-    sideTabsEl,
-  );
+  const select = (next: SideTab) => selectSideTab(next);
+  render(h(SideTabs, { active: activeSideTab, onSelect: select, lang }), sideTabsEl);
+  render(h(SideNav, { active: activeSideTab, onSelect: select, lang }), sideNavEl);
 }
 
 /** On phones the sidebar sits below the board; bring it into view on request. */
@@ -234,9 +242,39 @@ function selectSideTab(tab: SideTab, scroll = false): void {
   if (scroll) focusSidePanel();
   renderAll();
 }
+
+function renderLangSwitch(): void {
+  langSwitch.querySelectorAll<HTMLButtonElement>("[data-lang]").forEach((button) => {
+    const active = button.dataset.lang === lang;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+}
+
+function applyLanguage(next: Lang): void {
+  lang = next;
+  persistLang(lang);
+  applyStaticLanguage(lang);
+  syncDefaultNames();
+  renderLangSwitch();
+  fillPlayLevelSelect(settingPlayPlayerLevel, playPlayerLevel);
+  fillPlayLevelSelect(settingPlayOpponentLevel, playOpponentLevel);
+  const whiteChoice = newGameWhiteLevel.value;
+  const blackChoice = newGameBlackLevel.value;
+  fillNewGameLevelSelect(newGameWhiteLevel);
+  fillNewGameLevelSelect(newGameBlackLevel);
+  newGameWhiteLevel.value = whiteChoice;
+  newGameBlackLevel.value = blackChoice;
+  updatePlayModeUi();
+  updateTimeControlUi();
+  renderWakeLockStatus();
+  renderAll();
+  void checkEngineStatus();
+}
 let analysis: AnalysisState = null;
 let analyzing = false;
 let showArrows = true;
+let lang: Lang = storedLang();
 let activeSideTab: SideTab = "analysis";
 let requestSeq = 0;
 let analysisController: AbortController | null = null;
@@ -397,12 +435,12 @@ function updatePlayModeUi(): void {
   settingPlayHumanColor.hidden = playMode === "pvp";
   playPlayerLevelLabel.textContent =
     playMode === "pvp"
-      ? "قدرت مهره سفید (سطح هدف تقریبی)"
-      : "قدرت بازیکن (سطح هدف تقریبی)";
+      ? T(lang, "قدرت مهره سفید (سطح هدف تقریبی)", "White strength (approximate target)")
+      : T(lang, "قدرت بازیکن (سطح هدف تقریبی)", "Player strength (approximate target)");
   playOpponentLevelLabel.textContent =
     playMode === "pvp"
-      ? "قدرت مهره سیاه (سطح هدف تقریبی)"
-      : "قدرت حریف (سطح هدف تقریبی)";
+      ? T(lang, "قدرت مهره سیاه (سطح هدف تقریبی)", "Black strength (approximate target)")
+      : T(lang, "قدرت حریف (سطح هدف تقریبی)", "Opponent strength (approximate target)");
 }
 let playBusy = false;
 let playPolling = false;
@@ -431,15 +469,15 @@ function persistPlayEnabled(enabled: boolean): void {
 function fillPlayLevelSelect(select: HTMLSelectElement, value: PlayLevel): void {
   select.innerHTML =
     [...PLAY_LEVELS].map((level) => `<option value="${level}">${westernDigits(level)}</option>`).join("") +
-    `<option value="max">حداکثر قدرت Stockfish</option>`;
+    `<option value="max">${T(lang, "حداکثر قدرت Stockfish", "Maximum Stockfish strength")}</option>`;
   select.value = String(value);
 }
 
 function fillNewGameLevelSelect(select: HTMLSelectElement): void {
   select.innerHTML =
-    `<option value="current">حفظ تنظیم فعلی</option>` +
+    `<option value="current">${T(lang, "حفظ تنظیم فعلی", "Keep current setting")}</option>` +
     [...PLAY_LEVELS].map((level) => `<option value="${level}">${westernDigits(level)}</option>`).join("") +
-    `<option value="max">حداکثر قدرت Stockfish</option>`;
+    `<option value="max">${T(lang, "حداکثر قدرت Stockfish", "Maximum Stockfish strength")}</option>`;
   select.value = "current";
 }
 
@@ -571,9 +609,113 @@ function westernDigits(value: string | number): string {
   });
 }
 
+function colorText(side: Side): string {
+  return localizedSideName(lang, side);
+}
+
+function focusAdviceText(verdict: FocusVerdict): string {
+  if (lang === "fa") return focusAdvice(verdict);
+  switch (verdict) {
+    case "winning":
+      return "Winning path according to Stockfish";
+    case "advantage":
+      return "Slight edge; best available continuation";
+    case "balanced":
+      return "Equal position; keep balance and look for chances";
+    case "hard":
+      return "Difficult position; fight for the best comeback";
+    case "lost":
+      return "No win found against optimal engine play";
+    case "mate-for":
+      return "Mate for the target color";
+    case "mate-against":
+      return "Mate threat; best defense required";
+  }
+}
+
+function focusScoreFor(score: Score, sideToMove: Side, target: Side): string {
+  if (lang === "fa") return focusScoreText(score, sideToMove, target);
+  const value = focusValue(score, sideToMove, target);
+  if (score.kind === "mate") {
+    const plies = Math.max(1, Math.abs(score.value));
+    return `Mate in ${plies} plies — ${value > 0 ? "for" : "against"} target`;
+  }
+  return `${value > 0 ? "+" : ""}${(value / 100).toFixed(2)}`;
+}
+
+/**
+ * Server and controller messages already exist in Persian. Translating them at
+ * the presentation boundary keeps every call site unchanged and testable.
+ */
+const MESSAGE_EN: Record<string, string> = {
+  "خطای نامشخص سرور محلی.": "Unknown local server error.",
+  "در حال بررسی…": "Checking…",
+  "بازی ذخیره‌شده باز شد. می‌توانید حرکات را بازبینی کنید.":
+    "Saved game opened. You can review the moves.",
+  "این بازی تمام شده است؛ قابل ادامه نیست. آنرا بازبینی کنید.":
+    "This game is finished and cannot be resumed. Review it instead.",
+  "بازی ذخیره‌شده از آخرین position ادامه می‌یابد.":
+    "The saved game resumes from its last position.",
+  "هیچ حرکتی برای ذخیره وجود ندارد.": "There are no moves to save.",
+  "ذخیره بازی ناموفق بود.": "Saving the game failed.",
+  "تغییر جدیدی برای ذخیره وجود ندارد؛ رکورد قبلی دست‌نخورده ماند.":
+    "Nothing new to save; the previous record was left unchanged.",
+  "ادامهٔ بازی ذخیره و آخرین وضعیت به‌روزرسانی شد.":
+    "The game was saved and its latest state updated.",
+  "بازی حالت بازی ذخیره شد.": "The play-mode game was saved.",
+  "بازی ذخیره شد. تحلیل بازی فعلی در حافظه بود؛ برای پیوند آن به بازی ذخیره‌شده، بازی را باز کنید و دوباره تحلیل را آغاز کنید.":
+    "Game saved. The current analysis was only in memory; open the saved game and start the analysis again to link it.",
+  "بازی با موفقیت ذخیره شد.": "Game saved successfully.",
+  "بازی حذف شد.": "Game deleted.",
+  "فایل PGN صادر شد.": "PGN file exported.",
+  "فایل PGN بیش از حد بزرگ است.": "The PGN file is too large.",
+  "وارد کردن PGN ناموفق بود.": "PGN import failed.",
+  "نام بازی به‌روزرسانی شد.": "Game name updated.",
+  "تغییر نام بازی ناموفق بود.": "Renaming the game failed.",
+  "تحلیل کامل شد، اما ذخیرهٔ نتیجه ناموفق بود؛ نتیجه فقط در حافظه است.":
+    "Analysis finished, but saving the result failed; it exists only in memory.",
+  "تحلیل متوقف شد و نتیجه‌ای ذخیره نشد.": "Analysis stopped without saving a result.",
+  "هیچ حرکتی برای تحلیل وجود ندارد.": "There are no moves to analyze.",
+  "شروع تحلیل بازی ناموفق بود.": "Starting game analysis failed.",
+  "در حالت بازبینی نمی‌توان حرکت جدید زد. ابتدا به بازی جدید بازگردید.":
+    "You cannot make a new move while reviewing. Return to a new game first.",
+  "شروع جستجوی بازی ناموفق بود.": "Starting the game search failed.",
+  "جستجو نتیجه‌ای نداد.": "The search returned no result.",
+  "حرکت انتخاب‌شده قانونی نبود و اجرا نشد.":
+    "The selected move was not legal and was not played.",
+  "جستجو توسط کاربر متوقف شد.": "The search was stopped by the user.",
+  " · توقف ایمنی دستگاه، نتیجه ناپایدار": " · device safety stop, unstable result",
+  " · نتیجه ناپایدار": " · unstable result",
+};
+
+const MESSAGE_PREFIX_EN: Array<[string, string]> = [
+  ["خطا در بارگذاری بازی‌های ذخیره‌شده: ", "Error loading saved games: "],
+  ["خطا در بازکردن بازی: ", "Error opening game: "],
+  ["خطا در ادامهٔ بازی: ", "Error resuming game: "],
+  ["ذخیره بازی ناموفق بود: ", "Saving the game failed: "],
+  ["خطا در حذف بازی: ", "Error deleting game: "],
+  ["خطا در صدور PGN: ", "Error exporting PGN: "],
+  ["وارد کردن PGN ناموفق بود: ", "PGN import failed: "],
+  ["تغییر نام بازی ناموفق بود: ", "Renaming the game failed: "],
+  ["خطا در دریافت پیشرفت تحلیل: ", "Error fetching analysis progress: "],
+  ["خطا در جستجوی بازی: ", "Game search error: "],
+];
+
+function localizeMessage(text: string): string {
+  if (lang === "fa" || !text) return text;
+  const exact = MESSAGE_EN[text];
+  if (exact) return exact;
+  for (const [prefix, en] of MESSAGE_PREFIX_EN) {
+    if (text.startsWith(prefix)) return en + text.slice(prefix.length);
+  }
+  const imported = /^PGN معتبر بود و (\d+) حرکت وارد شد\.$/.exec(text);
+  if (imported) return `PGN was valid; ${imported[1]} moves imported.`;
+  return text;
+}
+
 function formatSavedDate(iso: string): string {
   try {
-    return new Intl.DateTimeFormat("fa-IR", {
+    return new Intl.DateTimeFormat(lang === "fa" ? "fa-IR" : "en-GB", {
       year: "numeric",
       month: "short",
       day: "numeric",
@@ -585,11 +727,20 @@ function formatSavedDate(iso: string): string {
   }
 }
 
+function syncDefaultNames(): void {
+  if (["", "سفید", "White"].includes(saveWhite.value.trim())) {
+    saveWhite.value = T(lang, "سفید", "White");
+  }
+  if (["", "سیاه", "Black"].includes(saveBlack.value.trim())) {
+    saveBlack.value = T(lang, "سیاه", "Black");
+  }
+}
+
 function currentNames(): { white: string; black: string } {
   const active = savedGames.find((item) => item.id === activeGameId);
   return {
-    white: active?.white || saveWhite.value.trim() || "سفید",
-    black: active?.black || saveBlack.value.trim() || "سیاه",
+    white: active?.white || saveWhite.value.trim() || T(lang, "سفید", "White"),
+    black: active?.black || saveBlack.value.trim() || T(lang, "سیاه", "Black"),
   };
 }
 
@@ -599,15 +750,23 @@ function reviewText(snapshot: GameSnapshot): string {
   const move = ply > 0 ? snapshot.moves[ply - 1] : null;
   const moveLabel = move
     ? `${westernDigits(Math.ceil(ply / 2))}${ply % 2 === 1 ? "." : "..."} ${move.san}`
-    : "ابتدای بازی";
+    : T(lang, "ابتدای بازی", "Start of game");
   const prefix = active
-    ? `بازبینی: ${active.white} – ${active.black} · ${active.result}`
-    : "بازبینی PGN";
-  return `${prefix} · ${moveLabel} · حرکت ${westernDigits(ply)} از ${westernDigits(snapshot.moves.length)}`;
+    ? T(
+        lang,
+        `بازبینی: ${active.white} – ${active.black} · ${active.result}`,
+        `Review: ${active.white} – ${active.black} · ${active.result}`,
+      )
+    : T(lang, "بازبینی PGN", "PGN review");
+  return T(
+    lang,
+    `${prefix} · ${moveLabel} · حرکت ${westernDigits(ply)} از ${westernDigits(snapshot.moves.length)}`,
+    `${prefix} · ${moveLabel} · Move ${westernDigits(ply)} of ${westernDigits(snapshot.moves.length)}`,
+  );
 }
 
 function showSavedMessage(text: string, isError = false): void {
-  savedMessage.textContent = text;
+  savedMessage.textContent = localizeMessage(text);
   savedMessage.classList.toggle("error", isError);
   savedMessage.hidden = false;
 }
@@ -622,7 +781,7 @@ async function apiErrorMessage(response: Response): Promise<string> {
 }
 
 function showGameAnalysisMessage(text: string, isError = false): void {
-  gameAnalysisMessage.textContent = text;
+  gameAnalysisMessage.textContent = localizeMessage(text);
   gameAnalysisMessage.classList.toggle("error", isError);
   gameAnalysisMessage.hidden = false;
 }
@@ -757,7 +916,11 @@ function selectedClockConfig(): ClockConfig {
 function updateTimeControlUi(): void {
   customTimeField.hidden = newGameTime.value !== "custom";
   const config = selectedClockConfig();
-  timeControlSummary.textContent = `${westernDigits(Math.round(config.initialSeconds / 60))} دقیقه + ${westernDigits(config.incrementSeconds)} ثانیه`;
+  timeControlSummary.textContent = T(
+    lang,
+    `${westernDigits(Math.round(config.initialSeconds / 60))} دقیقه + ${westernDigits(config.incrementSeconds)} ثانیه`,
+    `${westernDigits(Math.round(config.initialSeconds / 60))} min + ${westernDigits(config.incrementSeconds)} sec`,
+  );
 }
 
 type WakeLockView = { available: boolean; held: boolean; detail: string };
@@ -768,9 +931,10 @@ function renderWakeLockStatus(view?: WakeLockView | null): void {
     wakeLockDetail = view.detail;
   }
   settingWakeLock.checked = wakeLockEnabled;
+  const detail = localizeMessage(wakeLockDetail);
   wakeLockStatus.textContent = wakeLockEnabled
-    ? wakeLockDetail
-    : `غیرفعال — ${wakeLockDetail}`;
+    ? detail
+    : T(lang, `غیرفعال — ${detail}`, `Disabled — ${detail}`);
   wakeLockStatus.className = `wake-lock-status${wakeLockHeld ? " active" : ""}`;
 }
 
@@ -801,9 +965,9 @@ function renderPlayers(snapshot: GameSnapshot): void {
   const turn = snapshot.turn;
   const statusFor = (side: Side): string =>
     snapshot.isCheckmate && turn === side
-      ? "کیش و مات"
+      ? T(lang, "کیش و مات", "Checkmate")
       : snapshot.inCheck && turn === side
-        ? "کیش"
+        ? T(lang, "کیش", "Check")
         : "";
 
   const names = currentNames();
@@ -819,6 +983,10 @@ function renderPlayers(snapshot: GameSnapshot): void {
         name: westernDigits(name),
         clock: clockText(side),
         state: statusFor(side),
+        sideLabel:
+          snapshot.turn === side
+            ? T(lang, "نوبت این مهره", "To move")
+            : localizedSideName(lang, side),
       }),
       host,
     );
@@ -833,6 +1001,7 @@ function renderStatus(snapshot: GameSnapshot): void {
     clockWinner,
     turn: snapshot.turn,
     status: snapshot.status,
+    lang,
   });
   statusEl.className = view.className;
   render(h(StatusLine, { text: view.text }), statusEl);
@@ -896,7 +1065,10 @@ function renderArrows(snapshot: GameSnapshot): BoardArrow[] {
 
 function renderMoveList(snapshot: GameSnapshot): void {
   render(
-    h(MoveList, { rows: moveListRows(snapshot.moves, snapshot.cursor, gameAnalysisResult) }),
+    h(MoveList, {
+      rows: moveListRows(snapshot.moves, snapshot.cursor, gameAnalysisResult),
+      lang,
+    }),
     moveListEl,
   );
 }
@@ -927,27 +1099,31 @@ function renderAnalysis(snapshot: GameSnapshot): void {
   renderEval(snapshot);
 
   if (analyzing) {
-    analysisBody.innerHTML = `<div class="analyzing"><span class="spinner"></span> در حال تحلیل با Stockfish…</div>`;
+    analysisBody.innerHTML = `<div class="analyzing"><span class="spinner"></span> ${T(lang, "در حال تحلیل با Stockfish…", "Analyzing with Stockfish…")}</div>`;
     return;
   }
   if (!analysis) {
-    analysisBody.innerHTML = `<div class="empty">برای شروع تحلیل، یک حرکت ثبت کنید.</div>`;
+    analysisBody.innerHTML = `<div class="empty">${T(lang, "برای شروع تحلیل، یک حرکت ثبت کنید.", "Make a move to start analysis.")}</div>`;
     return;
   }
   if (!analysis.ok) {
-    analysisBody.innerHTML = `<div class="engine-error"><strong>خطای موتور</strong><p>${escapeHtml(analysis.error)}</p></div>`;
+    analysisBody.innerHTML = `<div class="engine-error"><strong>${T(lang, "خطای موتور", "Engine error")}</strong><p>${escapeHtml(analysis.error)}</p></div>`;
     return;
   }
   if (analysis.lines.length === 0) {
-    analysisBody.innerHTML = `<div class="empty">پاسخی از موتور دریافت نشد.</div>`;
+    analysisBody.innerHTML = `<div class="empty">${T(lang, "پاسخی از موتور دریافت نشد.", "No response from the engine.")}</div>`;
     return;
   }
 
   const baseFen = analysis.fen ?? game.getFen();
   const sideToMove = new Chess(baseFen).turn() as "w" | "b";
   const best = analysis.lines[0]!;
-  const labels = ["بهترین حرکت", "پیشنهاد دوم", "پیشنهاد سوم"];
-  const colors = ["green", "yellow", "blue"];
+  const labels = [
+    T(lang, "بهترین حرکت", "Best move"),
+    T(lang, "پیشنهاد دوم", "Second best"),
+    T(lang, "پیشنهاد سوم", "Third best"),
+  ];
+  const colors = ["green", "blue", "yellow"];
   const targetTurn = sideToMove === targetColor;
   const bestVerdict = focusVerdict(best.score, sideToMove, targetColor);
 
@@ -963,8 +1139,8 @@ function renderAnalysis(snapshot: GameSnapshot): void {
         <span class="suggestion-main">
           <strong>${labels[index]}</strong>
           <span class="pv">${san || first}</span>
-          <small>عمق ${line.depth}</small>
-          <small class="focus-line">دید ${focusColorLabel(targetColor)}: ${escapeHtml(focusScoreText(line.score, sideToMove, targetColor))} · ${escapeHtml(focusAdvice(verdict))}</small>
+          <small>${T(lang, "عمق", "Depth")} ${line.depth}</small>
+          <small class="focus-line">${T(lang, "دید", "View")} ${colorText(targetColor)}: ${escapeHtml(focusScoreFor(line.score, sideToMove, targetColor))} · ${escapeHtml(focusAdviceText(verdict))}</small>
         </span>
         <span class="score">${score.white}</span>
       </button>`;
@@ -973,18 +1149,17 @@ function renderAnalysis(snapshot: GameSnapshot): void {
 
   analysisBody.innerHTML = `
     <div class="focus-note" data-target="${targetColor}">
-      رنگ هدف: <strong>${focusColorLabel(targetColor)}</strong> ·
-      ${targetTurn ? "نوبت رنگ هدف — پیشنهادها مستقیماً برای رنگ هدفاند" : "نوبت حریف — پیشنهادها حرکات حریفاند و دید رنگ هدف در نوار نشان داده میشود"}
-      <span class="focus-verdict">${escapeHtml(focusAdvice(bestVerdict))}</span>
+      ${T(lang, "رنگ هدف", "Target color")}: <strong>${colorText(targetColor)}</strong> ·
+      ${targetTurn ? T(lang, "نوبت رنگ هدف — پیشنهادها مستقیماً برای رنگ هدف‌اند", "Target color to move — suggestions are for the target color") : T(lang, "نوبت حریف — پیشنهادها حرکات حریف‌اند و دید رنگ هدف در نوار نشان داده می‌شود", "Opponent to move — suggestions are the opponent's moves; the target color's view is shown below")}
+      <span class="focus-verdict">${escapeHtml(focusAdviceText(bestVerdict))}</span>
     </div>
     <div class="analysis-summary">
-      <div><span class="label">ارزیابی</span><strong>${scoreText(best.score, sideToMove).white}</strong></div>
-      <div><span class="label">دید هدف</span><strong>${escapeHtml(focusScoreText(best.score, sideToMove, targetColor))}</strong></div>
-      <div><span class="label">برتری</span><strong>${best.score.kind === "mate" ? "مات" : best.score.value > 0 ? sideToMove : sideToMove === "w" ? "سیاه" : "سفید"}</strong></div>
-      <div><span class="label">عمق</span><strong>${analysis.depth}</strong></div>
-      <div><span class="label">زمان</span><strong>${analysis.elapsedMs}ms</strong></div>
+      <div><span class="label">${T(lang, "ارزیابی", "Evaluation")}</span><strong>${scoreText(best.score, sideToMove).white}</strong></div>
+      <div><span class="label">${T(lang, "عمق", "Depth")}</span><strong>${analysis.depth}</strong></div>
+      <div><span class="label">${T(lang, "خطوط", "Lines")}</span><strong>${analysis.lines.length}</strong></div>
+      <div><span class="label">${T(lang, "زمان", "Time")}</span><strong>${analysis.elapsedMs}ms</strong></div>
     </div>
-    <div class="best-line">بهترین: <strong>${uciToSan(baseFen, best.pv)}</strong></div>
+    <div class="best-line">${T(lang, "بهترین", "Best")}: <strong>${uciToSan(baseFen, best.pv)}</strong></div>
     <div class="suggestions">${cards}</div>
     <div class="engine-path">${analysis.enginePath}</div>`;
 }
@@ -1002,8 +1177,11 @@ function renderGameAnalysisProgress(progress: AnalysisProgress): void {
   if (progress.active) {
     const percent = progress.total > 0 ? (progress.processed / progress.total) * 100 : 0;
     gameAnalysisProgressBar.style.width = `${percent}%`;
-    gameAnalysisProgressText.textContent =
-      `بررسی حرکت ${westernDigits(progress.processed)} از ${westernDigits(progress.total)}`;
+    gameAnalysisProgressText.textContent = T(
+      lang,
+      `بررسی حرکت ${westernDigits(progress.processed)} از ${westernDigits(progress.total)}`,
+      `Checking move ${westernDigits(progress.processed)} of ${westernDigits(progress.total)}`,
+    );
   }
 }
 
@@ -1026,7 +1204,7 @@ function renderGameAnalysis(snapshot: GameSnapshot): void {
 
   const result = gameAnalysisResult;
   if (!result) {
-    gameAnalysisSummary.innerHTML = `<div class="saved-empty">هنوز تحلیلی برای این بازی وجود ندارد.</div>`;
+    gameAnalysisSummary.innerHTML = `<div class="saved-empty">${T(lang, "هنوز تحلیلی برای این بازی وجود ندارد.", "This game has not been analyzed yet.")}</div>`;
     gameAnalysisCurrent.innerHTML = "";
     gameAnalysisMoves.innerHTML = "";
     return;
@@ -1034,21 +1212,21 @@ function renderGameAnalysis(snapshot: GameSnapshot): void {
 
   const s = result.summary;
   gameAnalysisSummary.innerHTML = [
-    summaryCell("تحلیلشده", westernDigits(s.analyzedMoves)),
-    summaryCell("بهترین/عالی", westernDigits(s.bestOrExcellent)),
-    summaryCell("خوب", westernDigits(s.good)),
-    summaryCell("نادقیق", westernDigits(s.inaccuracies)),
-    summaryCell("اشتباه", westernDigits(s.mistakes)),
-    summaryCell("اشتباه بزرگ", westernDigits(s.blunders)),
-    summaryCell("فرصت برد", westernDigits(s.missedWins)),
-    summaryCell("دقت سفید", `${westernDigits(s.accuracyWhite.toFixed(1))}%`),
-    summaryCell("دقت سیاه", `${westernDigits(s.accuracyBlack.toFixed(1))}%`),
+    summaryCell(T(lang, "تحلیلشده", "Analyzed"), westernDigits(s.analyzedMoves)),
+    summaryCell(T(lang, "بهترین/عالی", "Best/Excellent"), westernDigits(s.bestOrExcellent)),
+    summaryCell(T(lang, "خوب", "Good"), westernDigits(s.good)),
+    summaryCell(T(lang, "نادقیق", "Inaccuracies"), westernDigits(s.inaccuracies)),
+    summaryCell(T(lang, "اشتباه", "Mistakes"), westernDigits(s.mistakes)),
+    summaryCell(T(lang, "اشتباه بزرگ", "Blunders"), westernDigits(s.blunders)),
+    summaryCell(T(lang, "فرصت برد", "Missed wins"), westernDigits(s.missedWins)),
+    summaryCell(T(lang, "دقت سفید", "White accuracy"), `${westernDigits(s.accuracyWhite.toFixed(1))}%`),
+    summaryCell(T(lang, "دقت سیاه", "Black accuracy"), `${westernDigits(s.accuracyBlack.toFixed(1))}%`),
   ].join("");
 
   const analyzed = snapshot.cursor > 0 ? result.moves[snapshot.cursor - 1] : undefined;
   if (!analyzed) {
     gameAnalysisCurrent.innerHTML =
-      `<div class="analysis-detail">برای دیدن جزئیات هر حرکت، از تاریخچه یا دکمههای بازبینی استفاده کنید.</div>`;
+      `<div class="analysis-detail">${T(lang, "برای دیدن جزئیات هر حرکت، از تاریخچه یا دکمههای بازبینی استفاده کنید.", "Use the move list or the review buttons to inspect a move.")}</div>`;
   } else {
     gameAnalysisCurrent.innerHTML = renderAnalyzedMove(analyzed);
   }
@@ -1059,7 +1237,7 @@ function renderGameAnalysis(snapshot: GameSnapshot): void {
       const focused = item.color === targetColor ? "focus-target" : "";
       const mistake = isTargetMistake(item, targetColor) ? "focus-mistake" : "";
       return `<button type="button" class="analysis-move ${qualityClass(item.quality)} ${current} ${focused} ${mistake}"
-        data-analysis-ply="${item.ply}" title="${QUALITY_LABELS[item.quality]}">${westernDigits(item.ply)}</button>`;
+        data-analysis-ply="${item.ply}" title="${qualityLabel(item.quality, lang)}">${westernDigits(item.ply)}</button>`;
     })
     .join("");
 }
@@ -1078,7 +1256,7 @@ function savedFocus(move: MoveAnalysis): {
   return {
     value: focusValue(raw, sideToMove, targetColor),
     verdict: focusVerdict(raw, sideToMove, targetColor),
-    text: focusScoreText(raw, sideToMove, targetColor),
+    text: focusScoreFor(raw, sideToMove, targetColor),
   };
 }
 
@@ -1088,24 +1266,24 @@ function renderAnalyzedMove(move: MoveAnalysis): string {
   const bestText = move.bestMove
     ? uciToSan(move.beforeFen, [move.bestMove])
     : "—";
-  const uncertain = move.uncertain ? " · موقت" : "";
+  const uncertain = move.uncertain ? T(lang, " · موقت", " · provisional") : "";
   const isTarget = move.color === targetColor;
   const mistake = isTargetMistake(move, targetColor);
   const focus = savedFocus(move);
   return `<div class="analysis-detail${isTarget ? " focus-target" : ""}">
     <div class="detail-head">
       <strong dir="ltr">${westernDigits(move.moveNumber)}${move.color === "w" ? "." : "..."} ${escapeHtml(move.san)}</strong>
-      <span class="${qualityClass(move.quality)}">${QUALITY_LABELS[move.quality]}${uncertain}</span>
-      ${isTarget ? `<span class="focus-badge">رنگ هدف</span>` : ""}
+      <span class="${qualityClass(move.quality)}">${qualityLabel(move.quality, lang)}${uncertain}</span>
+      ${isTarget ? `<span class="focus-badge">${T(lang, "رنگ هدف", "Target color")}</span>` : ""}
     </div>
-    <div>ارزیابی قبل: <strong dir="ltr">${whiteScoreText(move.beforeWhite)}</strong> · بعد: <strong dir="ltr">${whiteScoreText(move.afterWhite)}</strong></div>
-    <div>افت برتری بازیکن: <strong dir="ltr">${westernDigits(move.cpLoss)}</strong> سانتیپاون · عمق ${westernDigits(move.depth)}</div>
-    <div class="focus-line-detail">دید ${focusColorLabel(targetColor)}: <strong dir="ltr">${escapeHtml(focus.text)}</strong> · ${escapeHtml(focusAdvice(focus.verdict))}</div>
-    ${mistake ? `<div class="focus-alternative">حرکت جایگزین Stockfish: <strong dir="ltr">${escapeHtml(bestText)}</strong> · ادامه: ${escapeHtml(pvSan)}</div>` : ""}
-    <div>بهترین موتور: <strong dir="ltr">${escapeHtml(bestText)}</strong></div>
-    <div class="pv-line">ادامه: ${escapeHtml(pvSan)}</div>
-    <p>${escapeHtml(move.explanation)}</p>
-    ${pv.length > 0 ? `<button type="button" data-analysis-pv="${pv.join(" ")}" data-analysis-fen="${move.beforeFen}">مشاهده ادامه پیشنهادی</button>` : ""}
+    <div>${T(lang, "ارزیابی قبل", "Evaluation before")}: <strong dir="ltr">${whiteScoreText(move.beforeWhite)}</strong> · ${T(lang, "بعد", "after")}: <strong dir="ltr">${whiteScoreText(move.afterWhite)}</strong></div>
+    <div>${T(lang, "افت برتری بازیکن", "Player edge loss")}: <strong dir="ltr">${westernDigits(move.cpLoss)}</strong> ${T(lang, "سانتیپاون", "centipawns")} · ${T(lang, "عمق", "Depth")} ${westernDigits(move.depth)}</div>
+    <div class="focus-line-detail">${T(lang, "دید", "View")} ${colorText(targetColor)}: <strong dir="ltr">${escapeHtml(focus.text)}</strong> · ${escapeHtml(focusAdviceText(focus.verdict))}</div>
+    ${mistake ? `<div class="focus-alternative">${T(lang, "حرکت جایگزین Stockfish", "Stockfish alternative")}: <strong dir="ltr">${escapeHtml(bestText)}</strong> · ${T(lang, "ادامه", "Continuation")}: ${escapeHtml(pvSan)}</div>` : ""}
+    <div>${T(lang, "بهترین موتور", "Best engine move")}: <strong dir="ltr">${escapeHtml(bestText)}</strong></div>
+    <div class="pv-line">${T(lang, "ادامه", "Continuation")}: ${escapeHtml(pvSan)}</div>
+    ${lang === "fa" ? `<p>${escapeHtml(move.explanation)}</p>` : ""}
+    ${pv.length > 0 ? `<button type="button" data-analysis-pv="${pv.join(" ")}" data-analysis-fen="${move.beforeFen}">${T(lang, "مشاهده ادامه پیشنهادی", "View suggested line")}</button>` : ""}
   </div>`;
 }
 
@@ -1126,6 +1304,7 @@ function renderToolbar(snapshot: GameSnapshot): void {
     showArrows,
     analysisActive: activeSideTab === "analysis",
     historyActive: activeSideTab === "history",
+    lang,
   });
   // The review bar shares the same authoritative navigation state.
   reviewFirst.disabled = view.nav.first;
@@ -1136,6 +1315,7 @@ function renderToolbar(snapshot: GameSnapshot): void {
   render(
     h(Toolbar, {
       view,
+      lang,
       actions: {
         newGame: openNewGameDialog,
         first: () => reviewNavigate("first"),
@@ -1178,9 +1358,13 @@ function reviewNavigate(action: "first" | "prev" | "next" | "last"): void {
 }
 
 function renderSavedList(): void {
-  savedCount.textContent = `${westernDigits(savedGames.length)} بازی`;
+  savedCount.textContent = T(
+    lang,
+    `${westernDigits(savedGames.length)} بازی`,
+    `${westernDigits(savedGames.length)} games`,
+  );
   if (savedGames.length === 0) {
-    savedList.innerHTML = `<div class="saved-empty">هنوز بازیای ذخیره نشده است.</div>`;
+    savedList.innerHTML = `<div class="saved-empty">${T(lang, "هنوز بازی‌ای ذخیره نشده است.", "No games saved yet.")}</div>`;
     return;
   }
 
@@ -1191,13 +1375,13 @@ function renderSavedList(): void {
         <div class="saved-title strong">${escapeHtml(westernDigits(displayGameName(item.name, item.createdAt)))}</div>
         <div class="saved-subtitle">${escapeHtml(westernDigits(item.white))} <span dir="ltr">–</span> ${escapeHtml(westernDigits(item.black))}</div>
         <div class="saved-result" dir="ltr">${escapeHtml(item.result)}</div>
-        <div class="saved-meta">${escapeHtml(formatSavedDate(item.createdAt))} · ${westernDigits(item.moveCount)} حرکت</div>
+        <div class="saved-meta">${escapeHtml(formatSavedDate(item.createdAt))} · ${westernDigits(item.moveCount)} ${T(lang, "حرکت", "moves")}</div>
         <div class="saved-buttons">
-          <button type="button" data-action="open" data-id="${item.id}">بازبینی</button>
-          <button type="button" data-action="resume" data-id="${item.id}"${["1-0", "0-1", "1/2-1/2"].includes(item.result) ? " disabled title=\"بازی تمامشده قابل ادامه نیست\"" : ""}>ادامه بازی</button>
-          <button type="button" data-action="rename" data-id="${item.id}">تغییر نام</button>
+          <button type="button" data-action="open" data-id="${item.id}">${T(lang, "بازبینی", "Review")}</button>
+          <button type="button" data-action="resume" data-id="${item.id}"${["1-0", "0-1", "1/2-1/2"].includes(item.result) ? ` disabled title="${T(lang, "بازی تمامشده قابل ادامه نیست", "A finished game cannot be resumed")}"` : ""}>${T(lang, "ادامه بازی", "Resume")}</button>
+          <button type="button" data-action="rename" data-id="${item.id}">${T(lang, "تغییر نام", "Rename")}</button>
           <button type="button" data-action="export" data-id="${item.id}">PGN</button>
-          <button type="button" class="danger" data-action="delete" data-id="${item.id}">حذف</button>
+          <button type="button" class="danger" data-action="delete" data-id="${item.id}">${T(lang, "حذف", "Delete")}</button>
         </div>
       </article>`;
     })
@@ -1232,7 +1416,11 @@ function applyBoardSkin(): void {
 
 function renderTargetFocus(): void {
   settingTargetColor.value = targetColor;
-  targetFocusBadge.textContent = `رنگ هدف: ${focusColorLabel(targetColor)} — تحلیل و اشتباهات از دید ${focusColorLabel(targetColor)}`;
+  targetFocusBadge.textContent = T(
+    lang,
+    `رنگ هدف: ${colorText(targetColor)} — تحلیل و اشتباهات از دید ${colorText(targetColor)}`,
+    `Target color: ${colorText(targetColor)} — analysis and mistakes from ${colorText(targetColor)}'s view`,
+  );
   targetFocusBadge.dataset.target = targetColor;
 }
 
@@ -1241,6 +1429,7 @@ function renderAll(): void {
     renderPlayAll();
     return;
   }
+  boardColumn.classList.remove("play-view");
   const snapshot = game.snapshot();
   syncClockActivity(snapshot);
   renderPlayers(snapshot);
@@ -1260,6 +1449,11 @@ function renderAll(): void {
   settingPlayEnabled.checked = playEnabled;
 }
 
+function setEngineState(online: boolean): void {
+  engineState.textContent = online ? T(lang, "آنلاین", "Online") : T(lang, "آفلاین", "Offline");
+  engineState.className = `engine-state ${online ? "online" : "offline"}`;
+}
+
 async function checkEngineStatus(): Promise<void> {
   try {
     const response = await api.status();
@@ -1269,14 +1463,21 @@ async function checkEngineStatus(): Promise<void> {
       error: string | null;
     };
     if (status.connected && status.engine) {
-      engineBadge.textContent = `Stockfish متصل — ${status.engine.path.split("/").pop()}`;
+      setEngineState(true);
+      engineBadge.textContent = T(
+        lang,
+        `Stockfish متصل — ${status.engine.path.split("/").pop()}`,
+        `Stockfish connected — ${status.engine.path.split("/").pop()}`,
+      );
       engineBadge.className = "engine-badge ok";
     } else {
-      engineBadge.textContent = status.error ?? "Stockfish در دسترس نیست";
+      setEngineState(false);
+      engineBadge.textContent = status.error ?? T(lang, "Stockfish در دسترس نیست", "Stockfish unavailable");
       engineBadge.className = "engine-badge error";
     }
   } catch (error) {
-    engineBadge.textContent = `خطای سرور محلی: ${error instanceof Error ? error.message : error}`;
+    setEngineState(false);
+    engineBadge.textContent = `${T(lang, "خطای سرور محلی", "Local server error")}: ${error instanceof Error ? error.message : error}`;
     engineBadge.className = "engine-badge error";
   }
 }
@@ -1875,7 +2076,11 @@ function requestDelete(id: string): void {
   const item = savedGames.find((gameItem) => gameItem.id === id);
   if (!item) return;
   pendingDeleteId = id;
-  confirmText.textContent = `بازی «${item.white} – ${item.black}» حذف شود؟ این عمل قابل بازگشت نیست.`;
+  confirmText.textContent = T(
+    lang,
+    `بازی «${item.white} – ${item.black}» حذف شود؟ این عمل قابل بازگشت نیست.`,
+    `Delete the game “${item.white} – ${item.black}”? This cannot be undone.`,
+  );
   confirmModal.hidden = false;
 }
 
@@ -2009,16 +2214,27 @@ function playStatusText(): string {
   const level = playLevelForTurn();
   const label =
     level === "max"
-      ? "حداکثر قدرت Stockfish"
-      : `سطح هدف تقریبی ${westernDigits(level)}`;
-  if (playBusy) return `در حال جستجو — ${focusColorLabel(turn)} · ${label}`;
-  return `${focusColorLabel(turn)} · ${label}${playMessage ? ` — ${playMessage}` : ""}`;
+      ? T(lang, "حداکثر قدرت Stockfish", "Maximum Stockfish strength")
+      : T(
+          lang,
+          `سطح هدف تقریبی ${westernDigits(level)}`,
+          `Approximate target level ${westernDigits(level)}`,
+        );
+  if (playBusy) {
+    return T(
+      lang,
+      `در حال جستجو — ${colorText(turn)} · ${label}`,
+      `Searching — ${colorText(turn)} · ${label}`,
+    );
+  }
+  return `${colorText(turn)} · ${label}${playMessage ? ` — ${localizeMessage(playMessage)}` : ""}`;
 }
 
 function renderPlayAll(): void {
   // A stale play callback must never repaint the board, orientation or
   // navigation controls after the UI has switched to Review/analysis.
   if (!isPlayView()) return;
+  boardColumn.classList.add("play-view");
   const snapshot = playGame.snapshot();
   syncClockActivity(snapshot);
   renderPlayers(snapshot);
@@ -2443,6 +2659,25 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") setMenuOpen(false);
 });
 
+langSwitch.addEventListener("click", (event) => {
+  const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-lang]");
+  if (!button) return;
+  const next = button.dataset.lang;
+  if ((next === "fa" || next === "en") && next !== lang) applyLanguage(next);
+});
+
+sideNavEl.addEventListener("click", (event) => {
+  const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-side-nav]");
+  if (!button) return;
+  const tab = button.dataset.sideNav as SideTab | undefined;
+  if (tab) selectSideTab(tab, true);
+});
+
+btnTopSettings.addEventListener("click", () => {
+  setMenuOpen(false);
+  selectSideTab("settings", true);
+});
+
 settingPlayerColor.addEventListener("change", () => {
   applyPlayerColor(normalizePlayerColor(settingPlayerColor.value), true);
 });
@@ -2738,6 +2973,9 @@ confirmModal.addEventListener("click", (event) => {
 updateTimeControlUi();
 applyBoardSkin();
 gameAnalysisModeSelect.value = gameAnalysisMode;
+applyStaticLanguage(lang);
+syncDefaultNames();
+renderLangSwitch();
 applySideTab(activeSideTab);
 renderAll();
 initDiagnostics();
