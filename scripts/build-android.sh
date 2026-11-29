@@ -64,6 +64,7 @@ ANDROID_APP="$ROOT/src-tauri/gen/android/app"
 if [[ ! -d "$ANDROID_APP" ]]; then
   (cd "$ROOT/src-tauri" && cargo tauri android init --skip-targets-install)
 fi
+(cd "$ROOT/src-tauri" && cargo tauri icon icons/icon.png --output icons)
 MANIFEST="$ANDROID_APP/src/main/AndroidManifest.xml"
 if grep -q 'android:extractNativeLibs="true"' "$MANIFEST"; then
   sed -i 's/ android:extractNativeLibs="true"//g' "$MANIFEST"
