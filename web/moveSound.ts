@@ -1,4 +1,5 @@
 const SOUND_KEY = "chessai.moveSounds";
+const SOUND_VOLUME = 0.82;
 
 function storedPreference(): boolean {
   try {
@@ -9,29 +10,36 @@ function storedPreference(): boolean {
 }
 
 let enabled = storedPreference();
-let context: AudioContext | null = null;
-let noiseBuffer: AudioBuffer | null = null;
+let moveAudio: HTMLAudioElement | null = null;
+let captureAudio: HTMLAudioElement | null = null;
+
+function getSounds(): [HTMLAudioElement, HTMLAudioElement] | null {
+  if (typeof window === "undefined" || typeof Audio === "undefined") return null;
+  if (!moveAudio) {
+    moveAudio = new Audio("/assets/sounds/move.mp3");
+    moveAudio.preload = "auto";
+    moveAudio.volume = SOUND_VOLUME;
+  }
+  if (!captureAudio) {
+    captureAudio = new Audio("/assets/sounds/capture.mp3");
+    captureAudio.preload = "auto";
+    captureAudio.volume = SOUND_VOLUME;
+  }
+  return [moveAudio, captureAudio];
+}
 
 export function moveSoundsEnabled(): boolean {
   return enabled;
 }
 
-function audioContext(): AudioContext | null {
-  if (context) return context;
-  if (typeof window === "undefined" || !window.AudioContext) return null;
-  try {
-    context = new window.AudioContext();
-    return context;
-  } catch {
-    return null;
-  }
-}
-
-/** Resume audio from a real input event so later engine replies can sound too. */
-export function unlockMoveSound(): void {
+/** Preload the local audio files after a real user gesture. */
+export function prepareMoveSound(): void {
   if (!enabled) return;
-  const audio = audioContext();
-  if (audio && audio.state !== "running") void audio.resume().catch(() => undefined);
+  const sounds = getSounds();
+  if (!sounds) return;
+  for (const sound of sounds) {
+    sound.load();
+  }
 }
 
 export function setMoveSoundsEnabled(value: boolean): void {
@@ -41,56 +49,27 @@ export function setMoveSoundsEnabled(value: boolean): void {
   } catch {
     // The preference still applies for this session when storage is unavailable.
   }
-  if (value) unlockMoveSound();
+  if (value) prepareMoveSound();
 }
 
-/** A quiet, offline wooden tap; captures use a lower, slightly longer knock. */
+/** Play the bundled board sound, restarting it cleanly for rapid moves. */
 export function playMoveSound(capture = false): void {
   if (!enabled) return;
-  const audio = audioContext();
-  if (!audio) return;
-  if (audio.state !== "running") void audio.resume().catch(() => undefined);
-
-  const now = audio.currentTime;
-  if (!noiseBuffer) {
-    noiseBuffer = audio.createBuffer(1, Math.floor(audio.sampleRate * 0.08), audio.sampleRate);
-    const samples = noiseBuffer.getChannelData(0);
-    for (let index = 0; index < samples.length; index++) {
-      samples[index] = (Math.random() * 2 - 1) * (1 - index / samples.length);
-    }
+  const sounds = getSounds();
+  if (!sounds) return;
+  const sound = capture ? sounds[1] : sounds[0];
+  try {
+    sound.pause();
+    sound.currentTime = 0;
+    sound.volume = SOUND_VOLUME;
+    void sound.play().catch(() => undefined);
+  } catch {
+    // A playback failure must never interrupt a legal chess move.
   }
-
-  const noise = audio.createBufferSource();
-  const filter = audio.createBiquadFilter();
-  const noiseGain = audio.createGain();
-  noise.buffer = noiseBuffer;
-  filter.type = "lowpass";
-  filter.frequency.setValueAtTime(capture ? 1450 : 2300, now);
-  noiseGain.gain.setValueAtTime(0.0001, now);
-  noiseGain.gain.exponentialRampToValueAtTime(capture ? 0.2 : 0.14, now + 0.004);
-  noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + (capture ? 0.075 : 0.045));
-  noise.connect(filter);
-  filter.connect(noiseGain);
-  noiseGain.connect(audio.destination);
-  noise.start(now);
-  noise.stop(now + 0.08);
-
-  const knock = audio.createOscillator();
-  const knockGain = audio.createGain();
-  knock.type = "triangle";
-  knock.frequency.setValueAtTime(capture ? 145 : 205, now);
-  knock.frequency.exponentialRampToValueAtTime(capture ? 72 : 105, now + 0.065);
-  knockGain.gain.setValueAtTime(0.0001, now);
-  knockGain.gain.exponentialRampToValueAtTime(capture ? 0.16 : 0.11, now + 0.003);
-  knockGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
-  knock.connect(knockGain);
-  knockGain.connect(audio.destination);
-  knock.start(now);
-  knock.stop(now + 0.08);
 }
 
 if (typeof window !== "undefined") {
-  window.addEventListener("pointerdown", unlockMoveSound, { passive: true });
-  window.addEventListener("touchstart", unlockMoveSound, { passive: true });
-  window.addEventListener("keydown", unlockMoveSound);
+  window.addEventListener("pointerdown", prepareMoveSound, { passive: true });
+  window.addEventListener("touchstart", prepareMoveSound, { passive: true });
+  window.addEventListener("keydown", prepareMoveSound);
 }

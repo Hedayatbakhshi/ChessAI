@@ -76,7 +76,12 @@ import { SideNav } from "./components/SideNav";
 import { SideTabs } from "./components/SideTabs";
 import { StatusLine } from "./components/StatusLine";
 import { Toolbar } from "./components/Toolbar";
-import { moveSoundsEnabled, playMoveSound, setMoveSoundsEnabled } from "./moveSound";
+import {
+  moveSoundsEnabled,
+  playMoveSound,
+  prepareMoveSound,
+  setMoveSoundsEnabled,
+} from "./moveSound";
 import { isLightSquare } from "./boardPattern";
 import {
   EMPTY_EVAL,
@@ -193,6 +198,7 @@ const timeControlSummary = el<HTMLParagraphElement>("time-control-summary");
 const toolbarEl = el<HTMLElement>("toolbar");
 const settingWakeLock = el<HTMLInputElement>("setting-wake-lock");
 const settingMoveSounds = el<HTMLInputElement>("setting-move-sounds");
+const btnTestMoveSound = el<HTMLButtonElement>("btn-test-move-sound");
 const wakeLockStatus = el<HTMLDivElement>("wake-lock-status");
 const settingPlayEnabled = el<HTMLInputElement>("setting-play-enabled");
 const settingPlayMode = el<HTMLSelectElement>("setting-play-mode");
@@ -2546,10 +2552,150 @@ function showPreview(title: string, pv: string[], baseFen?: string): void {
   }
 }
 
+type BoardDrag = {
+  pointerId: number;
+  from: string;
+  startX: number;
+  startY: number;
+  moves: string[];
+  ghost: HTMLImageElement | null;
+  moved: boolean;
+};
+
+let boardDrag: BoardDrag | null = null;
+let suppressBoardClick = false;
+let suppressBoardClickTimer: ReturnType<typeof setTimeout> | null = null;
+
+function dragGame(): ChessGame | null {
+  if (boardSession.previewFen || clockWinner || (activeGameId && !playEnabled)) return null;
+  if (playEnabled) {
+    if (!playGame || (playMode === "ai" && playGame.snapshot().turn !== playHumanColor)) return null;
+    if (playBusy && playAutoApply) return null;
+    return playGame;
+  }
+  return game;
+}
+
+function clearBoardDrag(): void {
+  if (boardDrag?.ghost) boardDrag.ghost.remove();
+  boardEl.querySelectorAll(".drag-origin, .drag-legal").forEach((square) => {
+    square.classList.remove("drag-origin", "drag-legal");
+  });
+  boardDrag = null;
+}
+
+function boardSquareAt(x: number, y: number): HTMLElement | null {
+  return document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-square]") ?? null;
+}
+
+function onBoardPointerDown(event: PointerEvent): void {
+  if (event.button !== 0 || boardDrag) return;
+  const square = (event.target as HTMLElement).closest<HTMLElement>("[data-square]");
+  const from = square?.dataset.square;
+  if (!square || !from) return;
+  const activeGame = dragGame();
+  if (!activeGame) return;
+  const piece = pieceAt(activeGame.getBoard(), from);
+  const snapshot = activeGame.snapshot();
+  if (!piece || piece.color !== snapshot.turn) return;
+
+  const moves = activeGame.getLegalMoves(from);
+  if (moves.length === 0) return;
+  boardDrag = {
+    pointerId: event.pointerId,
+    from,
+    startX: event.clientX,
+    startY: event.clientY,
+    moves,
+    ghost: null,
+    moved: false,
+  };
+}
+
+function onBoardPointerMove(event: PointerEvent): void {
+  const drag = boardDrag;
+  if (!drag || drag.pointerId !== event.pointerId) return;
+  if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 7) return;
+
+  if (!drag.moved) {
+    drag.moved = true;
+    const origin = boardEl.querySelector<HTMLElement>(`[data-square="${drag.from}"]`);
+    const pieceImage = origin?.querySelector<HTMLImageElement>("img");
+    if (!origin || !pieceImage) {
+      clearBoardDrag();
+      return;
+    }
+    origin.classList.add("drag-origin");
+    for (const move of drag.moves) {
+      boardEl.querySelector(`[data-square="${move.slice(2, 4)}"]`)?.classList.add("drag-legal");
+    }
+    drag.ghost = pieceImage.cloneNode() as HTMLImageElement;
+    drag.ghost.className = "board-drag-ghost";
+    drag.ghost.setAttribute("aria-hidden", "true");
+    drag.ghost.style.width = `${origin.getBoundingClientRect().width * 0.88}px`;
+    drag.ghost.style.height = `${origin.getBoundingClientRect().height * 0.88}px`;
+    document.body.append(drag.ghost);
+  }
+
+  event.preventDefault();
+  if (drag.ghost) {
+    drag.ghost.style.left = `${event.clientX}px`;
+    drag.ghost.style.top = `${event.clientY}px`;
+  }
+}
+
+function finishBoardPointer(event: PointerEvent, cancelled = false): void {
+  const drag = boardDrag;
+  if (!drag || drag.pointerId !== event.pointerId) return;
+  const moved = drag.moved;
+  const from = drag.from;
+  const destination = moved ? boardSquareAt(event.clientX, event.clientY)?.dataset.square : undefined;
+  const legalMove = destination
+    ? drag.moves.find((move) => move.slice(2, 4) === destination)
+    : undefined;
+
+  clearBoardDrag();
+  if (!moved) return;
+
+  event.preventDefault();
+  suppressBoardClick = true;
+  if (suppressBoardClickTimer) clearTimeout(suppressBoardClickTimer);
+  suppressBoardClickTimer = setTimeout(() => {
+    suppressBoardClick = false;
+    suppressBoardClickTimer = null;
+  }, 350);
+
+  if (cancelled) return;
+  if (!legalMove || !destination) {
+    handleSquareClick(from);
+    return;
+  }
+
+  const promotionMoves = drag.moves.filter(
+    (move) => move.slice(2, 4) === destination && move.length === 5,
+  );
+  if (promotionMoves.length > 0) {
+    promotionTarget = { from, to: destination };
+    promotionModal.hidden = false;
+    return;
+  }
+  commitMove(legalMove.slice(0, 4));
+}
+
 boardEl.addEventListener("click", (event) => {
+  if (suppressBoardClick) {
+    suppressBoardClick = false;
+    if (suppressBoardClickTimer) clearTimeout(suppressBoardClickTimer);
+    suppressBoardClickTimer = null;
+    return;
+  }
   const squareEl = (event.target as HTMLElement).closest<HTMLElement>("[data-square]");
   if (squareEl?.dataset.square) handleSquareClick(squareEl.dataset.square);
 });
+boardEl.addEventListener("pointerdown", onBoardPointerDown);
+window.addEventListener("pointermove", onBoardPointerMove, { passive: false });
+window.addEventListener("pointerup", (event) => finishBoardPointer(event));
+window.addEventListener("pointercancel", (event) => finishBoardPointer(event, true));
 
 moveListEl.addEventListener("click", (event) => {
   const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-ply]");
@@ -2791,6 +2937,11 @@ settingWakeLock.addEventListener("change", () => {
 settingMoveSounds.checked = moveSoundsEnabled();
 settingMoveSounds.addEventListener("change", () => {
   setMoveSoundsEnabled(settingMoveSounds.checked);
+});
+btnTestMoveSound.addEventListener("click", () => {
+  prepareMoveSound();
+  playMoveSound();
+  window.setTimeout(() => playMoveSound(true), 160);
 });
 reviewFirst.addEventListener("click", () => reviewNavigate("first"));
 reviewPrev.addEventListener("click", () => reviewNavigate("prev"));

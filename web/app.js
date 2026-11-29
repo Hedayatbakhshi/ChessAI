@@ -7076,6 +7076,7 @@
       "\u0633\u06CC\u0633\u062A\u0645": "System",
       "\u0631\u0648\u0634\u0646 \u0645\u0627\u0646\u062F\u0646 \u0635\u0641\u062D\u0647 \u0647\u0646\u06AF\u0627\u0645 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC": "Keep the screen awake during game analysis",
       "\u0635\u062F\u0627\u06CC \u062D\u0631\u06A9\u062A \u0645\u0647\u0631\u0647\u200C\u0647\u0627": "Piece move sounds",
+      "\u0622\u0632\u0645\u0627\u06CC\u0634 \u0635\u062F\u0627": "Test sound",
       "\u062F\u0631 \u062D\u0627\u0644 \u0628\u0631\u0631\u0633\u06CC\u2026": "Checking\u2026",
       "\u0628\u0627\u0632\u06CC \u0628\u0627 \u0645\u0648\u062A\u0648\u0631": "Play against the engine",
       "\u062D\u0627\u0644\u062A \u0628\u0627\u0632\u06CC \u0628\u0627 \u0642\u062F\u0631\u062A \u0645\u0633\u062A\u0642\u0644": "Play mode with independent strength",
@@ -7510,6 +7511,7 @@
 
   // web/moveSound.ts
   var SOUND_KEY = "chessai.moveSounds";
+  var SOUND_VOLUME = 0.82;
   function storedPreference() {
     try {
       return localStorage.getItem(SOUND_KEY) !== "off";
@@ -7518,25 +7520,32 @@
     }
   }
   var enabled = storedPreference();
-  var context = null;
-  var noiseBuffer = null;
+  var moveAudio = null;
+  var captureAudio = null;
+  function getSounds() {
+    if (typeof window === "undefined" || typeof Audio === "undefined") return null;
+    if (!moveAudio) {
+      moveAudio = new Audio("/assets/sounds/move.mp3");
+      moveAudio.preload = "auto";
+      moveAudio.volume = SOUND_VOLUME;
+    }
+    if (!captureAudio) {
+      captureAudio = new Audio("/assets/sounds/capture.mp3");
+      captureAudio.preload = "auto";
+      captureAudio.volume = SOUND_VOLUME;
+    }
+    return [moveAudio, captureAudio];
+  }
   function moveSoundsEnabled() {
     return enabled;
   }
-  function audioContext() {
-    if (context) return context;
-    if (typeof window === "undefined" || !window.AudioContext) return null;
-    try {
-      context = new window.AudioContext();
-      return context;
-    } catch (e2) {
-      return null;
-    }
-  }
-  function unlockMoveSound() {
+  function prepareMoveSound() {
     if (!enabled) return;
-    const audio = audioContext();
-    if (audio && audio.state !== "running") void audio.resume().catch(() => void 0);
+    const sounds = getSounds();
+    if (!sounds) return;
+    for (const sound of sounds) {
+      sound.load();
+    }
   }
   function setMoveSoundsEnabled(value) {
     enabled = value;
@@ -7544,52 +7553,25 @@
       localStorage.setItem(SOUND_KEY, value ? "on" : "off");
     } catch (e2) {
     }
-    if (value) unlockMoveSound();
+    if (value) prepareMoveSound();
   }
   function playMoveSound(capture = false) {
     if (!enabled) return;
-    const audio = audioContext();
-    if (!audio) return;
-    if (audio.state !== "running") void audio.resume().catch(() => void 0);
-    const now = audio.currentTime;
-    if (!noiseBuffer) {
-      noiseBuffer = audio.createBuffer(1, Math.floor(audio.sampleRate * 0.08), audio.sampleRate);
-      const samples = noiseBuffer.getChannelData(0);
-      for (let index = 0; index < samples.length; index++) {
-        samples[index] = (Math.random() * 2 - 1) * (1 - index / samples.length);
-      }
+    const sounds = getSounds();
+    if (!sounds) return;
+    const sound = capture ? sounds[1] : sounds[0];
+    try {
+      sound.pause();
+      sound.currentTime = 0;
+      sound.volume = SOUND_VOLUME;
+      void sound.play().catch(() => void 0);
+    } catch (e2) {
     }
-    const noise = audio.createBufferSource();
-    const filter = audio.createBiquadFilter();
-    const noiseGain = audio.createGain();
-    noise.buffer = noiseBuffer;
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(capture ? 1450 : 2300, now);
-    noiseGain.gain.setValueAtTime(1e-4, now);
-    noiseGain.gain.exponentialRampToValueAtTime(capture ? 0.2 : 0.14, now + 4e-3);
-    noiseGain.gain.exponentialRampToValueAtTime(1e-4, now + (capture ? 0.075 : 0.045));
-    noise.connect(filter);
-    filter.connect(noiseGain);
-    noiseGain.connect(audio.destination);
-    noise.start(now);
-    noise.stop(now + 0.08);
-    const knock = audio.createOscillator();
-    const knockGain = audio.createGain();
-    knock.type = "triangle";
-    knock.frequency.setValueAtTime(capture ? 145 : 205, now);
-    knock.frequency.exponentialRampToValueAtTime(capture ? 72 : 105, now + 0.065);
-    knockGain.gain.setValueAtTime(1e-4, now);
-    knockGain.gain.exponentialRampToValueAtTime(capture ? 0.16 : 0.11, now + 3e-3);
-    knockGain.gain.exponentialRampToValueAtTime(1e-4, now + 0.075);
-    knock.connect(knockGain);
-    knockGain.connect(audio.destination);
-    knock.start(now);
-    knock.stop(now + 0.08);
   }
   if (typeof window !== "undefined") {
-    window.addEventListener("pointerdown", unlockMoveSound, { passive: true });
-    window.addEventListener("touchstart", unlockMoveSound, { passive: true });
-    window.addEventListener("keydown", unlockMoveSound);
+    window.addEventListener("pointerdown", prepareMoveSound, { passive: true });
+    window.addEventListener("touchstart", prepareMoveSound, { passive: true });
+    window.addEventListener("keydown", prepareMoveSound);
   }
 
   // web/boardPattern.ts
@@ -7913,6 +7895,7 @@
   var toolbarEl = el("toolbar");
   var settingWakeLock = el("setting-wake-lock");
   var settingMoveSounds = el("setting-move-sounds");
+  var btnTestMoveSound = el("btn-test-move-sound");
   var wakeLockStatus = el("wake-lock-status");
   var settingPlayEnabled = el("setting-play-enabled");
   var settingPlayMode = el("setting-play-mode");
@@ -9815,10 +9798,127 @@
       void requestAnalysis();
     }
   }
+  var boardDrag = null;
+  var suppressBoardClick = false;
+  var suppressBoardClickTimer = null;
+  function dragGame() {
+    if (boardSession.previewFen || clockWinner || activeGameId && !playEnabled) return null;
+    if (playEnabled) {
+      if (!playGame || playMode === "ai" && playGame.snapshot().turn !== playHumanColor) return null;
+      if (playBusy && playAutoApply) return null;
+      return playGame;
+    }
+    return game;
+  }
+  function clearBoardDrag() {
+    if (boardDrag == null ? void 0 : boardDrag.ghost) boardDrag.ghost.remove();
+    boardEl.querySelectorAll(".drag-origin, .drag-legal").forEach((square) => {
+      square.classList.remove("drag-origin", "drag-legal");
+    });
+    boardDrag = null;
+  }
+  function boardSquareAt(x2, y2) {
+    var _a, _b;
+    return (_b = (_a = document.elementFromPoint(x2, y2)) == null ? void 0 : _a.closest("[data-square]")) != null ? _b : null;
+  }
+  function onBoardPointerDown(event) {
+    if (event.button !== 0 || boardDrag) return;
+    const square = event.target.closest("[data-square]");
+    const from = square == null ? void 0 : square.dataset.square;
+    if (!square || !from) return;
+    const activeGame = dragGame();
+    if (!activeGame) return;
+    const piece = pieceAt(activeGame.getBoard(), from);
+    const snapshot = activeGame.snapshot();
+    if (!piece || piece.color !== snapshot.turn) return;
+    const moves = activeGame.getLegalMoves(from);
+    if (moves.length === 0) return;
+    boardDrag = {
+      pointerId: event.pointerId,
+      from,
+      startX: event.clientX,
+      startY: event.clientY,
+      moves,
+      ghost: null,
+      moved: false
+    };
+  }
+  function onBoardPointerMove(event) {
+    var _a;
+    const drag = boardDrag;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 7) return;
+    if (!drag.moved) {
+      drag.moved = true;
+      const origin = boardEl.querySelector('[data-square="'.concat(drag.from, '"]'));
+      const pieceImage = origin == null ? void 0 : origin.querySelector("img");
+      if (!origin || !pieceImage) {
+        clearBoardDrag();
+        return;
+      }
+      origin.classList.add("drag-origin");
+      for (const move of drag.moves) {
+        (_a = boardEl.querySelector('[data-square="'.concat(move.slice(2, 4), '"]'))) == null ? void 0 : _a.classList.add("drag-legal");
+      }
+      drag.ghost = pieceImage.cloneNode();
+      drag.ghost.className = "board-drag-ghost";
+      drag.ghost.setAttribute("aria-hidden", "true");
+      drag.ghost.style.width = "".concat(origin.getBoundingClientRect().width * 0.88, "px");
+      drag.ghost.style.height = "".concat(origin.getBoundingClientRect().height * 0.88, "px");
+      document.body.append(drag.ghost);
+    }
+    event.preventDefault();
+    if (drag.ghost) {
+      drag.ghost.style.left = "".concat(event.clientX, "px");
+      drag.ghost.style.top = "".concat(event.clientY, "px");
+    }
+  }
+  function finishBoardPointer(event, cancelled = false) {
+    var _a;
+    const drag = boardDrag;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const moved = drag.moved;
+    const from = drag.from;
+    const destination = moved ? (_a = boardSquareAt(event.clientX, event.clientY)) == null ? void 0 : _a.dataset.square : void 0;
+    const legalMove = destination ? drag.moves.find((move) => move.slice(2, 4) === destination) : void 0;
+    clearBoardDrag();
+    if (!moved) return;
+    event.preventDefault();
+    suppressBoardClick = true;
+    if (suppressBoardClickTimer) clearTimeout(suppressBoardClickTimer);
+    suppressBoardClickTimer = setTimeout(() => {
+      suppressBoardClick = false;
+      suppressBoardClickTimer = null;
+    }, 350);
+    if (cancelled) return;
+    if (!legalMove || !destination) {
+      handleSquareClick(from);
+      return;
+    }
+    const promotionMoves = drag.moves.filter(
+      (move) => move.slice(2, 4) === destination && move.length === 5
+    );
+    if (promotionMoves.length > 0) {
+      promotionTarget = { from, to: destination };
+      promotionModal.hidden = false;
+      return;
+    }
+    commitMove(legalMove.slice(0, 4));
+  }
   boardEl.addEventListener("click", (event) => {
+    if (suppressBoardClick) {
+      suppressBoardClick = false;
+      if (suppressBoardClickTimer) clearTimeout(suppressBoardClickTimer);
+      suppressBoardClickTimer = null;
+      return;
+    }
     const squareEl = event.target.closest("[data-square]");
     if (squareEl == null ? void 0 : squareEl.dataset.square) handleSquareClick(squareEl.dataset.square);
   });
+  boardEl.addEventListener("pointerdown", onBoardPointerDown);
+  window.addEventListener("pointermove", onBoardPointerMove, { passive: false });
+  window.addEventListener("pointerup", (event) => finishBoardPointer(event));
+  window.addEventListener("pointercancel", (event) => finishBoardPointer(event, true));
   moveListEl.addEventListener("click", (event) => {
     const button = event.target.closest("[data-ply]");
     if (!button) return;
@@ -10039,6 +10139,11 @@
   settingMoveSounds.checked = moveSoundsEnabled();
   settingMoveSounds.addEventListener("change", () => {
     setMoveSoundsEnabled(settingMoveSounds.checked);
+  });
+  btnTestMoveSound.addEventListener("click", () => {
+    prepareMoveSound();
+    playMoveSound();
+    window.setTimeout(() => playMoveSound(true), 160);
   });
   reviewFirst.addEventListener("click", () => reviewNavigate("first"));
   reviewPrev.addEventListener("click", () => reviewNavigate("prev"));

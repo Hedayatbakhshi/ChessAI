@@ -93,6 +93,7 @@ const STATIC_EN: Record<string, string> = Object.fromEntries(
     "سیستم": "System",
     "روشن ماندن صفحه هنگام تحلیل بازی": "Keep the screen awake during game analysis",
     "صدای حرکت مهره‌ها": "Piece move sounds",
+    "آزمایش صدا": "Test sound",
     "در حال بررسی…": "Checking…",
     "بازی با موتور": "Play against the engine",
     "حالت بازی با قدرت مستقل": "Play mode with independent strength",
