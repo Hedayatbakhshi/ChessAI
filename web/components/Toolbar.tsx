@@ -9,8 +9,8 @@ export type ToolbarActions = {
   last: () => void;
   toggleClock: () => void;
   toggleArrows: () => void;
-  toggleAnalysis: () => void;
-  toggleHistory: () => void;
+  openAnalysis: () => void;
+  openHistory: () => void;
 };
 
 export function Toolbar({ view, actions }: { view: ToolbarView; actions: ToolbarActions }) {
@@ -119,10 +119,10 @@ export function Toolbar({ view, actions }: { view: ToolbarView; actions: Toolbar
         <button
           id="btn-analysis"
           type="button"
-          title="نمایش یا مخفی کردن تحلیل"
-          aria-pressed={String(view.showAnalysis)}
-          class={view.showAnalysis ? "on" : ""}
-          onClick={actions.toggleAnalysis}
+          title="نمایش پنل تحلیل"
+          aria-pressed={String(view.analysisActive)}
+          class={view.analysisActive ? "on" : ""}
+          onClick={actions.openAnalysis}
         >
           <span class="toolbar-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24">
@@ -134,10 +134,10 @@ export function Toolbar({ view, actions }: { view: ToolbarView; actions: Toolbar
         <button
           id="btn-history"
           type="button"
-          title="نمایش یا مخفی کردن تاریخچه"
-          aria-pressed={String(view.showHistory)}
-          class={view.showHistory ? "on" : ""}
-          onClick={actions.toggleHistory}
+          title="نمایش پنل حرکت‌ها"
+          aria-pressed={String(view.historyActive)}
+          class={view.historyActive ? "on" : ""}
+          onClick={actions.openHistory}
         >
           <span class="toolbar-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24">

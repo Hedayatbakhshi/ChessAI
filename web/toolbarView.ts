@@ -8,8 +8,8 @@ export type ToolbarView = {
   clockIcon: string;
   clockAction: string;
   showArrows: boolean;
-  showAnalysis: boolean;
-  showHistory: boolean;
+  analysisActive: boolean;
+  historyActive: boolean;
 };
 
 export function toolbarView(input: {
@@ -25,8 +25,8 @@ export function toolbarView(input: {
   clockRunning: boolean;
   paused: boolean;
   showArrows: boolean;
-  showAnalysis: boolean;
-  showHistory: boolean;
+  analysisActive: boolean;
+  historyActive: boolean;
 }): ToolbarView {
   const nav = navigationDisabled({
     cursor: input.cursor,
@@ -46,7 +46,7 @@ export function toolbarView(input: {
     clockIcon: clockRunning ? "⏸" : "▶",
     clockAction: clockDisabled ? "غیرفعال" : clockRunning ? "توقف" : "ادامه",
     showArrows: input.showArrows,
-    showAnalysis: input.showAnalysis,
-    showHistory: input.showHistory,
+    analysisActive: input.analysisActive,
+    historyActive: input.historyActive,
   };
 }

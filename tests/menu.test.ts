@@ -49,7 +49,7 @@ test("menu connects directly to existing play and analysis modes", () => {
   expect(app).toContain("if (playEnabled) void exitPlayMode()");
   expect(app).toContain('if (item === "play")');
   expect(app).toContain("void enterPlayMode()");
-  expect(app).toContain('el<HTMLElement>("settings-panel").scrollIntoView');
+  expect(app).toContain('selectSideTab("settings", true)');
   expect(bundle).toContain('[data-menu-item]');
 });
 

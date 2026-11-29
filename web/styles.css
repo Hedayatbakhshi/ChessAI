@@ -820,6 +820,55 @@ body[data-skin="wooden"] .square {
 .toolbar button:disabled { opacity: .34; cursor: default; }
 
 /* --------------------------------------------------------------------------
+   Sidebar tabs: one workspace, never a stack of panels
+   -------------------------------------------------------------------------- */
+
+.side-tabs {
+  position: sticky;
+  top: 8px;
+  z-index: 7;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background: rgba(13, 16, 21, .94);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-soft);
+}
+.side-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 4px 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+}
+.side-tab-icon {
+  font-size: 15px;
+  line-height: 1;
+  color: var(--muted-2);
+}
+.side-tab.active {
+  color: var(--text);
+  background: rgba(226, 178, 99, .12);
+  border-color: rgba(226, 178, 99, .26);
+}
+.side-tab.active .side-tab-icon { color: var(--accent); }
+.side-tab:not(:disabled):hover {
+  background: rgba(255, 255, 255, .04);
+  border-color: var(--line-strong);
+}
+
+/* --------------------------------------------------------------------------
    Panels
    -------------------------------------------------------------------------- */
 
@@ -1718,9 +1767,6 @@ body[data-skin="wooden"] .preview-square.dark { background: #5b311e; }
    Utilities, scrollbars, motion
    -------------------------------------------------------------------------- */
 
-.hide-analysis .analysis-panel,
-.hide-history .history-panel { display: none; }
-
 #settings-panel { scroll-margin-top: 12px; }
 
 * {
@@ -1807,6 +1853,8 @@ body[data-skin="wooden"] .preview-square.dark { background: #5b311e; }
 
   .board-column > * + *,
   .side-column > * + * { margin-top: 10px; }
+  .side-tabs { top: 4px; gap: 3px; padding: 3px; border-radius: 12px; }
+  .side-tab { min-height: 44px; }
   .player { min-height: 54px; padding: 8px 11px; border-radius: 12px; }
   .avatar { width: 34px; height: 34px; font-size: 21px; border-radius: 10px; }
   .player-info strong { font-size: 14px; }

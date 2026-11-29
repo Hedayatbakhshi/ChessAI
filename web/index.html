@@ -111,8 +111,10 @@
       </nav>
     </section>
 
-    <aside class="side-column">
-      <section class="panel analysis-panel">
+    <aside id="side-column" class="side-column">
+      <div id="side-tabs" class="side-tabs" role="tablist" aria-label="پنل‌های کنار تخته"></div>
+
+      <section id="analysis-panel" class="panel analysis-panel" role="tabpanel" aria-labelledby="side-tab-analysis">
         <div class="panel-head">
           <h2><span class="panel-icon" aria-hidden="true">♞</span>تحلیل موتور</h2>
           <span class="panel-sub">MultiPV · 3 خط برتر</span>
@@ -121,7 +123,7 @@
         <div id="analysis-body" class="analysis-body"></div>
       </section>
 
-      <section id="history-panel" class="panel history-panel">
+      <section id="history-panel" class="panel history-panel" role="tabpanel" aria-labelledby="side-tab-history" hidden>
         <div class="panel-head">
           <h2><span class="panel-icon" aria-hidden="true">☰</span>تاریخچه حرکتها</h2>
           <span class="panel-sub">برای مشاهده موقعیت کلیک کنید</span>
@@ -129,7 +131,7 @@
         <div id="move-list" class="move-list"></div>
       </section>
 
-      <section id="game-analysis-panel" class="panel game-analysis-panel">
+      <section id="game-analysis-panel" class="panel game-analysis-panel" role="tabpanel" aria-labelledby="side-tab-review" hidden>
         <div class="panel-head">
           <h2><span class="panel-icon" aria-hidden="true">◔</span>تحلیل بازی</h2>
           <span class="panel-sub">Stockfish · MultiPV=1</span>
@@ -155,7 +157,7 @@
         <div id="game-analysis-moves" class="game-analysis-moves"></div>
       </section>
 
-      <section id="saved-panel" class="panel saved-panel">
+      <section id="saved-panel" class="panel saved-panel" role="tabpanel" aria-labelledby="side-tab-saved" hidden>
         <div class="panel-head">
           <h2><span class="panel-icon" aria-hidden="true">▤</span>بازی‌های ذخیره‌شده</h2>
           <span class="panel-sub" id="saved-count">0 بازی</span>
@@ -169,7 +171,7 @@
         <div id="saved-list" class="saved-list"></div>
       </section>
 
-      <section id="settings-panel" class="panel settings-panel">
+      <section id="settings-panel" class="panel settings-panel" role="tabpanel" aria-labelledby="side-tab-settings" hidden>
         <div class="panel-head">
           <h2><span class="panel-icon" aria-hidden="true">⚙</span>تنظیمات</h2>
           <span class="panel-sub">جهت صفحه</span>

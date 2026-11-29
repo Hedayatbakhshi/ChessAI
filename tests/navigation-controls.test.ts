@@ -431,6 +431,17 @@ test(
     expect(ui.get("board-column").classList.contains("flipped")).toBe(true); // game A orientation again
     expect(ui.reviewInfo()).toContain(fa("حرکت 8 از 8"));
 
+    // Opening a saved game moves the sidebar to its move history, and the
+    // tabs switch one pane at a time instead of stacking every panel.
+    expect(ui.get("history-panel").hidden).toBe(false);
+    expect(ui.get("analysis-panel").hidden).toBe(true);
+    ui.get("side-tab-analysis").click();
+    expect(ui.get("analysis-panel").hidden).toBe(false);
+    expect(ui.get("history-panel").hidden).toBe(true);
+    expect(ui.get("btn-analysis").getAttribute("aria-pressed")).toBe("true");
+    ui.get("side-tab-history").click();
+    expect(ui.get("history-panel").hidden).toBe(false);
+
     // Phase 2 renderers are live in the production bundle.
     expect(ui.get("status").innerHTML).toContain("نوبت");
     expect(ui.get("eval-label").innerHTML).toBe("—");

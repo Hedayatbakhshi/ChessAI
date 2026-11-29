@@ -22,8 +22,8 @@ const base = {
   clockRunning: true,
   paused: false,
   showArrows: true,
-  showAnalysis: true,
-  showHistory: true,
+  analysisActive: true,
+  historyActive: false,
 };
 
 function view(overrides: Partial<Parameters<typeof toolbarView>[0]> = {}): ToolbarView {
@@ -42,8 +42,8 @@ function actions() {
       last: () => calls.push("last"),
       toggleClock: () => calls.push("clock"),
       toggleArrows: () => calls.push("arrows"),
-      toggleAnalysis: () => calls.push("analysis"),
-      toggleHistory: () => calls.push("history"),
+      openAnalysis: () => calls.push("analysis"),
+      openHistory: () => calls.push("history"),
     },
   };
 }
@@ -90,6 +90,22 @@ test("the clock label distinguishes pause, running and a frozen clock", () => {
   });
   // A frozen view must never offer "Resume" for a merely paused clock.
   expect(view({ clockRunning: true, clockWinner: true }).clockRunning).toBe(false);
+});
+
+test("the analysis and history buttons reflect the active sidebar pane", () => {
+  const { container, rerender } = render(
+    <Toolbar view={view({ analysisActive: true, historyActive: false })} actions={actions().value} />,
+  );
+
+  expect(container.querySelector("#btn-analysis")?.getAttribute("aria-pressed")).toBe("true");
+  expect(container.querySelector("#btn-analysis")?.classList.contains("on")).toBe(true);
+  expect(container.querySelector("#btn-history")?.getAttribute("aria-pressed")).toBe("false");
+
+  rerender(
+    <Toolbar view={view({ analysisActive: false, historyActive: true })} actions={actions().value} />,
+  );
+  expect(container.querySelector("#btn-analysis")?.getAttribute("aria-pressed")).toBe("false");
+  expect(container.querySelector("#btn-history")?.getAttribute("aria-pressed")).toBe("true");
 });
 
 test("the toolbar renders disabled state and pressed toggles", () => {

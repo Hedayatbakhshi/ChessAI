@@ -73,6 +73,7 @@ import { Board, type BoardArrow } from "./components/Board";
 import { EvalBar } from "./components/EvalBar";
 import { MoveList } from "./components/MoveList";
 import { PlayerBar } from "./components/PlayerBar";
+import { SideTabs } from "./components/SideTabs";
 import { StatusLine } from "./components/StatusLine";
 import { Toolbar } from "./components/Toolbar";
 import { isLightSquare } from "./boardPattern";
@@ -87,6 +88,7 @@ import {
 import { moveListRows } from "./moveListView";
 import { PIECE_LABELS } from "./pieceLabels";
 import { QUALITY_LABELS, qualityClass } from "./quality";
+import { SIDE_PANEL_IDS, type SideTab } from "./sideTabs";
 import { statusView } from "./statusView";
 import { toolbarView } from "./toolbarView";
 import { boardViewModel, displayBoard, pieceAt } from "./boardViewModel";
@@ -126,6 +128,8 @@ const el = <T extends HTMLElement = HTMLElement>(id: string): T =>
 
 const boardEl = el<HTMLDivElement>("board");
 const boardColumn = el<HTMLElement>("board-column");
+const sideColumn = el<HTMLElement>("side-column");
+const sideTabsEl = el<HTMLElement>("side-tabs");
 const statusEl = el<HTMLDivElement>("status");
 const engineBadge = el<HTMLDivElement>("engine-badge");
 const btnMenu = el<HTMLButtonElement>("btn-menu");
@@ -198,11 +202,42 @@ const gameAnalysisCurrent = el<HTMLDivElement>("game-analysis-current");
 const gameAnalysisMoves = el<HTMLDivElement>("game-analysis-moves");
 
 const boardSession = createBoardSession();
+
+/** Switch the sidebar to one pane; the old stack of six panels is gone. */
+function applySideTab(tab: SideTab): void {
+  activeSideTab = tab;
+  for (const [id, panelId] of Object.entries(SIDE_PANEL_IDS) as [SideTab, string][]) {
+    const panel = document.getElementById(panelId);
+    if (panel) panel.hidden = id !== tab;
+  }
+  render(
+    h(SideTabs, {
+      active: activeSideTab,
+      onSelect: (next) => selectSideTab(next),
+    }),
+    sideTabsEl,
+  );
+}
+
+/** On phones the sidebar sits below the board; bring it into view on request. */
+function focusSidePanel(): void {
+  try {
+    if (!window.matchMedia("(max-width: 960px)").matches) return;
+    sideColumn.scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch {
+    // Harness or older WebView without matchMedia.
+  }
+}
+
+function selectSideTab(tab: SideTab, scroll = false): void {
+  applySideTab(tab);
+  if (scroll) focusSidePanel();
+  renderAll();
+}
 let analysis: AnalysisState = null;
 let analyzing = false;
 let showArrows = true;
-let showAnalysis = true;
-let showHistory = true;
+let activeSideTab: SideTab = "analysis";
 let requestSeq = 0;
 let analysisController: AbortController | null = null;
 let promotionTarget: { from: string; to: string } | null = null;
@@ -890,7 +925,6 @@ function renderEval(snapshot: GameSnapshot): void {
 
 function renderAnalysis(snapshot: GameSnapshot): void {
   renderEval(snapshot);
-  if (!showAnalysis) return;
 
   if (analyzing) {
     analysisBody.innerHTML = `<div class="analyzing"><span class="spinner"></span> در حال تحلیل با Stockfish…</div>`;
@@ -1090,8 +1124,8 @@ function renderToolbar(snapshot: GameSnapshot): void {
     clockRunning: clock.running,
     paused: clockPausedByUser,
     showArrows,
-    showAnalysis,
-    showHistory,
+    analysisActive: activeSideTab === "analysis",
+    historyActive: activeSideTab === "history",
   });
   // The review bar shares the same authoritative navigation state.
   reviewFirst.disabled = view.nav.first;
@@ -1123,14 +1157,8 @@ function renderToolbar(snapshot: GameSnapshot): void {
           showArrows = !showArrows;
           renderAll();
         },
-        toggleAnalysis: () => {
-          showAnalysis = !showAnalysis;
-          renderAll();
-        },
-        toggleHistory: () => {
-          showHistory = !showHistory;
-          renderAll();
-        },
+        openAnalysis: () => selectSideTab("analysis", true),
+        openHistory: () => selectSideTab("history", true),
       },
     }),
     toolbarEl,
@@ -1225,8 +1253,6 @@ function renderAll(): void {
   renderSavedList();
   applyBoardOrientation();
   renderTargetFocus();
-  document.body.classList.toggle("hide-analysis", !showAnalysis);
-  document.body.classList.toggle("hide-history", !showHistory);
   previewBar.hidden = !boardSession.previewFen;
   if (boardSession.previewFen) previewText.textContent = boardSession.previewTitle;
   reviewBar.hidden = !activeGameId;
@@ -1570,6 +1596,7 @@ function leaveReview(): void {
   resetGameAnalysis();
   clearSelection();
   exitPreview();
+  applySideTab("analysis");
   renderAll();
   void requestAnalysis();
 }
@@ -1586,6 +1613,7 @@ function startNewGame(config: ClockConfig = preferredClockConfig): void {
   resetGameAnalysis();
   clearSelection();
   exitPreview();
+  applySideTab("analysis");
   renderAll();
   void requestAnalysis();
 }
@@ -1637,6 +1665,7 @@ async function openSavedGame(id: string): Promise<void> {
       : "*";
     clearSelection();
     exitPreview();
+    applySideTab("history");
     renderAll();
     void requestAnalysis();
     void loadCachedGameAnalysis(record.id);
@@ -1738,6 +1767,7 @@ function openImportedPayload(payload: PgnPayload): void {
     : "*";
   clearSelection();
   exitPreview();
+  applySideTab("analysis");
   renderAll();
   void requestAnalysis();
 }
@@ -2007,8 +2037,6 @@ function renderPlayAll(): void {
   btnPlayStop.disabled = !playBusy;
   previewBar.hidden = true;
   reviewBar.hidden = true;
-  document.body.classList.toggle("hide-analysis", !showAnalysis);
-  document.body.classList.toggle("hide-history", !showHistory);
 }
 
 function stopPlayPolling(): void {
@@ -2177,6 +2205,7 @@ function activatePlayGame(
   applyPlayerColor(orientation, gameId === null);
   clearSelection();
   persistPlayEnabled(true);
+  applySideTab("history");
   renderAll();
   // In PvE, Stockfish moves first when the human plays Black.
   void startPlaySearch(
@@ -2210,6 +2239,7 @@ async function exitPlayMode(): Promise<void> {
   clockPausedByUser = clockPausedBeforePlay;
   persistPlayEnabled(false);
   clearSelection();
+  applySideTab("analysis");
   renderAll();
   void requestAnalysis();
 }
@@ -2393,14 +2423,12 @@ appMenu.querySelectorAll<HTMLButtonElement>("[data-menu-item]").forEach((button)
     if (item === "analysis") {
       if (playEnabled) void exitPlayMode();
       else if (activeGameId) leaveReview();
+      else selectSideTab("analysis");
     } else if (item === "play") {
       if (activeGameId) leaveReview();
       if (!playEnabled) void enterPlayMode();
     } else if (item === "settings") {
-      el<HTMLElement>("settings-panel").scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+      selectSideTab("settings", true);
     }
     setMenuOpen(false);
   });
@@ -2710,6 +2738,7 @@ confirmModal.addEventListener("click", (event) => {
 updateTimeControlUi();
 applyBoardSkin();
 gameAnalysisModeSelect.value = gameAnalysisMode;
+applySideTab(activeSideTab);
 renderAll();
 initDiagnostics();
 startClockTicker();

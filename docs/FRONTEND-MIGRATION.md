@@ -1,6 +1,6 @@
 # Frontend modernization — corrected scope (as built)
 
-Status: Preact 10 owns the player bars, move list, status line, eval bar, toolbar and board; analysis, saved games, play mode and modals are still DOM.
+Status: Preact 10 owns the player bars, move list, status line, eval bar, toolbar, board and the sidebar tab bar; the panel contents, play mode and modals are still DOM.
 This document replaces the assumptions in the original modernization brief with
 facts from the current tree.
 
@@ -267,6 +267,15 @@ assertions for the board and toolbar now point at those components; a
 readability pass raised the 8.5–13px UI text to a 12–14px floor and the body
 to 16px.
 
+The sidebar is now one workspace instead of a six-panel stack.
+`web/components/SideTabs.tsx` renders five tabs (تحلیل، حرکت‌ها، مرور،
+بازی‌ها، تنظیمات) from `web/sideTabs.ts`; `app.ts` shows exactly one panel at a
+time. Analysis is the default, play mode and saved-game review open history,
+new/imported games return to analysis, and the menu's settings item selects the
+settings pane. The toolbar's analysis/history buttons now select panes rather
+than hide them, and no longer leave two "pressed" toggles pointing at hidden
+content.
+
 **Phase 3 — analysis and history panels (started).**
 Port `renderAnalysis`, `renderEval`, suggestion previews, move list and review
 markers. Keep analysis request sequencing in the controller/service layer.
@@ -311,12 +320,12 @@ real Android 8 WebView check.
 
 ## 10. Current result and next change
 
-Phase 1, Phase 2 and the first Phase 3 slice are green: `bun test` passes 298
-tests (266 original + 32 new) and `bun run build:web` still emits the Chrome 61
-bundle (`web/app.js` 342.3 KB). Player bars, move list, status, eval bar,
-toolbar and board render through Preact; the analysis panel, saved games, play
-mode and modals remain controller-owned. Host elements, classes, delegated
-clicks, `data-square` and the clock tick are unchanged.
+Phase 1, Phase 2 and the first Phase 3 slice are green: `bun test` passes 302
+tests (266 original + 36 new) and `bun run build:web` still emits the Chrome 61
+bundle (`web/app.js` 344.2 KB). Player bars, move list, status, eval bar,
+toolbar, board and the sidebar tabs render through Preact; the panel contents,
+play mode and modals remain controller-owned. Host elements, classes,
+delegated clicks, `data-square` and the clock tick are unchanged.
 
 Next: port the analysis panel to Preact, then the review bar and saved games,
 and add a clock store so player-bar renders no longer depend on the 200ms DOM

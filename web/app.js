@@ -7054,6 +7054,49 @@
     ] });
   }
 
+  // web/sideTabs.ts
+  var SIDE_TABS = [
+    { id: "analysis", label: "\u062A\u062D\u0644\u06CC\u0644", icon: "\u265E" },
+    { id: "history", label: "\u062D\u0631\u06A9\u062A\u200C\u0647\u0627", icon: "\u2630" },
+    { id: "review", label: "\u0645\u0631\u0648\u0631", icon: "\u25D4" },
+    { id: "saved", label: "\u0628\u0627\u0632\u06CC\u200C\u0647\u0627", icon: "\u25A4" },
+    { id: "settings", label: "\u062A\u0646\u0638\u06CC\u0645\u0627\u062A", icon: "\u2699" }
+  ];
+  var SIDE_PANEL_IDS = {
+    analysis: "analysis-panel",
+    history: "history-panel",
+    review: "game-analysis-panel",
+    saved: "saved-panel",
+    settings: "settings-panel"
+  };
+
+  // web/components/SideTabs.tsx
+  function SideTabs({
+    active,
+    onSelect
+  }) {
+    return /* @__PURE__ */ u2(S, { children: SIDE_TABS.map((tab) => {
+      const selected = tab.id === active;
+      return /* @__PURE__ */ u2(
+        "button",
+        {
+          type: "button",
+          role: "tab",
+          id: "side-tab-".concat(tab.id),
+          class: selected ? "side-tab active" : "side-tab",
+          "aria-selected": String(selected),
+          "aria-controls": SIDE_PANEL_IDS[tab.id],
+          tabIndex: selected ? 0 : -1,
+          onClick: () => onSelect(tab.id),
+          children: [
+            /* @__PURE__ */ u2("span", { class: "side-tab-icon", "aria-hidden": "true", children: tab.icon }),
+            /* @__PURE__ */ u2("span", { children: tab.label })
+          ]
+        }
+      );
+    }) });
+  }
+
   // web/components/StatusLine.tsx
   function StatusLine({ text }) {
     return /* @__PURE__ */ u2(S, { children: text });
@@ -7173,10 +7216,10 @@
           {
             id: "btn-analysis",
             type: "button",
-            title: "\u0646\u0645\u0627\u06CC\u0634 \u06CC\u0627 \u0645\u062E\u0641\u06CC \u06A9\u0631\u062F\u0646 \u062A\u062D\u0644\u06CC\u0644",
-            "aria-pressed": String(view.showAnalysis),
-            class: view.showAnalysis ? "on" : "",
-            onClick: actions.toggleAnalysis,
+            title: "\u0646\u0645\u0627\u06CC\u0634 \u067E\u0646\u0644 \u062A\u062D\u0644\u06CC\u0644",
+            "aria-pressed": String(view.analysisActive),
+            class: view.analysisActive ? "on" : "",
+            onClick: actions.openAnalysis,
             children: [
               /* @__PURE__ */ u2("span", { class: "toolbar-icon", "aria-hidden": "true", children: /* @__PURE__ */ u2("svg", { viewBox: "0 0 24 24", children: /* @__PURE__ */ u2("path", { d: "M5 19v-7M12 19V5M19 19v-5" }) }) }),
               /* @__PURE__ */ u2("small", { children: "\u062A\u062D\u0644\u06CC\u0644" })
@@ -7188,10 +7231,10 @@
           {
             id: "btn-history",
             type: "button",
-            title: "\u0646\u0645\u0627\u06CC\u0634 \u06CC\u0627 \u0645\u062E\u0641\u06CC \u06A9\u0631\u062F\u0646 \u062A\u0627\u0631\u06CC\u062E\u0686\u0647",
-            "aria-pressed": String(view.showHistory),
-            class: view.showHistory ? "on" : "",
-            onClick: actions.toggleHistory,
+            title: "\u0646\u0645\u0627\u06CC\u0634 \u067E\u0646\u0644 \u062D\u0631\u06A9\u062A\u200C\u0647\u0627",
+            "aria-pressed": String(view.historyActive),
+            class: view.historyActive ? "on" : "",
+            onClick: actions.openHistory,
             children: [
               /* @__PURE__ */ u2("span", { class: "toolbar-icon", "aria-hidden": "true", children: /* @__PURE__ */ u2("svg", { viewBox: "0 0 24 24", children: /* @__PURE__ */ u2("path", { d: "M9 6h10M9 12h10M9 18h10M4 6h.01M4 12h.01M4 18h.01" }) }) }),
               /* @__PURE__ */ u2("small", { children: "\u062A\u0627\u0631\u06CC\u062E\u0686\u0647" })
@@ -7338,8 +7381,8 @@
       clockIcon: clockRunning ? "\u23F8" : "\u25B6",
       clockAction: clockDisabled ? "\u063A\u06CC\u0631\u0641\u0639\u0627\u0644" : clockRunning ? "\u062A\u0648\u0642\u0641" : "\u0627\u062F\u0627\u0645\u0647",
       showArrows: input.showArrows,
-      showAnalysis: input.showAnalysis,
-      showHistory: input.showHistory
+      analysisActive: input.analysisActive,
+      historyActive: input.historyActive
     };
   }
 
@@ -7449,6 +7492,8 @@
   var el = (id) => document.getElementById(id);
   var boardEl = el("board");
   var boardColumn = el("board-column");
+  var sideColumn = el("side-column");
+  var sideTabsEl = el("side-tabs");
   var statusEl = el("status");
   var engineBadge = el("engine-badge");
   var btnMenu = el("btn-menu");
@@ -7520,11 +7565,36 @@
   var gameAnalysisCurrent = el("game-analysis-current");
   var gameAnalysisMoves = el("game-analysis-moves");
   var boardSession = createBoardSession();
+  function applySideTab(tab) {
+    activeSideTab = tab;
+    for (const [id, panelId] of Object.entries(SIDE_PANEL_IDS)) {
+      const panel = document.getElementById(panelId);
+      if (panel) panel.hidden = id !== tab;
+    }
+    R(
+      k(SideTabs, {
+        active: activeSideTab,
+        onSelect: (next) => selectSideTab(next)
+      }),
+      sideTabsEl
+    );
+  }
+  function focusSidePanel() {
+    try {
+      if (!window.matchMedia("(max-width: 960px)").matches) return;
+      sideColumn.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (e2) {
+    }
+  }
+  function selectSideTab(tab, scroll = false) {
+    applySideTab(tab);
+    if (scroll) focusSidePanel();
+    renderAll();
+  }
   var analysis = null;
   var analyzing = false;
   var showArrows = true;
-  var showAnalysis = true;
-  var showHistory = true;
+  var activeSideTab = "analysis";
   var requestSeq = 0;
   var analysisController = null;
   var promotionTarget = null;
@@ -8072,7 +8142,6 @@
   function renderAnalysis(snapshot) {
     var _a;
     renderEval(snapshot);
-    if (!showAnalysis) return;
     if (analyzing) {
       analysisBody.innerHTML = '<div class="analyzing"><span class="spinner"></span> \u062F\u0631 \u062D\u0627\u0644 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627 Stockfish\u2026</div>';
       return;
@@ -8201,8 +8270,8 @@
       clockRunning: clock.running,
       paused: clockPausedByUser,
       showArrows,
-      showAnalysis,
-      showHistory
+      analysisActive: activeSideTab === "analysis",
+      historyActive: activeSideTab === "history"
     });
     reviewFirst.disabled = view.nav.first;
     reviewPrev.disabled = view.nav.prev;
@@ -8230,14 +8299,8 @@
             showArrows = !showArrows;
             renderAll();
           },
-          toggleAnalysis: () => {
-            showAnalysis = !showAnalysis;
-            renderAll();
-          },
-          toggleHistory: () => {
-            showHistory = !showHistory;
-            renderAll();
-          }
+          openAnalysis: () => selectSideTab("analysis", true),
+          openHistory: () => selectSideTab("history", true)
         }
       }),
       toolbarEl
@@ -8305,8 +8368,6 @@
     renderSavedList();
     applyBoardOrientation();
     renderTargetFocus();
-    document.body.classList.toggle("hide-analysis", !showAnalysis);
-    document.body.classList.toggle("hide-history", !showHistory);
     previewBar.hidden = !boardSession.previewFen;
     if (boardSession.previewFen) previewText.textContent = boardSession.previewTitle;
     reviewBar.hidden = !activeGameId;
@@ -8594,6 +8655,7 @@
     resetGameAnalysis();
     clearSelection();
     exitPreview();
+    applySideTab("analysis");
     renderAll();
     void requestAnalysis();
   }
@@ -8609,6 +8671,7 @@
     resetGameAnalysis();
     clearSelection();
     exitPreview();
+    applySideTab("analysis");
     renderAll();
     void requestAnalysis();
   }
@@ -8651,6 +8714,7 @@
       saveResult.value = ["*", "1-0", "0-1", "1/2-1/2"].includes(record.result) ? record.result : "*";
       clearSelection();
       exitPreview();
+      applySideTab("history");
       renderAll();
       void requestAnalysis();
       void loadCachedGameAnalysis(record.id);
@@ -8736,6 +8800,7 @@
     saveResult.value = ["*", "1-0", "0-1", "1/2-1/2"].includes(payload.result) ? payload.result : "*";
     clearSelection();
     exitPreview();
+    applySideTab("analysis");
     renderAll();
     void requestAnalysis();
   }
@@ -8963,8 +9028,6 @@
     btnPlayStop.disabled = !playBusy;
     previewBar.hidden = true;
     reviewBar.hidden = true;
-    document.body.classList.toggle("hide-analysis", !showAnalysis);
-    document.body.classList.toggle("hide-history", !showHistory);
   }
   function stopPlayPolling() {
     if (playTimer !== null) {
@@ -9093,6 +9156,7 @@
     applyPlayerColor(orientation, gameId === null);
     clearSelection();
     persistPlayEnabled(true);
+    applySideTab("history");
     renderAll();
     void startPlaySearch(
       playMode === "ai" && source.snapshot().turn !== playHumanColor
@@ -9122,6 +9186,7 @@
     clockPausedByUser = clockPausedBeforePlay;
     persistPlayEnabled(false);
     clearSelection();
+    applySideTab("analysis");
     renderAll();
     void requestAnalysis();
   }
@@ -9285,14 +9350,12 @@
       if (item === "analysis") {
         if (playEnabled) void exitPlayMode();
         else if (activeGameId) leaveReview();
+        else selectSideTab("analysis");
       } else if (item === "play") {
         if (activeGameId) leaveReview();
         if (!playEnabled) void enterPlayMode();
       } else if (item === "settings") {
-        el("settings-panel").scrollIntoView({
-          behavior: "smooth",
-          block: "start"
-        });
+        selectSideTab("settings", true);
       }
       setMenuOpen(false);
     });
@@ -9590,6 +9653,7 @@
   updateTimeControlUi();
   applyBoardSkin();
   gameAnalysisModeSelect.value = gameAnalysisMode;
+  applySideTab(activeSideTab);
   renderAll();
   initDiagnostics();
   startClockTicker();
