@@ -11,7 +11,7 @@ browser, in Termux, or in an Android WebView.
 
 ![Chess AI Analyzer — live MultiPV analysis with board arrows](./screenshots/desktop-analysis.png)
 
-🌐 **Read in another language:** [فارسی](./readme/README.fa.md) · [English](./README.md) · [العربية](./readme/README.ar.md) · [বাংলা](./readme/README.bn.md) · [Deutsch](./readme/README.de.md) · [Español](./readme/README.es.md) · [Français](./readme/README.fr.md) · [हिन्दी](./readme/README.hi.md) · [Bahasa Indonesia](./readme/README.id.md) · [Italiano](./readme/README.it.md) · [日本語](./readme/README.ja.md) · [한국어](./readme/README.ko.md) · [Nederlands](./readme/README.nl.md) · [Polski](./readme/README.pl.md) · [Português](./readme/README.pt.md) · [Русский](./readme/README.ru.md) · [ไทย](./readme/README.th.md) · [Türkçe](./readme/README.tr.md) · [Українська](./readme/README.uk.md) · [Tiếng Việt](./readme/README.vi.md) · [简体中文](./readme/README.zh-CN.md) · [繁體中文](./readme/README.zh-TW.md)
+🌐 **Also available:** [فارسی](./readme/README.fa.md) · [English](./README.md)
 
 ## Why you'll like it
 
