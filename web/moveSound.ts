@@ -31,7 +31,7 @@ function audioContext(): AudioContext | null {
 export function unlockMoveSound(): void {
   if (!enabled) return;
   const audio = audioContext();
-  if (audio?.state === "suspended") void audio.resume().catch(() => undefined);
+  if (audio && audio.state !== "running") void audio.resume().catch(() => undefined);
 }
 
 export function setMoveSoundsEnabled(value: boolean): void {
@@ -49,7 +49,7 @@ export function playMoveSound(capture = false): void {
   if (!enabled) return;
   const audio = audioContext();
   if (!audio) return;
-  if (audio.state === "suspended") void audio.resume().catch(() => undefined);
+  if (audio.state !== "running") void audio.resume().catch(() => undefined);
 
   const now = audio.currentTime;
   if (!noiseBuffer) {
@@ -67,7 +67,7 @@ export function playMoveSound(capture = false): void {
   filter.type = "lowpass";
   filter.frequency.setValueAtTime(capture ? 1450 : 2300, now);
   noiseGain.gain.setValueAtTime(0.0001, now);
-  noiseGain.gain.exponentialRampToValueAtTime(capture ? 0.095 : 0.052, now + 0.004);
+  noiseGain.gain.exponentialRampToValueAtTime(capture ? 0.2 : 0.14, now + 0.004);
   noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + (capture ? 0.075 : 0.045));
   noise.connect(filter);
   filter.connect(noiseGain);
@@ -81,7 +81,7 @@ export function playMoveSound(capture = false): void {
   knock.frequency.setValueAtTime(capture ? 145 : 205, now);
   knock.frequency.exponentialRampToValueAtTime(capture ? 72 : 105, now + 0.065);
   knockGain.gain.setValueAtTime(0.0001, now);
-  knockGain.gain.exponentialRampToValueAtTime(capture ? 0.09 : 0.055, now + 0.003);
+  knockGain.gain.exponentialRampToValueAtTime(capture ? 0.16 : 0.11, now + 0.003);
   knockGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
   knock.connect(knockGain);
   knockGain.connect(audio.destination);
@@ -91,5 +91,6 @@ export function playMoveSound(capture = false): void {
 
 if (typeof window !== "undefined") {
   window.addEventListener("pointerdown", unlockMoveSound, { passive: true });
+  window.addEventListener("touchstart", unlockMoveSound, { passive: true });
   window.addEventListener("keydown", unlockMoveSound);
 }

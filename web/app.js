@@ -7536,7 +7536,7 @@
   function unlockMoveSound() {
     if (!enabled) return;
     const audio = audioContext();
-    if ((audio == null ? void 0 : audio.state) === "suspended") void audio.resume().catch(() => void 0);
+    if (audio && audio.state !== "running") void audio.resume().catch(() => void 0);
   }
   function setMoveSoundsEnabled(value) {
     enabled = value;
@@ -7550,7 +7550,7 @@
     if (!enabled) return;
     const audio = audioContext();
     if (!audio) return;
-    if (audio.state === "suspended") void audio.resume().catch(() => void 0);
+    if (audio.state !== "running") void audio.resume().catch(() => void 0);
     const now = audio.currentTime;
     if (!noiseBuffer) {
       noiseBuffer = audio.createBuffer(1, Math.floor(audio.sampleRate * 0.08), audio.sampleRate);
@@ -7566,7 +7566,7 @@
     filter.type = "lowpass";
     filter.frequency.setValueAtTime(capture ? 1450 : 2300, now);
     noiseGain.gain.setValueAtTime(1e-4, now);
-    noiseGain.gain.exponentialRampToValueAtTime(capture ? 0.095 : 0.052, now + 4e-3);
+    noiseGain.gain.exponentialRampToValueAtTime(capture ? 0.2 : 0.14, now + 4e-3);
     noiseGain.gain.exponentialRampToValueAtTime(1e-4, now + (capture ? 0.075 : 0.045));
     noise.connect(filter);
     filter.connect(noiseGain);
@@ -7579,7 +7579,7 @@
     knock.frequency.setValueAtTime(capture ? 145 : 205, now);
     knock.frequency.exponentialRampToValueAtTime(capture ? 72 : 105, now + 0.065);
     knockGain.gain.setValueAtTime(1e-4, now);
-    knockGain.gain.exponentialRampToValueAtTime(capture ? 0.09 : 0.055, now + 3e-3);
+    knockGain.gain.exponentialRampToValueAtTime(capture ? 0.16 : 0.11, now + 3e-3);
     knockGain.gain.exponentialRampToValueAtTime(1e-4, now + 0.075);
     knock.connect(knockGain);
     knockGain.connect(audio.destination);
@@ -7588,6 +7588,7 @@
   }
   if (typeof window !== "undefined") {
     window.addEventListener("pointerdown", unlockMoveSound, { passive: true });
+    window.addEventListener("touchstart", unlockMoveSound, { passive: true });
     window.addEventListener("keydown", unlockMoveSound);
   }
 
