@@ -111,7 +111,15 @@ test("HTML links the manifest and icons for Chrome Add to Home Screen", () => {
 test("the generated bundle registers /sw.js and has no external URLs", () => {
   const bundle = readFileSync(`${WEB}/app.js`, "utf8");
   expect(bundle).toContain('navigator.serviceWorker.register("/sw.js")');
-  expect(bundle).not.toMatch(/https?:\/\/[^\s"'`]+/);
+  const urls = bundle.match(/https?:\/\/[^\s"'`]+/g) ?? [];
+  // Preact carries XML namespace identifiers, not network resources.
+  const namespaces = new Set([
+    "http://www.w3.org/1999/xhtml",
+    "http://www.w3.org/2000/svg",
+    "http://www.w3.org/1998/Math/MathML",
+  ]);
+  expect(urls.every((url) => url === "http://app.local" || namespaces.has(url))).toBe(true);
+  expect(urls.some((url) => url.startsWith("https://"))).toBe(false);
 });
 
 test("the server declares manifest and PNG MIME types and keeps API local", () => {

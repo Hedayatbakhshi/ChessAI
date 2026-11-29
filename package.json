@@ -15,9 +15,12 @@
     "test": "bun test"
   },
   "dependencies": {
-    "chess.js": "1.4.0"
+    "chess.js": "1.4.0",
+    "preact": "10.29.8"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2"
+    "@testing-library/preact": "^3.2.6",
+    "esbuild": "^0.28.2",
+    "happy-dom": "^21.0.4"
   }
 }

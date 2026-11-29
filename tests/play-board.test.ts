@@ -5,17 +5,16 @@ import { ChessGame, STANDARD_FEN } from "../src/chess";
 const app = readFileSync("web/app.ts", "utf8");
 
 test("play board renders the dedicated play game, not the analysis game", () => {
-  const display = app.slice(
-    app.indexOf("function displayBoard"),
-    app.indexOf("function displayFen"),
-  );
-  expect(display).toContain("playEnabled && playGame ? playGame : game");
-  expect(display).toContain("source.getBoard()");
   const render = app.slice(
     app.indexOf("function renderBoard"),
     app.indexOf("function renderArrows"),
   );
-  expect(render).toContain("const board = displayBoard()");
+  expect(render).toContain(
+    "displayBoard(playEnabled && playGame ? playGame : game, boardSession.previewFen)",
+  );
+  expect(render).toContain("boardViewModel(");
+  const view = readFileSync("web/boardViewModel.ts", "utf8");
+  expect(view).toContain("source.getBoard()");
 });
 
 test("tap path goes through chess.js legality and the play game", () => {
@@ -24,7 +23,7 @@ test("tap path goes through chess.js legality and the play game", () => {
     app.indexOf("function showPreview"),
   );
   expect(click).toContain("const activeGame = playEnabled && playGame ? playGame : game");
-  expect(click).toContain("targets = activeGame.getLegalMoves(square)");
+  expect(click).toContain("boardSession.select(square, activeGame.getLegalMoves(square))");
   expect(click).toContain("commitMove(`${selected}${square}`)");
   expect(click).toContain("if (playBusy && playAutoApply) return");
   const commit = app.slice(

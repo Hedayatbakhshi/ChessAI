@@ -31,7 +31,8 @@ test("analysis chips and preview keep the live analysis in sync", () => {
 
   expect(app).toContain("positionOverride?: { positionCommand: string; fen: string }");
   expect(app).toContain("positionOverride ?? game.getEnginePosition()");
-  expect(app).toContain("positionCommand: `position fen ${previewFen}`");
+  expect(app).toContain("boardSession.showPreview({ fen, pv, title })");
+  expect(app).toContain("positionCommand: `position fen ${fen}`");
   expect(app).toContain("candidate?.afterFen === snapshot.fen");
 });
 

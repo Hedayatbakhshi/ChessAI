@@ -58,11 +58,11 @@ test("skin selection is a persisted setting with a real preview", () => {
 
 test("changing a skin only changes images and CSS, never game logic", () => {
   expect(app).toContain("document.body.dataset.skin = boardSkin");
-  expect(app).toContain('src="${pieceSrc(piece.color, piece.type)}"');
+  expect(app).toContain('src="${pieceSrc(view.piece.color, view.piece.type)}"');
   expect(app).toContain("applyBoardSkin();");
   expect(css).toContain('body[data-skin="classic"] .square.light.grain-0');
   expect(css).toContain('body[data-skin="wooden"] .square.dark.grain-0');
   // Board squares keep their real data-square values and arrow renderer is separate.
-  expect(app).toContain('data-square="${square}"');
+  expect(app).toContain('data-square="${view.square}"');
   expect(app).toContain("function renderArrows(snapshot: GameSnapshot)");
 });

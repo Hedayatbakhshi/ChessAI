@@ -9,6 +9,8 @@ const child = Bun.spawn(
     "--format=iife",
     "--platform=browser",
     "--target=chrome61",
+    "--jsx=automatic",
+    "--jsx-import-source=preact",
     "--log-level=info",
   ],
   { stdout: "inherit", stderr: "inherit" },

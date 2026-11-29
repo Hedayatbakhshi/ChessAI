@@ -3,7 +3,7 @@ import {
   ChessGame,
   uciToDescriptor,
 } from "../src/chess/browser";
-import type { BoardPiece, BoardState, GameSnapshot, Side } from "../src/chess/browser";
+import type { GameSnapshot, Side } from "../src/chess/browser";
 import {
   applyMoveClock,
   clockFromSaved,
@@ -55,9 +55,7 @@ import {
 } from "../src/shared/playStrength";
 import {
   boardOrientationFromRecord,
-  coordinateFor,
   normalizePlayerColor,
-  orderedSquares,
   squareCenter,
 } from "../src/shared/orientation";
 import type {
@@ -73,7 +71,11 @@ import type {
   WhiteScore,
 } from "../src/shared/types";
 import { navigationDisabled } from "../src/shared/navigation";
-import { grainClass, isLightSquare } from "./boardPattern";
+import { h, render } from "preact";
+import { PlayerBar } from "./components/PlayerBar";
+import { isLightSquare } from "./boardPattern";
+import { boardViewModel, displayBoard, pieceAt } from "./boardViewModel";
+import { createBoardSession, sessionOrientation } from "./session";
 
 // A packaged Tauri app has no Bun server. Install its app-local API before
 // the startup requests at the end of this module are issued.
@@ -187,16 +189,12 @@ const gameAnalysisSummary = el<HTMLDivElement>("game-analysis-summary");
 const gameAnalysisCurrent = el<HTMLDivElement>("game-analysis-current");
 const gameAnalysisMoves = el<HTMLDivElement>("game-analysis-moves");
 
-let selected: string | null = null;
-let targets: string[] = [];
+const boardSession = createBoardSession();
 let analysis: AnalysisState = null;
 let analyzing = false;
 let showArrows = true;
 let showAnalysis = true;
 let showHistory = true;
-let previewFen: string | null = null;
-let previewPv: string[] = [];
-let previewTitle = "";
 let requestSeq = 0;
 let analysisController: AbortController | null = null;
 let promotionTarget: { from: string; to: string } | null = null;
@@ -243,8 +241,7 @@ let playerColor: Side = preferredPlayerColor;
 let savedBoardOrientation: Side | null = null;
 
 function applyBoardOrientation(): void {
-  const orientation =
-    activeGameId && savedBoardOrientation ? savedBoardOrientation : playerColor;
+  const orientation = sessionOrientation({ activeGameId, savedBoardOrientation, playerColor });
   boardColumn.classList.toggle("flipped", orientation === "b");
   settingPlayerColor.value = orientation;
 }
@@ -515,7 +512,6 @@ let gameAnalysisPolling = false;
 /** Invalidates in-flight cached-analysis fetches when the active game changes. */
 let cachedAnalysisSeq = 0;
 
-const FILES = "abcdefgh";
 const PIECE_LABELS: Record<string, string> = {
   wp: "سرباز سفید", wn: "اسب سفید", wb: "فیل سفید", wr: "رخ سفید", wq: "وزیر سفید", wk: "شاه سفید",
   bp: "سرباز سیاه", bn: "اسب سیاه", bb: "فیل سیاه", br: "رخ سیاه", bq: "وزیر سیاه", bk: "شاه سیاه",
@@ -650,28 +646,6 @@ function resetGameAnalysis(stopActive = true): void {
   clearGameAnalysisMessage();
 }
 
-function findPiece(board: BoardState, square: string): BoardPiece | null {
-  const file = FILES.indexOf(square[0] ?? "a");
-  const rank = Number(square[1] ?? "1");
-  return board[8 - rank]?.[file] ?? null;
-}
-
-function displayBoard(source: ChessGame = playEnabled && playGame ? playGame : game): BoardState {
-  if (!previewFen) return source.getBoard();
-  const temp = new Chess(previewFen);
-  return temp.board().map((row) =>
-    row.map((piece) =>
-      piece
-        ? { square: piece.square, type: piece.type as BoardPiece["type"], color: piece.color as "w" | "b" }
-        : null,
-    ),
-  );
-}
-
-function displayFen(): string {
-  return previewFen ?? (playEnabled && playGame ? playGame : game).getFen();
-}
-
 function uciToSan(fen: string, moves: string[]): string {
   try {
     const temp = new Chess(fen);
@@ -713,14 +687,11 @@ function evalPercent(score: Score | undefined, sideToMove: "w" | "b"): number {
 }
 
 function clearSelection(): void {
-  selected = null;
-  targets = [];
+  boardSession.clearSelection();
 }
 
 function exitPreview(): void {
-  previewFen = null;
-  previewPv = [];
-  previewTitle = "";
+  boardSession.exitPreview();
 }
 
 function clockText(side: Side): string {
@@ -759,7 +730,7 @@ function shouldClockRun(snapshot: GameSnapshot): boolean {
   return (
     !clockWinner &&
     !activeGameId &&
-    !previewFen &&
+    !boardSession.previewFen &&
     !snapshot.isGameOver &&
     snapshot.cursor === snapshot.moves.length
   );
@@ -859,22 +830,28 @@ function renderPlayers(snapshot: GameSnapshot): void {
         : "";
 
   const names = currentNames();
-  blackPlayer.classList.toggle("active", turn === "b" && !previewFen);
-  whitePlayer.classList.toggle("active", turn === "w" && !previewFen);
-  blackPlayer.innerHTML = `
-    <span class="avatar black-avatar">♟</span>
-    <div class="player-info"><strong>${escapeHtml(westernDigits(names.black))}</strong><span class="player-time" data-clock="b" dir="ltr">${clockText("b")}</span></div>
-    <span class="player-state">${statusFor("b")}</span>`;
-  whitePlayer.innerHTML = `
-    <span class="avatar white-avatar">♙</span>
-    <div class="player-info"><strong>${escapeHtml(westernDigits(names.white))}</strong><span class="player-time" data-clock="w" dir="ltr">${clockText("w")}</span></div>
-    <span class="player-state">${statusFor("w")}</span>`;
+  blackPlayer.classList.toggle("active", turn === "b" && !boardSession.previewFen);
+  whitePlayer.classList.toggle("active", turn === "w" && !boardSession.previewFen);
+  for (const [host, side, name] of [
+    [blackPlayer, "b", names.black],
+    [whitePlayer, "w", names.white],
+  ] as const) {
+    render(
+      h(PlayerBar, {
+        side,
+        name: westernDigits(name),
+        clock: clockText(side),
+        state: statusFor(side),
+      }),
+      host,
+    );
+  }
   updateClockLabels();
 }
 
 function renderStatus(snapshot: GameSnapshot): void {
-  if (previewFen) {
-    statusEl.textContent = `در حال مشاهده: ${previewTitle}`;
+  if (boardSession.previewFen) {
+    statusEl.textContent = `در حال مشاهده: ${boardSession.previewTitle}`;
     statusEl.className = "status preview";
     return;
   }
@@ -893,41 +870,33 @@ function renderStatus(snapshot: GameSnapshot): void {
 }
 
 function renderBoard(snapshot: GameSnapshot, overlayArrows?: string): void {
-  const board = displayBoard();
-  const targetSquares = new Set(targets.map((move) => move.slice(2, 4)));
-  const last = !previewFen && snapshot.currentMoveIndex >= 0 ? snapshot.moves[snapshot.currentMoveIndex] : null;
-  const checkSquare = (() => {
-    if (!snapshot.inCheck || previewFen) return null;
-    for (let r = 0; r < 8; r++) {
-      for (let f = 0; f < 8; f++) {
-        const piece = board[r]?.[f];
-        if (piece?.type === "k" && piece.color === snapshot.turn) return piece.square;
-      }
-    }
-    return null;
-  })();
+  const squares = boardViewModel({
+    board: displayBoard(playEnabled && playGame ? playGame : game, boardSession.previewFen),
+    playerColor,
+    selected: boardSession.selected,
+    targets: boardSession.targets,
+    preview: boardSession.previewFen !== null,
+    currentMove:
+      snapshot.currentMoveIndex >= 0 ? snapshot.moves[snapshot.currentMoveIndex] ?? null : null,
+    inCheck: snapshot.inCheck,
+    turn: snapshot.turn,
+  });
 
   let html = "";
-  // Ordered REAL squares; data-square always stays the chess square, never a
-  // screen position, so touch handling and FEN remain orientation-independent.
-  for (const square of orderedSquares(playerColor)) {
-    const fileIndex = FILES.indexOf(square[0] ?? "a");
-    const rank = Number(square[1] ?? "1");
-    const piece = board[8 - rank]?.[fileIndex] ?? null;
-    const classes = ["square", isLightSquare(fileIndex, rank) ? "light" : "dark", grainClass(fileIndex, rank)];
-    if (selected === square) classes.push("selected");
-    if (targetSquares.has(square)) classes.push("target");
-    if (last && (last.from === square || last.to === square)) classes.push("last-move");
-    if (checkSquare === square) classes.push("check");
+  for (const view of squares) {
+    const classes = ["square", view.light ? "light" : "dark", view.grain];
+    if (view.selected) classes.push("selected");
+    if (view.target) classes.push("target");
+    if (view.lastMove) classes.push("last-move");
+    if (view.check) classes.push("check");
 
-    const labels = coordinateFor(square, playerColor);
     const coordinate = [
-      labels.file ? `<span class="coord file">${labels.file}</span>` : "",
-      labels.rank ? `<span class="coord rank">${labels.rank}</span>` : "",
+      view.coordinates.file ? `<span class="coord file">${view.coordinates.file}</span>` : "",
+      view.coordinates.rank ? `<span class="coord rank">${view.coordinates.rank}</span>` : "",
     ].join("");
 
-    html += `<div class="${classes.join(" ")}" data-square="${square}">
-      ${piece ? `<img src="${pieceSrc(piece.color, piece.type)}" alt="${PIECE_LABELS[`${piece.color}${piece.type}`] ?? "مهره"}" draggable="false">` : ""}
+    html += `<div class="${classes.join(" ")}" data-square="${view.square}">
+      ${view.piece ? `<img src="${pieceSrc(view.piece.color, view.piece.type)}" alt="${PIECE_LABELS[`${view.piece.color}${view.piece.type}`] ?? "مهره"}" draggable="false">` : ""}
       ${coordinate}
     </div>`;
   }
@@ -936,7 +905,7 @@ function renderBoard(snapshot: GameSnapshot, overlayArrows?: string): void {
 }
 
 function renderArrows(snapshot: GameSnapshot): string {
-  if (!showArrows || previewFen || !analysis?.ok) return "";
+  if (!showArrows || boardSession.previewFen || !analysis?.ok) return "";
 
   // Only the current position's live MultiPV lines may produce arrows.
   const moves = analysisArrowMoves(
@@ -997,7 +966,7 @@ function renderMoveList(snapshot: GameSnapshot): void {
 
 function renderEval(snapshot: GameSnapshot): void {
   const candidate =
-    gameAnalysisResult && !previewFen && snapshot.cursor > 0
+    gameAnalysisResult && !boardSession.previewFen && snapshot.cursor > 0
       ? gameAnalysisResult.moves[snapshot.cursor - 1]
       : undefined;
   // A stored analysis may belong to an older branch of the same game. Only
@@ -1221,7 +1190,7 @@ function renderToolbar(snapshot: GameSnapshot): void {
   const nav = navigationDisabled({
     cursor: snapshot.cursor,
     moveCount: snapshot.moves.length,
-    inPreview: Boolean(previewFen),
+    inPreview: Boolean(boardSession.previewFen),
     locked: isPlayView(),
   });
   el<HTMLButtonElement>("btn-start").disabled = nav.first;
@@ -1235,7 +1204,7 @@ function renderToolbar(snapshot: GameSnapshot): void {
 
   const clockFrozen =
     Boolean(activeGameId) ||
-    Boolean(previewFen) ||
+    Boolean(boardSession.previewFen) ||
     Boolean(clockWinner) ||
     snapshot.isGameOver;
   const clockRunning = clock.running && !clockPausedByUser && !clockWinner && !clockFrozen;
@@ -1346,8 +1315,8 @@ function renderAll(): void {
   renderTargetFocus();
   document.body.classList.toggle("hide-analysis", !showAnalysis);
   document.body.classList.toggle("hide-history", !showHistory);
-  previewBar.hidden = !previewFen;
-  if (previewFen) previewText.textContent = previewTitle;
+  previewBar.hidden = !boardSession.previewFen;
+  if (boardSession.previewFen) previewText.textContent = boardSession.previewTitle;
   reviewBar.hidden = !activeGameId;
   if (activeGameId) reviewInfo.textContent = reviewText(snapshot);
   settingPlayEnabled.checked = playEnabled;
@@ -2339,7 +2308,7 @@ function commitMove(uci: string): void {
   const mover = game.snapshot().turn;
   const result = game.playMove(uci);
   // chess.js is the only legality authority; an illegal move must not touch clocks.
-  if (result.ok && !previewFen && !activeGameId && !clockWinner) {
+  if (result.ok && !boardSession.previewFen && !activeGameId && !clockWinner) {
     clock = applyMoveClock(clock, mover, Date.now());
     applyClockWinner();
   }
@@ -2350,7 +2319,7 @@ function commitMove(uci: string): void {
 }
 
 function handleSquareClick(square: string): void {
-  if (previewFen || clockWinner) return;
+  if (boardSession.previewFen || clockWinner) return;
   if (activeGameId && !playEnabled) {
     showSavedMessage("در حالت بازبینی نمیتوان حرکت جدید زد. ابتدا به بازی جدید بازگردید.");
     return;
@@ -2366,10 +2335,11 @@ function handleSquareClick(square: string): void {
   const snapshot = activeGame.snapshot();
   if (snapshot.isGameOver) return;
 
+  const selected = boardSession.selected;
   if (selected) {
-    const exact = targets.find((move) => move.slice(0, 4) === `${selected}${square}`);
+    const exact = boardSession.targets.find((move) => move.slice(0, 4) === `${selected}${square}`);
     if (exact) {
-      const promotions = targets.filter(
+      const promotions = boardSession.targets.filter(
         (move) => move.slice(0, 4) === `${selected}${square}` && move.length === 5,
       );
       if (promotions.length > 0) {
@@ -2382,10 +2352,9 @@ function handleSquareClick(square: string): void {
     }
   }
 
-  const piece = findPiece(activeGame.getBoard(), square);
+  const piece = pieceAt(activeGame.getBoard(), square);
   if (piece && piece.color === snapshot.turn) {
-    selected = square;
-    targets = activeGame.getLegalMoves(square);
+    boardSession.select(square, activeGame.getLegalMoves(square));
   } else {
     clearSelection();
   }
@@ -2394,22 +2363,19 @@ function handleSquareClick(square: string): void {
 
 function showPreview(title: string, pv: string[], baseFen?: string): void {
   if (pv.length === 0) return;
-  previewTitle = title;
-  previewPv = pv;
   try {
     const temp = new Chess(baseFen ?? game.getFen());
     for (const uci of pv) temp.move(uciToDescriptor(uci) as never);
-    previewFen = temp.fen();
-    clearSelection();
+    const fen = temp.fen();
+    boardSession.showPreview({ fen, pv, title });
     renderAll();
     // The analysis panel must describe the position being previewed.
     void requestAnalysis({
-      positionCommand: `position fen ${previewFen}`,
-      fen: previewFen,
+      positionCommand: `position fen ${fen}`,
+      fen,
     });
   } catch {
-    previewFen = null;
-    previewPv = [];
+    boardSession.exitPreview();
     renderAll();
     void requestAnalysis();
   }
@@ -2636,7 +2602,7 @@ newGameTime.addEventListener("change", updateTimeControlUi);
 newGameCustom.addEventListener("input", updateTimeControlUi);
 newGameIncrement.addEventListener("input", updateTimeControlUi);
 btnClock.addEventListener("click", () => {
-  if (activeGameId || previewFen || clockWinner) return;
+  if (activeGameId || boardSession.previewFen || clockWinner) return;
   const snapshot = game.snapshot();
   if (snapshot.isGameOver || snapshot.cursor !== snapshot.moves.length) return;
   clockPausedByUser = !clockPausedByUser;
@@ -2747,7 +2713,7 @@ function initDiagnostics(): void {
     panel.textContent = JSON.stringify(
       {
         playEnabled, playGame: Boolean(playGame), activeGameId,
-        inPreview: Boolean(previewFen), locked: isPlayView(),
+        inPreview: Boolean(boardSession.previewFen), locked: isPlayView(),
         cursor: snapshot.cursor, moveCount: snapshot.moves.length,
         playerColor, savedBoardOrientation,
         flipped: boardColumn.classList.contains("flipped"),

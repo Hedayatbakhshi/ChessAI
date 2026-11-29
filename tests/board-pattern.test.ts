@@ -40,10 +40,11 @@ test("all 64 squares alternate and split 32/32", () => {
 
 test("renderer uses the shared pattern helper and keeps data-square", () => {
   const app = readFileSync("web/app.ts", "utf8");
-  expect(app).toContain('import { grainClass, isLightSquare } from "./boardPattern"');
-  expect(app).toContain('isLightSquare(fileIndex, rank) ? "light" : "dark"');
-  expect(app).toContain('data-square="${square}"');
-  expect(app).not.toContain("(fileIndex + rank) % 2 === 1");
+  const view = readFileSync("web/boardViewModel.ts", "utf8");
+  expect(view).toContain('import { grainClass, isLightSquare } from "./boardPattern"');
+  expect(view).toContain("light: isLightSquare(fileIndex, rank)");
+  expect(app).toContain('data-square="${view.square}"');
+  expect(view).not.toContain("(fileIndex + rank) % 2 === 1");
 
   const first = grainClass(0, 1);
   for (const file of [0, 3, 7]) {
@@ -79,8 +80,9 @@ test("selection, legal targets and analysis arrows keep square colours intact", 
   expect(app).toContain('class="arrows"');
 
   // Orientation is a display-order change; real squares and colours stay put.
-  expect(app).toContain("orderedSquares(playerColor)");
-  expect(app).toContain("coordinateFor(square, playerColor)");
+  const view = readFileSync("web/boardViewModel.ts", "utf8");
+  expect(view).toContain("orderedSquares(input.playerColor)");
+  expect(view).toContain("coordinateFor(square, input.playerColor)");
   expect(app).toContain('class="coord file"');
   expect(app).toContain('class="coord rank"');
   expect(css).toContain("aspect-ratio: 1 / 1");

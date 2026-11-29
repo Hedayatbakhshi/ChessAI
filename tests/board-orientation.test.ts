@@ -90,8 +90,9 @@ test("all 64 real squares map one-to-one in both orientations", () => {
 
 test("touch mapping uses real data-square values in both orientations", () => {
   const app = readApp();
-  expect(app).toContain("orderedSquares(playerColor)");
-  expect(app).toContain('data-square="${square}"');
+  const view = readFileSync("web/boardViewModel.ts", "utf8");
+  expect(view).toContain("orderedSquares(input.playerColor)");
+  expect(app).toContain('data-square="${view.square}"');
   expect(app).toContain("handleSquareClick(squareEl.dataset.square)");
   expect(app).not.toContain("style.transform = \"rotate(180deg)\"");
 

@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import { ChessGame } from "../src/chess/game";
 import { navigationDisabled } from "../src/shared/navigation";
 
-const fa = (text: string): string =>
-  text.replace(/\d/g, (digit) => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]!);
+// Move counters use Western digits throughout the current UI.
+const fa = (text: string): string => text;
 
 /* ---------- pure state contract ---------- */
 
@@ -80,13 +80,27 @@ class ClassList {
   contains(name: string) { return this.set.has(name); }
 }
 
+class FakeText {
+  nodeType = 3;
+  data: string;
+  textContent: string;
+  parentNode: FakeElement | null = null;
+  constructor(text: string) {
+    this.data = String(text);
+    this.textContent = this.data;
+  }
+  remove() { this.parentNode?.removeChild(this); }
+}
+
 class FakeElement {
   dataset: Record<string, string> = {};
   style: Record<string, string> = {};
   classList = new ClassList();
   attributes = new Map<string, string>();
-  children: FakeElement[] = [];
+  children: any[] = [];
   handlers = new Map<string, Array<(e: any) => void>>();
+  parentNode: FakeElement | null = null;
+  nodeType = 1;
   hidden = false;
   disabled = false;
   value = "";
@@ -112,7 +126,29 @@ class FakeElement {
       this.children.push(child);
     }
   }
+  get firstChild() { return this.children[0] ?? null; }
+  get childNodes() { return this.children; }
+  appendChild<T extends FakeElement | FakeText>(child: T): T {
+    child.parentNode = this;
+    this.children.push(child);
+    return child;
+  }
+  insertBefore<T extends FakeElement | FakeText>(child: T, before: FakeElement | FakeText | null): T {
+    const index = before ? this.children.indexOf(before) : -1;
+    child.parentNode = this;
+    if (index === -1) this.children.push(child);
+    else this.children.splice(index, 0, child);
+    return child;
+  }
+  removeChild<T extends FakeElement | FakeText>(child: T): T {
+    const index = this.children.indexOf(child);
+    if (index !== -1) this.children.splice(index, 1);
+    child.parentNode = null;
+    return child;
+  }
+  remove() { this.parentNode?.removeChild(this); }
   setAttribute(name: string, value: string) { this.attributes.set(name, String(value)); }
+  removeAttribute(name: string) { this.attributes.delete(name); }
   getAttribute(name: string) { return this.attributes.get(name) ?? null; }
   addEventListener(type: string, handler: (e: any) => void) {
     this.handlers.set(type, [...(this.handlers.get(type) ?? []), handler]);
@@ -130,7 +166,7 @@ class FakeElement {
   }
   querySelectorAll(selector: string): FakeElement[] {
     if (selector === "[data-promo]" || selector === "[data-menu-item]") return [];
-    return this.children.filter((child) => child.tagName === "BUTTON");
+    return this.children.filter((child): child is FakeElement => child instanceof FakeElement && child.tagName === "BUTTON");
   }
   scrollIntoView() {}
   focus() {}
@@ -181,6 +217,8 @@ async function buildHarness(): Promise<Harness> {
     querySelectorAll: () => [],
     addEventListener() {},
     createElement: (tag: string) => new FakeElement("", tag.toUpperCase()),
+    createElementNS: (_namespace: string, tag: string) => new FakeElement("", String(tag).toUpperCase()),
+    createTextNode: (text: string) => new FakeText(text),
     body: new FakeElement("body", "BODY"),
     hidden: false,
   };
