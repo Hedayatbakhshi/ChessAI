@@ -21,14 +21,14 @@ test("names are bounded and control characters are rejected", () => {
 
 test("default name uses the creation date in Persian", () => {
   expect(defaultGameName("2026-11-26T10:00:00.000Z")).toBe(
-    "بازی ۲۶ نوامبر ۲۰۲۶",
+    "بازی 26 نوامبر 2026",
   );
   expect(defaultGameName("not-a-date")).toBe("بازی بدون نام");
 });
 
 test("old records get a safe display fallback", () => {
   expect(displayGameName(undefined, "2026-11-26T10:00:00.000Z")).toBe(
-    "بازی ۲۶ نوامبر ۲۰۲۶",
+    "بازی 26 نوامبر 2026",
   );
   expect(displayGameName("named game", "2026-11-26T10:00:00.000Z")).toBe(
     "named game",

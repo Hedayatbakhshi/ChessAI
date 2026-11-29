@@ -76,7 +76,7 @@ test("renaming keeps chess content and signature while updating the name", async
 
 test("save name field is present in the modal and board button opens it", () => {
   expect(html).toContain('id="btn-save-board"');
-  expect(html).toContain("💾");
+  expect(html).toContain('class="save-icon"');
   expect(html).toContain('id="save-name"');
   expect(html).toContain('id="rename-modal"');
   expect(html).toContain('id="rename-input"');

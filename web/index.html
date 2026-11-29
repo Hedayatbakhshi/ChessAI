@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#10100f">
+  <meta name="theme-color" content="#0b0d10">
+  <meta name="color-scheme" content="dark">
   <title>Chess AI Analyzer</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
@@ -20,11 +21,11 @@
         <p>تحلیلگر آفلاین شطرنج — Stockfish 19</p>
       </div>
     </div>
-    <div id="engine-badge" class="engine-badge">در حال بررسی موتور…</div>
+    <div id="engine-badge" class="engine-badge" role="status" aria-live="polite">در حال بررسی موتور…</div>
     <nav id="app-menu" class="app-menu" aria-label="منوی اصلی">
-      <button type="button" data-menu-item="analysis">حالت تحلیل</button>
-      <button type="button" data-menu-item="play">حالت بازی</button>
-      <button type="button" data-menu-item="settings">تنظیمات</button>
+      <button type="button" data-menu-item="analysis"><span class="menu-icon" aria-hidden="true">♟</span><span>حالت تحلیل</span></button>
+      <button type="button" data-menu-item="play"><span class="menu-icon" aria-hidden="true">⚔</span><span>حالت بازی</span></button>
+      <button type="button" data-menu-item="settings"><span class="menu-icon" aria-hidden="true">⚙</span><span>تنظیمات</span></button>
     </nav>
   </header>
 
@@ -32,7 +33,7 @@
     <section id="board-column" class="board-column">
       <div id="player-black" class="player black"></div>
       <div class="board-actions">
-        <button id="btn-save-board" type="button" title="ذخیره بازی فعلی"><span aria-hidden="true">💾</span> ذخیره</button>
+        <button id="btn-save-board" type="button" title="ذخیره بازی فعلی"><span class="save-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></svg></span> ذخیره</button>
       </div>
 
       <div class="board-shell">
@@ -55,7 +56,7 @@
       </div>
 
       <div id="player-white" class="player white"></div>
-      <div id="status" class="status"></div>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
       <div id="review-bar" class="review-bar" hidden>
         <span id="review-info"></span>
         <div class="review-controls">
@@ -66,87 +67,71 @@
         </div>
         <button id="btn-review-new" type="button">بازگشت به بازی</button>
       </div>
-
       <nav class="toolbar" aria-label="ابزارهای بازی و تحلیل">
-        <button id="btn-new" type="button" title="شروع بازی جدید"><span>♻</span><small>جدید</small></button>
-        <button id="btn-start" type="button" title="ابتدای بازی"><span>⇤</span><small>ابتدا</small></button>
-        <button id="btn-prev" type="button" title="حرکت قبلی"><span>‹</span><small>قبلی</small></button>
-        <button id="btn-next" type="button" title="حرکت بعدی"><span>›</span><small>بعدی</small></button>
-        <button id="btn-current" type="button" title="انتهای بازی"><span>⇥</span><small>پایان</small></button>
-        <button id="btn-clock" type="button" title="توقف یا ادامه ساعت" aria-pressed="true"><span id="clock-icon">⏸</span><small id="clock-action">توقف</small></button>
-        <button id="btn-arrows" type="button" title="نمایش یا مخفی کردن فلشها" aria-pressed="true"><span>➤</span><small>فلشها</small></button>
-        <button id="btn-analysis" type="button" title="نمایش یا مخفی کردن تحلیل" aria-pressed="true"><span>▤</span><small>تحلیل</small></button>
-        <button id="btn-history" type="button" title="نمایش یا مخفی کردن تاریخچه" aria-pressed="true"><span>☰</span><small>تاریخچه</small></button>
+        <div class="toolbar-group nav-group">
+          <button id="btn-new" type="button" title="شروع بازی جدید">
+            <span class="toolbar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg></span>
+            <small>جدید</small>
+          </button>
+          <button id="btn-start" type="button" title="ابتدای بازی">
+            <span class="toolbar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 6v12"/><path d="M18 7l-8 5 8 5z"/></svg></span>
+            <small>ابتدا</small>
+          </button>
+          <button id="btn-prev" type="button" title="حرکت قبلی">
+            <span class="toolbar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span>
+            <small>قبلی</small>
+          </button>
+          <button id="btn-next" type="button" title="حرکت بعدی">
+            <span class="toolbar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+            <small>بعدی</small>
+          </button>
+          <button id="btn-current" type="button" title="انتهای بازی">
+            <span class="toolbar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 6v12"/><path d="M6 7l8 5-8 5z"/></svg></span>
+            <small>پایان</small>
+          </button>
+        </div>
+        <div class="toolbar-group toggle-group">
+          <button id="btn-clock" type="button" title="توقف یا ادامه ساعت" aria-pressed="true">
+            <span id="clock-icon" class="toolbar-glyph" aria-hidden="true">⏸</span>
+            <small id="clock-action">توقف</small>
+          </button>
+          <button id="btn-arrows" type="button" title="نمایش یا مخفی کردن فلش‌ها" aria-pressed="true">
+            <span class="toolbar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19L19 5"/><path d="M10 5h9v9"/></svg></span>
+            <small>فلش‌ها</small>
+          </button>
+          <button id="btn-analysis" type="button" title="نمایش یا مخفی کردن تحلیل" aria-pressed="true">
+            <span class="toolbar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19v-7M12 19V5M19 19v-5"/></svg></span>
+            <small>تحلیل</small>
+          </button>
+          <button id="btn-history" type="button" title="نمایش یا مخفی کردن تاریخچه" aria-pressed="true">
+            <span class="toolbar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6h10M9 12h10M9 18h10M4 6h.01M4 12h.01M4 18h.01"/></svg></span>
+            <small>تاریخچه</small>
+          </button>
+        </div>
       </nav>
     </section>
 
     <aside class="side-column">
-      <section id="settings-panel" class="panel settings-panel">
-        <div class="panel-head">
-          <h2>تنظیمات</h2>
-          <span class="panel-sub">جهت صفحه</span>
-        </div>
-        <div class="settings-body">
-          <label class="field"><span>رنگ بازیکن (مهره پایین صفحه)</span>
-            <select id="setting-player-color">
-              <option value="w">سفید در پایین</option>
-              <option value="b">سیاه در پایین</option>
-            </select>
-          </label>
-          <label class="field"><span>رنگ هدف تحلیل</span>
-            <select id="setting-target-color">
-              <option value="w">سفید</option>
-              <option value="b">سیاه</option>
-            </select>
-          </label>
-          <label class="field"><span>پوستهٔ تخته و مهرهها</span>
-            <select id="setting-board-skin">
-              <option value="classic">Professional Classic</option>
-              <option value="wooden">3D Wooden</option>
-              <option value="legacy">پوستهٔ قبلی (Staunton)</option>
-            </select>
-          </label>
-          <div id="board-skin-preview" class="board-skin-preview" aria-label="پیشنمایش پوستهٔ تخته"></div>
-          <label class="checkbox-field"><input id="setting-wake-lock" type="checkbox"><span>قفل بیداری Termux هنگام تحلیل بازی</span></label>
-          <div id="wake-lock-status" class="wake-lock-status" dir="auto">در حال بررسی…</div>
-          <div class="play-settings">
-            <label class="checkbox-field"><input id="setting-play-enabled" type="checkbox"><span>حالت بازی با قدرت مستقل</span></label>
-            <label class="field"><span>نوع بازی</span>
-              <select id="setting-play-mode">
-                <option value="pvp">انسان در مقابل انسان</option>
-                <option value="ai">انسان در مقابل موتور</option>
-              </select>
-            </label>
-            <label class="field" id="play-human-color-field"><span>رنگ بازیکن انسانی</span>
-              <select id="setting-play-human-color">
-                <option value="w">سفید</option>
-                <option value="b">سیاه</option>
-              </select>
-            </label>
-            <label class="field"><span id="play-player-level-label">قدرت بازیکن (سطح هدف تقریبی)</span>
-              <select id="setting-play-player-level"></select>
-            </label>
-            <label class="field"><span id="play-opponent-level-label">قدرت حریف (سطح هدف تقریبی)</span>
-              <select id="setting-play-opponent-level"></select>
-            </label>
-            <div id="play-status" class="play-status" dir="auto"></div>
-            <button id="btn-play-stop" type="button" disabled>توقف جستجوی بازی</button>
-          </div>
-        </div>
-      </section>
-
       <section class="panel analysis-panel">
         <div class="panel-head">
-          <h2>تحلیل موتور</h2>
+          <h2><span class="panel-icon" aria-hidden="true">♞</span>تحلیل موتور</h2>
           <span class="panel-sub">MultiPV · 3 خط برتر</span>
         </div>
         <div id="target-focus-badge" class="target-focus-badge" dir="auto"></div>
         <div id="analysis-body" class="analysis-body"></div>
       </section>
 
+      <section id="history-panel" class="panel history-panel">
+        <div class="panel-head">
+          <h2><span class="panel-icon" aria-hidden="true">☰</span>تاریخچه حرکتها</h2>
+          <span class="panel-sub">برای مشاهده موقعیت کلیک کنید</span>
+        </div>
+        <div id="move-list" class="move-list"></div>
+      </section>
+
       <section id="game-analysis-panel" class="panel game-analysis-panel">
         <div class="panel-head">
-          <h2>تحلیل بازی</h2>
+          <h2><span class="panel-icon" aria-hidden="true">◔</span>تحلیل بازی</h2>
           <span class="panel-sub">Stockfish · MultiPV=1</span>
         </div>
         <div class="game-analysis-controls">
@@ -170,17 +155,9 @@
         <div id="game-analysis-moves" class="game-analysis-moves"></div>
       </section>
 
-      <section id="history-panel" class="panel history-panel">
-        <div class="panel-head">
-          <h2>تاریخچه حرکتها</h2>
-          <span class="panel-sub">برای مشاهده موقعیت کلیک کنید</span>
-        </div>
-        <div id="move-list" class="move-list"></div>
-      </section>
-
       <section id="saved-panel" class="panel saved-panel">
         <div class="panel-head">
-          <h2>بازیهای ذخیرهشده</h2>
+          <h2><span class="panel-icon" aria-hidden="true">▤</span>بازی‌های ذخیره‌شده</h2>
           <span class="panel-sub" id="saved-count">0 بازی</span>
         </div>
         <div class="saved-actions">
@@ -190,6 +167,67 @@
         </div>
         <div id="saved-message" class="saved-message" hidden></div>
         <div id="saved-list" class="saved-list"></div>
+      </section>
+
+      <section id="settings-panel" class="panel settings-panel">
+        <div class="panel-head">
+          <h2><span class="panel-icon" aria-hidden="true">⚙</span>تنظیمات</h2>
+          <span class="panel-sub">جهت صفحه</span>
+        </div>
+        <div class="settings-body">
+          <div class="settings-group">
+            <h3>نمایش تخته</h3>
+            <label class="field"><span>رنگ بازیکن (مهره پایین صفحه)</span>
+              <select id="setting-player-color">
+                <option value="w">سفید در پایین</option>
+                <option value="b">سیاه در پایین</option>
+              </select>
+            </label>
+            <label class="field"><span>رنگ هدف تحلیل</span>
+              <select id="setting-target-color">
+                <option value="w">سفید</option>
+                <option value="b">سیاه</option>
+              </select>
+            </label>
+            <label class="field"><span>پوستهٔ تخته و مهرهها</span>
+              <select id="setting-board-skin">
+                <option value="classic">Professional Classic</option>
+                <option value="wooden">3D Wooden</option>
+                <option value="legacy">پوستهٔ قبلی (Staunton)</option>
+              </select>
+            </label>
+            <div id="board-skin-preview" class="board-skin-preview" aria-label="پیشنمایش پوستهٔ تخته"></div>
+          </div>
+          <div class="settings-group">
+            <h3>سیستم</h3>
+            <label class="checkbox-field"><input id="setting-wake-lock" type="checkbox"><span>قفل بیداری Termux هنگام تحلیل بازی</span></label>
+            <div id="wake-lock-status" class="wake-lock-status" dir="auto">در حال بررسی…</div>
+          </div>
+          <div class="play-settings">
+            <h3>بازی با موتور</h3>
+            <label class="checkbox-field"><input id="setting-play-enabled" type="checkbox"><span>حالت بازی با قدرت مستقل</span></label>
+            <label class="field"><span>نوع بازی</span>
+              <select id="setting-play-mode">
+                <option value="pvp">انسان در مقابل انسان</option>
+                <option value="ai">انسان در مقابل موتور</option>
+              </select>
+            </label>
+            <label class="field" id="play-human-color-field"><span>رنگ بازیکن انسانی</span>
+              <select id="setting-play-human-color">
+                <option value="w">سفید</option>
+                <option value="b">سیاه</option>
+              </select>
+            </label>
+            <label class="field"><span id="play-player-level-label">قدرت بازیکن (سطح هدف تقریبی)</span>
+              <select id="setting-play-player-level"></select>
+            </label>
+            <label class="field"><span id="play-opponent-level-label">قدرت حریف (سطح هدف تقریبی)</span>
+              <select id="setting-play-opponent-level"></select>
+            </label>
+            <div id="play-status" class="play-status" dir="auto"></div>
+            <button id="btn-play-stop" type="button" disabled>توقف جستجوی بازی</button>
+          </div>
+        </div>
       </section>
     </aside>
   </main>
