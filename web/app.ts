@@ -388,7 +388,7 @@ function persistPlayEnabled(enabled: boolean): void {
 
 function fillPlayLevelSelect(select: HTMLSelectElement, value: PlayLevel): void {
   select.innerHTML =
-    [...PLAY_LEVELS].map((level) => `<option value="${level}">${persianDigits(level)}</option>`).join("") +
+    [...PLAY_LEVELS].map((level) => `<option value="${level}">${westernDigits(level)}</option>`).join("") +
     `<option value="max">حداکثر قدرت Stockfish</option>`;
   select.value = String(value);
 }
@@ -474,7 +474,7 @@ let gameAnalysisPolling = false;
 let cachedAnalysisSeq = 0;
 
 const FILES = "abcdefgh";
-const DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+const EASTERN_DIGITS = "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩";
 const PIECE_LABELS: Record<string, string> = {
   wp: "سرباز سفید", wn: "اسب سفید", wb: "فیل سفید", wr: "رخ سفید", wq: "وزیر سفید", wk: "شاه سفید",
   bp: "سرباز سیاه", bn: "اسب سیاه", bb: "فیل سیاه", br: "رخ سیاه", bq: "وزیر سیاه", bk: "شاه سیاه",
@@ -490,8 +490,11 @@ function escapeHtml(value: string): string {
   });
 }
 
-function persianDigits(value: string | number): string {
-  return String(value).replace(/[0-9]/g, (digit) => DIGITS[Number(digit)] ?? digit);
+function westernDigits(value: string | number): string {
+  return String(value).replace(/[۰-۹٠-٩]/g, (digit) => {
+    const index = EASTERN_DIGITS.indexOf(digit);
+    return String(index % 10);
+  });
 }
 
 function formatSavedDate(iso: string): string {
@@ -521,12 +524,12 @@ function reviewText(snapshot: GameSnapshot): string {
   const ply = snapshot.cursor;
   const move = ply > 0 ? snapshot.moves[ply - 1] : null;
   const moveLabel = move
-    ? `${persianDigits(Math.ceil(ply / 2))}${ply % 2 === 1 ? "." : "..."} ${move.san}`
+    ? `${westernDigits(Math.ceil(ply / 2))}${ply % 2 === 1 ? "." : "..."} ${move.san}`
     : "ابتدای بازی";
   const prefix = active
     ? `بازبینی: ${active.white} – ${active.black} · ${active.result}`
     : "بازبینی PGN";
-  return `${prefix} · ${moveLabel} · حرکت ${persianDigits(ply)} از ${persianDigits(snapshot.moves.length)}`;
+  return `${prefix} · ${moveLabel} · حرکت ${westernDigits(ply)} از ${westernDigits(snapshot.moves.length)}`;
 }
 
 function showSavedMessage(text: string, isError = false): void {
@@ -682,7 +685,7 @@ function exitPreview(): void {
 
 function clockText(side: Side): string {
   const view = clockView(clock, Date.now());
-  return persianDigits(formatClock(side === "w" ? view.whiteMs : view.blackMs));
+  return westernDigits(formatClock(side === "w" ? view.whiteMs : view.blackMs));
 }
 
 /** Narrow DOM update for the 200ms tick; never re-renders the board or analysis. */
@@ -691,7 +694,7 @@ function updateClockLabels(): void {
   document.querySelectorAll<HTMLElement>("[data-clock]").forEach((node) => {
     const side: Side = node.dataset.clock === "b" ? "b" : "w";
     const ms = side === "w" ? view.whiteMs : view.blackMs;
-    node.textContent = persianDigits(formatClock(ms));
+    node.textContent = westernDigits(formatClock(ms));
     node.classList.toggle("running", view.running && view.active === side);
     node.classList.toggle("low", ms <= 20_000 && ms > 0);
     node.classList.toggle("flagged", ms <= 0);
@@ -766,7 +769,7 @@ function selectedClockConfig(): ClockConfig {
 function updateTimeControlUi(): void {
   customTimeField.hidden = newGameTime.value !== "custom";
   const config = selectedClockConfig();
-  timeControlSummary.textContent = `${persianDigits(Math.round(config.initialSeconds / 60))} دقیقه + ${persianDigits(config.incrementSeconds)} ثانیه`;
+  timeControlSummary.textContent = `${westernDigits(Math.round(config.initialSeconds / 60))} دقیقه + ${westernDigits(config.incrementSeconds)} ثانیه`;
 }
 
 type WakeLockView = { available: boolean; held: boolean; detail: string };
@@ -944,7 +947,7 @@ function renderMoveList(snapshot: GameSnapshot): void {
     const white = moves[i];
     const black = moves[i + 1];
     html += `<div class="move-row">
-      <span class="move-no">${persianDigits(i / 2 + 1)}.</span>
+      <span class="move-no">${westernDigits(i / 2 + 1)}.</span>
       ${white ? `<button class="move ${snapshot.cursor === i + 1 ? "current" : ""}" data-ply="${i + 1}">${moveMarker(i + 1)}${escapeHtml(white.san)}</button>` : "<span></span>"}
       ${black ? `<button class="move ${snapshot.cursor === i + 2 ? "current" : ""}" data-ply="${i + 2}">${moveMarker(i + 2)}${escapeHtml(black.san)}</button>` : "<span></span>"}
     </div>`;
@@ -1061,7 +1064,7 @@ function renderGameAnalysisProgress(progress: AnalysisProgress): void {
     const percent = progress.total > 0 ? (progress.processed / progress.total) * 100 : 0;
     gameAnalysisProgressBar.style.width = `${percent}%`;
     gameAnalysisProgressText.textContent =
-      `بررسی حرکت ${persianDigits(progress.processed)} از ${persianDigits(progress.total)}`;
+      `بررسی حرکت ${westernDigits(progress.processed)} از ${westernDigits(progress.total)}`;
   }
 }
 
@@ -1092,15 +1095,15 @@ function renderGameAnalysis(snapshot: GameSnapshot): void {
 
   const s = result.summary;
   gameAnalysisSummary.innerHTML = [
-    summaryCell("تحلیلشده", persianDigits(s.analyzedMoves)),
-    summaryCell("بهترین/عالی", persianDigits(s.bestOrExcellent)),
-    summaryCell("خوب", persianDigits(s.good)),
-    summaryCell("نادقیق", persianDigits(s.inaccuracies)),
-    summaryCell("اشتباه", persianDigits(s.mistakes)),
-    summaryCell("اشتباه بزرگ", persianDigits(s.blunders)),
-    summaryCell("فرصت برد", persianDigits(s.missedWins)),
-    summaryCell("دقت سفید", `${persianDigits(s.accuracyWhite.toFixed(1))}%`),
-    summaryCell("دقت سیاه", `${persianDigits(s.accuracyBlack.toFixed(1))}%`),
+    summaryCell("تحلیلشده", westernDigits(s.analyzedMoves)),
+    summaryCell("بهترین/عالی", westernDigits(s.bestOrExcellent)),
+    summaryCell("خوب", westernDigits(s.good)),
+    summaryCell("نادقیق", westernDigits(s.inaccuracies)),
+    summaryCell("اشتباه", westernDigits(s.mistakes)),
+    summaryCell("اشتباه بزرگ", westernDigits(s.blunders)),
+    summaryCell("فرصت برد", westernDigits(s.missedWins)),
+    summaryCell("دقت سفید", `${westernDigits(s.accuracyWhite.toFixed(1))}%`),
+    summaryCell("دقت سیاه", `${westernDigits(s.accuracyBlack.toFixed(1))}%`),
   ].join("");
 
   const analyzed = snapshot.cursor > 0 ? result.moves[snapshot.cursor - 1] : undefined;
@@ -1117,7 +1120,7 @@ function renderGameAnalysis(snapshot: GameSnapshot): void {
       const focused = item.color === targetColor ? "focus-target" : "";
       const mistake = isTargetMistake(item, targetColor) ? "focus-mistake" : "";
       return `<button type="button" class="analysis-move ${qualityClass(item.quality)} ${current} ${focused} ${mistake}"
-        data-analysis-ply="${item.ply}" title="${QUALITY_LABELS[item.quality]}">${persianDigits(item.ply)}</button>`;
+        data-analysis-ply="${item.ply}" title="${QUALITY_LABELS[item.quality]}">${westernDigits(item.ply)}</button>`;
     })
     .join("");
 }
@@ -1152,12 +1155,12 @@ function renderAnalyzedMove(move: MoveAnalysis): string {
   const focus = savedFocus(move);
   return `<div class="analysis-detail${isTarget ? " focus-target" : ""}">
     <div class="detail-head">
-      <strong dir="ltr">${persianDigits(move.moveNumber)}${move.color === "w" ? "." : "..."} ${escapeHtml(move.san)}</strong>
+      <strong dir="ltr">${westernDigits(move.moveNumber)}${move.color === "w" ? "." : "..."} ${escapeHtml(move.san)}</strong>
       <span class="${qualityClass(move.quality)}">${QUALITY_LABELS[move.quality]}${uncertain}</span>
       ${isTarget ? `<span class="focus-badge">رنگ هدف</span>` : ""}
     </div>
     <div>ارزیابی قبل: <strong dir="ltr">${whiteScoreText(move.beforeWhite)}</strong> · بعد: <strong dir="ltr">${whiteScoreText(move.afterWhite)}</strong></div>
-    <div>افت برتری بازیکن: <strong dir="ltr">${persianDigits(move.cpLoss)}</strong> سانتیپاون · عمق ${persianDigits(move.depth)}</div>
+    <div>افت برتری بازیکن: <strong dir="ltr">${westernDigits(move.cpLoss)}</strong> سانتیپاون · عمق ${westernDigits(move.depth)}</div>
     <div class="focus-line-detail">دید ${focusColorLabel(targetColor)}: <strong dir="ltr">${escapeHtml(focus.text)}</strong> · ${escapeHtml(focusAdvice(focus.verdict))}</div>
     ${mistake ? `<div class="focus-alternative">حرکت جایگزین Stockfish: <strong dir="ltr">${escapeHtml(bestText)}</strong> · ادامه: ${escapeHtml(pvSan)}</div>` : ""}
     <div>بهترین موتور: <strong dir="ltr">${escapeHtml(bestText)}</strong></div>
@@ -1226,7 +1229,7 @@ function reviewNavigate(action: "first" | "prev" | "next" | "last"): void {
 }
 
 function renderSavedList(): void {
-  savedCount.textContent = `${persianDigits(savedGames.length)} بازی`;
+  savedCount.textContent = `${westernDigits(savedGames.length)} بازی`;
   if (savedGames.length === 0) {
     savedList.innerHTML = `<div class="saved-empty">هنوز بازیای ذخیره نشده است.</div>`;
     return;
@@ -1239,7 +1242,7 @@ function renderSavedList(): void {
         <div class="saved-title strong">${escapeHtml(displayGameName(item.name, item.createdAt))}</div>
         <div class="saved-subtitle">${escapeHtml(item.white)} <span dir="ltr">–</span> ${escapeHtml(item.black)}</div>
         <div class="saved-result" dir="ltr">${escapeHtml(item.result)}</div>
-        <div class="saved-meta">${escapeHtml(formatSavedDate(item.createdAt))} · ${persianDigits(item.moveCount)} حرکت</div>
+        <div class="saved-meta">${escapeHtml(formatSavedDate(item.createdAt))} · ${westernDigits(item.moveCount)} حرکت</div>
         <div class="saved-buttons">
           <button type="button" data-action="open" data-id="${item.id}">بازبینی</button>
           <button type="button" data-action="resume" data-id="${item.id}"${["1-0", "0-1", "1/2-1/2"].includes(item.result) ? " disabled title=\"بازی تمامشده قابل ادامه نیست\"" : ""}>ادامه بازی</button>
@@ -1990,7 +1993,7 @@ async function importPgnFile(): Promise<void> {
 
     openImportedPayload(data.payload);
     showSavedMessage(
-      `PGN معتبر بود و ${persianDigits(data.payload.moveCount)} حرکت وارد شد.`,
+      `PGN معتبر بود و ${westernDigits(data.payload.moveCount)} حرکت وارد شد.`,
     );
   } catch (error) {
     showSavedMessage(
@@ -2047,7 +2050,7 @@ function playStatusText(): string {
   const label =
     level === "max"
       ? "حداکثر قدرت Stockfish"
-      : `سطح هدف تقریبی ${persianDigits(level)}`;
+      : `سطح هدف تقریبی ${westernDigits(level)}`;
   if (playBusy) return `در حال جستجو — ${focusColorLabel(turn)} · ${label}`;
   return `${focusColorLabel(turn)} · ${label}${playMessage ? ` — ${playMessage}` : ""}`;
 }
@@ -2146,7 +2149,7 @@ async function pollPlay(seq: number): Promise<void> {
     if (seq !== playSeq) return;
     const progress = data.progress;
     if (progress.active) {
-      playMessage = `iteration ${persianDigits(progress.processed)}`;
+      playMessage = `iteration ${westernDigits(progress.processed)}`;
       renderPlayAll();
       return;
     }

@@ -4057,7 +4057,6 @@
 
   // src/shared/gameName.ts
   var GAME_NAME_MAX = 80;
-  var DIGITS = ["\u06F0", "\u06F1", "\u06F2", "\u06F3", "\u06F4", "\u06F5", "\u06F6", "\u06F7", "\u06F8", "\u06F9"];
   var MONTHS = [
     "\u0698\u0627\u0646\u0648\u06CC\u0647",
     "\u0641\u0648\u0631\u06CC\u0647",
@@ -4072,12 +4071,6 @@
     "\u0646\u0648\u0627\u0645\u0628\u0631",
     "\u062F\u0633\u0627\u0645\u0628\u0631"
   ];
-  function persianNumber(value) {
-    return String(value).split("").map((char) => {
-      var _a2;
-      return (_a2 = DIGITS[Number(char)]) != null ? _a2 : char;
-    }).join("");
-  }
   function normalizeGameName(value) {
     var _a2;
     if (typeof value !== "string") return null;
@@ -4092,7 +4085,7 @@
   function defaultGameName(iso) {
     const date = new Date(iso);
     if (Number.isNaN(date.getTime())) return "\u0628\u0627\u0632\u06CC \u0628\u062F\u0648\u0646 \u0646\u0627\u0645";
-    return "\u0628\u0627\u0632\u06CC ".concat(persianNumber(date.getUTCDate()), " ").concat(MONTHS[date.getUTCMonth()], " ").concat(persianNumber(date.getUTCFullYear()));
+    return "\u0628\u0627\u0632\u06CC ".concat(date.getUTCDate(), " ").concat(MONTHS[date.getUTCMonth()], " ").concat(date.getUTCFullYear());
   }
   function displayGameName(name, createdAt) {
     var _a2;
@@ -6910,7 +6903,7 @@
     }
   }
   function fillPlayLevelSelect(select, value) {
-    select.innerHTML = [...PLAY_LEVELS].map((level) => '<option value="'.concat(level, '">').concat(persianDigits(level), "</option>")).join("") + '<option value="max">\u062D\u062F\u0627\u06A9\u062B\u0631 \u0642\u062F\u0631\u062A Stockfish</option>';
+    select.innerHTML = [...PLAY_LEVELS].map((level) => '<option value="'.concat(level, '">').concat(westernDigits(level), "</option>")).join("") + '<option value="max">\u062D\u062F\u0627\u06A9\u062B\u0631 \u0642\u062F\u0631\u062A Stockfish</option>';
     select.value = String(value);
   }
   function playLevelForTurn() {
@@ -6983,7 +6976,7 @@
   var gameAnalysisPolling = false;
   var cachedAnalysisSeq = 0;
   var FILES = "abcdefgh";
-  var DIGITS2 = "\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9";
+  var EASTERN_DIGITS = "\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669";
   var PIECE_LABELS = {
     wp: "\u0633\u0631\u0628\u0627\u0632 \u0633\u0641\u06CC\u062F",
     wn: "\u0627\u0633\u0628 \u0633\u0641\u06CC\u062F",
@@ -7007,10 +7000,10 @@
       return "&#39;";
     });
   }
-  function persianDigits(value) {
-    return String(value).replace(/[0-9]/g, (digit) => {
-      var _a2;
-      return (_a2 = DIGITS2[Number(digit)]) != null ? _a2 : digit;
+  function westernDigits(value) {
+    return String(value).replace(/[۰-۹٠-٩]/g, (digit) => {
+      const index = EASTERN_DIGITS.indexOf(digit);
+      return String(index % 10);
     });
   }
   function formatSavedDate(iso) {
@@ -7037,9 +7030,9 @@
     const active = savedGames.find((item) => item.id === activeGameId);
     const ply = snapshot.cursor;
     const move = ply > 0 ? snapshot.moves[ply - 1] : null;
-    const moveLabel = move ? "".concat(persianDigits(Math.ceil(ply / 2))).concat(ply % 2 === 1 ? "." : "...", " ").concat(move.san) : "\u0627\u0628\u062A\u062F\u0627\u06CC \u0628\u0627\u0632\u06CC";
+    const moveLabel = move ? "".concat(westernDigits(Math.ceil(ply / 2))).concat(ply % 2 === 1 ? "." : "...", " ").concat(move.san) : "\u0627\u0628\u062A\u062F\u0627\u06CC \u0628\u0627\u0632\u06CC";
     const prefix = active ? "\u0628\u0627\u0632\u0628\u06CC\u0646\u06CC: ".concat(active.white, " \u2013 ").concat(active.black, " \xB7 ").concat(active.result) : "\u0628\u0627\u0632\u0628\u06CC\u0646\u06CC PGN";
-    return "".concat(prefix, " \xB7 ").concat(moveLabel, " \xB7 \u062D\u0631\u06A9\u062A ").concat(persianDigits(ply), " \u0627\u0632 ").concat(persianDigits(snapshot.moves.length));
+    return "".concat(prefix, " \xB7 ").concat(moveLabel, " \xB7 \u062D\u0631\u06A9\u062A ").concat(westernDigits(ply), " \u0627\u0632 ").concat(westernDigits(snapshot.moves.length));
   }
   function showSavedMessage(text, isError = false) {
     savedMessage.textContent = text;
@@ -7170,14 +7163,14 @@
   }
   function clockText(side2) {
     const view = clockView(clock, Date.now());
-    return persianDigits(formatClock(side2 === "w" ? view.whiteMs : view.blackMs));
+    return westernDigits(formatClock(side2 === "w" ? view.whiteMs : view.blackMs));
   }
   function updateClockLabels() {
     const view = clockView(clock, Date.now());
     document.querySelectorAll("[data-clock]").forEach((node2) => {
       const side2 = node2.dataset.clock === "b" ? "b" : "w";
       const ms = side2 === "w" ? view.whiteMs : view.blackMs;
-      node2.textContent = persianDigits(formatClock(ms));
+      node2.textContent = westernDigits(formatClock(ms));
       node2.classList.toggle("running", view.running && view.active === side2);
       node2.classList.toggle("low", ms <= 2e4 && ms > 0);
       node2.classList.toggle("flagged", ms <= 0);
@@ -7234,7 +7227,7 @@
   function updateTimeControlUi() {
     customTimeField.hidden = newGameTime.value !== "custom";
     const config = selectedClockConfig();
-    timeControlSummary.textContent = "".concat(persianDigits(Math.round(config.initialSeconds / 60)), " \u062F\u0642\u06CC\u0642\u0647 + ").concat(persianDigits(config.incrementSeconds), " \u062B\u0627\u0646\u06CC\u0647");
+    timeControlSummary.textContent = "".concat(westernDigits(Math.round(config.initialSeconds / 60)), " \u062F\u0642\u06CC\u0642\u0647 + ").concat(westernDigits(config.incrementSeconds), " \u062B\u0627\u0646\u06CC\u0647");
   }
   function renderWakeLockStatus(view) {
     if (view) {
@@ -7369,7 +7362,7 @@
     for (let i = 0; i < moves.length; i += 2) {
       const white = moves[i];
       const black = moves[i + 1];
-      html += '<div class="move-row">\n      <span class="move-no">'.concat(persianDigits(i / 2 + 1), ".</span>\n      ").concat(white ? '<button class="move '.concat(snapshot.cursor === i + 1 ? "current" : "", '" data-ply="').concat(i + 1, '">').concat(moveMarker(i + 1)).concat(escapeHtml(white.san), "</button>") : "<span></span>", "\n      ").concat(black ? '<button class="move '.concat(snapshot.cursor === i + 2 ? "current" : "", '" data-ply="').concat(i + 2, '">').concat(moveMarker(i + 2)).concat(escapeHtml(black.san), "</button>") : "<span></span>", "\n    </div>");
+      html += '<div class="move-row">\n      <span class="move-no">'.concat(westernDigits(i / 2 + 1), ".</span>\n      ").concat(white ? '<button class="move '.concat(snapshot.cursor === i + 1 ? "current" : "", '" data-ply="').concat(i + 1, '">').concat(moveMarker(i + 1)).concat(escapeHtml(white.san), "</button>") : "<span></span>", "\n      ").concat(black ? '<button class="move '.concat(snapshot.cursor === i + 2 ? "current" : "", '" data-ply="').concat(i + 2, '">').concat(moveMarker(i + 2)).concat(escapeHtml(black.san), "</button>") : "<span></span>", "\n    </div>");
     }
     moveListEl.innerHTML = html;
   }
@@ -7440,7 +7433,7 @@
     if (progress.active) {
       const percent = progress.total > 0 ? progress.processed / progress.total * 100 : 0;
       gameAnalysisProgressBar.style.width = "".concat(percent, "%");
-      gameAnalysisProgressText.textContent = "\u0628\u0631\u0631\u0633\u06CC \u062D\u0631\u06A9\u062A ".concat(persianDigits(progress.processed), " \u0627\u0632 ").concat(persianDigits(progress.total));
+      gameAnalysisProgressText.textContent = "\u0628\u0631\u0631\u0633\u06CC \u062D\u0631\u06A9\u062A ".concat(westernDigits(progress.processed), " \u0627\u0632 ").concat(westernDigits(progress.total));
     }
   }
   function renderGameAnalysis(snapshot) {
@@ -7468,15 +7461,15 @@
     }
     const s = result.summary;
     gameAnalysisSummary.innerHTML = [
-      summaryCell("\u062A\u062D\u0644\u06CC\u0644\u0634\u062F\u0647", persianDigits(s.analyzedMoves)),
-      summaryCell("\u0628\u0647\u062A\u0631\u06CC\u0646/\u0639\u0627\u0644\u06CC", persianDigits(s.bestOrExcellent)),
-      summaryCell("\u062E\u0648\u0628", persianDigits(s.good)),
-      summaryCell("\u0646\u0627\u062F\u0642\u06CC\u0642", persianDigits(s.inaccuracies)),
-      summaryCell("\u0627\u0634\u062A\u0628\u0627\u0647", persianDigits(s.mistakes)),
-      summaryCell("\u0627\u0634\u062A\u0628\u0627\u0647 \u0628\u0632\u0631\u06AF", persianDigits(s.blunders)),
-      summaryCell("\u0641\u0631\u0635\u062A \u0628\u0631\u062F", persianDigits(s.missedWins)),
-      summaryCell("\u062F\u0642\u062A \u0633\u0641\u06CC\u062F", "".concat(persianDigits(s.accuracyWhite.toFixed(1)), "%")),
-      summaryCell("\u062F\u0642\u062A \u0633\u06CC\u0627\u0647", "".concat(persianDigits(s.accuracyBlack.toFixed(1)), "%"))
+      summaryCell("\u062A\u062D\u0644\u06CC\u0644\u0634\u062F\u0647", westernDigits(s.analyzedMoves)),
+      summaryCell("\u0628\u0647\u062A\u0631\u06CC\u0646/\u0639\u0627\u0644\u06CC", westernDigits(s.bestOrExcellent)),
+      summaryCell("\u062E\u0648\u0628", westernDigits(s.good)),
+      summaryCell("\u0646\u0627\u062F\u0642\u06CC\u0642", westernDigits(s.inaccuracies)),
+      summaryCell("\u0627\u0634\u062A\u0628\u0627\u0647", westernDigits(s.mistakes)),
+      summaryCell("\u0627\u0634\u062A\u0628\u0627\u0647 \u0628\u0632\u0631\u06AF", westernDigits(s.blunders)),
+      summaryCell("\u0641\u0631\u0635\u062A \u0628\u0631\u062F", westernDigits(s.missedWins)),
+      summaryCell("\u062F\u0642\u062A \u0633\u0641\u06CC\u062F", "".concat(westernDigits(s.accuracyWhite.toFixed(1)), "%")),
+      summaryCell("\u062F\u0642\u062A \u0633\u06CC\u0627\u0647", "".concat(westernDigits(s.accuracyBlack.toFixed(1)), "%"))
     ].join("");
     const analyzed = snapshot.cursor > 0 ? result.moves[snapshot.cursor - 1] : void 0;
     if (!analyzed) {
@@ -7488,7 +7481,7 @@
       const current = item.ply === snapshot.cursor ? "current" : "";
       const focused = item.color === targetColor ? "focus-target" : "";
       const mistake = isTargetMistake(item, targetColor) ? "focus-mistake" : "";
-      return '<button type="button" class="analysis-move '.concat(qualityClass(item.quality), " ").concat(current, " ").concat(focused, " ").concat(mistake, '"\n        data-analysis-ply="').concat(item.ply, '" title="').concat(QUALITY_LABELS[item.quality], '">').concat(persianDigits(item.ply), "</button>");
+      return '<button type="button" class="analysis-move '.concat(qualityClass(item.quality), " ").concat(current, " ").concat(focused, " ").concat(mistake, '"\n        data-analysis-ply="').concat(item.ply, '" title="').concat(QUALITY_LABELS[item.quality], '">').concat(westernDigits(item.ply), "</button>");
     }).join("");
   }
   function savedFocus(move) {
@@ -7511,7 +7504,7 @@
     const isTarget = move.color === targetColor;
     const mistake = isTargetMistake(move, targetColor);
     const focus = savedFocus(move);
-    return '<div class="analysis-detail'.concat(isTarget ? " focus-target" : "", '">\n    <div class="detail-head">\n      <strong dir="ltr">').concat(persianDigits(move.moveNumber)).concat(move.color === "w" ? "." : "...", " ").concat(escapeHtml(move.san), '</strong>\n      <span class="').concat(qualityClass(move.quality), '">').concat(QUALITY_LABELS[move.quality]).concat(uncertain, "</span>\n      ").concat(isTarget ? '<span class="focus-badge">\u0631\u0646\u06AF \u0647\u062F\u0641</span>' : "", '\n    </div>\n    <div>\u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0642\u0628\u0644: <strong dir="ltr">').concat(whiteScoreText(move.beforeWhite), '</strong> \xB7 \u0628\u0639\u062F: <strong dir="ltr">').concat(whiteScoreText(move.afterWhite), '</strong></div>\n    <div>\u0627\u0641\u062A \u0628\u0631\u062A\u0631\u06CC \u0628\u0627\u0632\u06CC\u06A9\u0646: <strong dir="ltr">').concat(persianDigits(move.cpLoss), "</strong> \u0633\u0627\u0646\u062A\u06CC\u067E\u0627\u0648\u0646 \xB7 \u0639\u0645\u0642 ").concat(persianDigits(move.depth), '</div>\n    <div class="focus-line-detail">\u062F\u06CC\u062F ').concat(focusColorLabel(targetColor), ': <strong dir="ltr">').concat(escapeHtml(focus.text), "</strong> \xB7 ").concat(escapeHtml(focusAdvice(focus.verdict)), "</div>\n    ").concat(mistake ? '<div class="focus-alternative">\u062D\u0631\u06A9\u062A \u062C\u0627\u06CC\u06AF\u0632\u06CC\u0646 Stockfish: <strong dir="ltr">'.concat(escapeHtml(bestText), "</strong> \xB7 \u0627\u062F\u0627\u0645\u0647: ").concat(escapeHtml(pvSan), "</div>") : "", '\n    <div>\u0628\u0647\u062A\u0631\u06CC\u0646 \u0645\u0648\u062A\u0648\u0631: <strong dir="ltr">').concat(escapeHtml(bestText), '</strong></div>\n    <div class="pv-line">\u0627\u062F\u0627\u0645\u0647: ').concat(escapeHtml(pvSan), "</div>\n    <p>").concat(escapeHtml(move.explanation), "</p>\n    ").concat(pv.length > 0 ? '<button type="button" data-analysis-pv="'.concat(pv.join(" "), '" data-analysis-fen="').concat(move.beforeFen, '">\u0645\u0634\u0627\u0647\u062F\u0647 \u0627\u062F\u0627\u0645\u0647 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC</button>') : "", "\n  </div>");
+    return '<div class="analysis-detail'.concat(isTarget ? " focus-target" : "", '">\n    <div class="detail-head">\n      <strong dir="ltr">').concat(westernDigits(move.moveNumber)).concat(move.color === "w" ? "." : "...", " ").concat(escapeHtml(move.san), '</strong>\n      <span class="').concat(qualityClass(move.quality), '">').concat(QUALITY_LABELS[move.quality]).concat(uncertain, "</span>\n      ").concat(isTarget ? '<span class="focus-badge">\u0631\u0646\u06AF \u0647\u062F\u0641</span>' : "", '\n    </div>\n    <div>\u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0642\u0628\u0644: <strong dir="ltr">').concat(whiteScoreText(move.beforeWhite), '</strong> \xB7 \u0628\u0639\u062F: <strong dir="ltr">').concat(whiteScoreText(move.afterWhite), '</strong></div>\n    <div>\u0627\u0641\u062A \u0628\u0631\u062A\u0631\u06CC \u0628\u0627\u0632\u06CC\u06A9\u0646: <strong dir="ltr">').concat(westernDigits(move.cpLoss), "</strong> \u0633\u0627\u0646\u062A\u06CC\u067E\u0627\u0648\u0646 \xB7 \u0639\u0645\u0642 ").concat(westernDigits(move.depth), '</div>\n    <div class="focus-line-detail">\u062F\u06CC\u062F ').concat(focusColorLabel(targetColor), ': <strong dir="ltr">').concat(escapeHtml(focus.text), "</strong> \xB7 ").concat(escapeHtml(focusAdvice(focus.verdict)), "</div>\n    ").concat(mistake ? '<div class="focus-alternative">\u062D\u0631\u06A9\u062A \u062C\u0627\u06CC\u06AF\u0632\u06CC\u0646 Stockfish: <strong dir="ltr">'.concat(escapeHtml(bestText), "</strong> \xB7 \u0627\u062F\u0627\u0645\u0647: ").concat(escapeHtml(pvSan), "</div>") : "", '\n    <div>\u0628\u0647\u062A\u0631\u06CC\u0646 \u0645\u0648\u062A\u0648\u0631: <strong dir="ltr">').concat(escapeHtml(bestText), '</strong></div>\n    <div class="pv-line">\u0627\u062F\u0627\u0645\u0647: ').concat(escapeHtml(pvSan), "</div>\n    <p>").concat(escapeHtml(move.explanation), "</p>\n    ").concat(pv.length > 0 ? '<button type="button" data-analysis-pv="'.concat(pv.join(" "), '" data-analysis-fen="').concat(move.beforeFen, '">\u0645\u0634\u0627\u0647\u062F\u0647 \u0627\u062F\u0627\u0645\u0647 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC</button>') : "", "\n  </div>");
   }
   function renderToolbar(snapshot) {
     const setPressed = (id, on) => {
@@ -7554,14 +7547,14 @@
     void requestAnalysis();
   }
   function renderSavedList() {
-    savedCount.textContent = "".concat(persianDigits(savedGames.length), " \u0628\u0627\u0632\u06CC");
+    savedCount.textContent = "".concat(westernDigits(savedGames.length), " \u0628\u0627\u0632\u06CC");
     if (savedGames.length === 0) {
       savedList.innerHTML = '<div class="saved-empty">\u0647\u0646\u0648\u0632 \u0628\u0627\u0632\u06CC\u0627\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0646\u0634\u062F\u0647 \u0627\u0633\u062A.</div>';
       return;
     }
     savedList.innerHTML = savedGames.map((item) => {
       const active = item.id === activeGameId;
-      return '<article class="saved-item '.concat(active ? "active" : "", '">\n        <div class="saved-title strong">').concat(escapeHtml(displayGameName(item.name, item.createdAt)), '</div>\n        <div class="saved-subtitle">').concat(escapeHtml(item.white), ' <span dir="ltr">\u2013</span> ').concat(escapeHtml(item.black), '</div>\n        <div class="saved-result" dir="ltr">').concat(escapeHtml(item.result), '</div>\n        <div class="saved-meta">').concat(escapeHtml(formatSavedDate(item.createdAt)), " \xB7 ").concat(persianDigits(item.moveCount), ' \u062D\u0631\u06A9\u062A</div>\n        <div class="saved-buttons">\n          <button type="button" data-action="open" data-id="').concat(item.id, '">\u0628\u0627\u0632\u0628\u06CC\u0646\u06CC</button>\n          <button type="button" data-action="resume" data-id="').concat(item.id, '"').concat(["1-0", "0-1", "1/2-1/2"].includes(item.result) ? ' disabled title="\u0628\u0627\u0632\u06CC \u062A\u0645\u0627\u0645\u0634\u062F\u0647 \u0642\u0627\u0628\u0644 \u0627\u062F\u0627\u0645\u0647 \u0646\u06CC\u0633\u062A"' : "", '>\u0627\u062F\u0627\u0645\u0647 \u0628\u0627\u0632\u06CC</button>\n          <button type="button" data-action="rename" data-id="').concat(item.id, '">\u062A\u063A\u06CC\u06CC\u0631 \u0646\u0627\u0645</button>\n          <button type="button" data-action="export" data-id="').concat(item.id, '">PGN</button>\n          <button type="button" class="danger" data-action="delete" data-id="').concat(item.id, '">\u062D\u0630\u0641</button>\n        </div>\n      </article>');
+      return '<article class="saved-item '.concat(active ? "active" : "", '">\n        <div class="saved-title strong">').concat(escapeHtml(displayGameName(item.name, item.createdAt)), '</div>\n        <div class="saved-subtitle">').concat(escapeHtml(item.white), ' <span dir="ltr">\u2013</span> ').concat(escapeHtml(item.black), '</div>\n        <div class="saved-result" dir="ltr">').concat(escapeHtml(item.result), '</div>\n        <div class="saved-meta">').concat(escapeHtml(formatSavedDate(item.createdAt)), " \xB7 ").concat(westernDigits(item.moveCount), ' \u062D\u0631\u06A9\u062A</div>\n        <div class="saved-buttons">\n          <button type="button" data-action="open" data-id="').concat(item.id, '">\u0628\u0627\u0632\u0628\u06CC\u0646\u06CC</button>\n          <button type="button" data-action="resume" data-id="').concat(item.id, '"').concat(["1-0", "0-1", "1/2-1/2"].includes(item.result) ? ' disabled title="\u0628\u0627\u0632\u06CC \u062A\u0645\u0627\u0645\u0634\u062F\u0647 \u0642\u0627\u0628\u0644 \u0627\u062F\u0627\u0645\u0647 \u0646\u06CC\u0633\u062A"' : "", '>\u0627\u062F\u0627\u0645\u0647 \u0628\u0627\u0632\u06CC</button>\n          <button type="button" data-action="rename" data-id="').concat(item.id, '">\u062A\u063A\u06CC\u06CC\u0631 \u0646\u0627\u0645</button>\n          <button type="button" data-action="export" data-id="').concat(item.id, '">PGN</button>\n          <button type="button" class="danger" data-action="delete" data-id="').concat(item.id, '">\u062D\u0630\u0641</button>\n        </div>\n      </article>');
     }).join("");
   }
   function renderBoardSkinPreview() {
@@ -8178,7 +8171,7 @@
       }
       openImportedPayload(data.payload);
       showSavedMessage(
-        "PGN \u0645\u0639\u062A\u0628\u0631 \u0628\u0648\u062F \u0648 ".concat(persianDigits(data.payload.moveCount), " \u062D\u0631\u06A9\u062A \u0648\u0627\u0631\u062F \u0634\u062F.")
+        "PGN \u0645\u0639\u062A\u0628\u0631 \u0628\u0648\u062F \u0648 ".concat(westernDigits(data.payload.moveCount), " \u062D\u0631\u06A9\u062A \u0648\u0627\u0631\u062F \u0634\u062F.")
       );
     } catch (error) {
       showSavedMessage(
@@ -8225,7 +8218,7 @@
     if (!playGame) return "";
     const turn = playGame.snapshot().turn;
     const level = playLevelForTurn();
-    const label = level === "max" ? "\u062D\u062F\u0627\u06A9\u062B\u0631 \u0642\u062F\u0631\u062A Stockfish" : "\u0633\u0637\u062D \u0647\u062F\u0641 \u062A\u0642\u0631\u06CC\u0628\u06CC ".concat(persianDigits(level));
+    const label = level === "max" ? "\u062D\u062F\u0627\u06A9\u062B\u0631 \u0642\u062F\u0631\u062A Stockfish" : "\u0633\u0637\u062D \u0647\u062F\u0641 \u062A\u0642\u0631\u06CC\u0628\u06CC ".concat(westernDigits(level));
     if (playBusy) return "\u062F\u0631 \u062D\u0627\u0644 \u062C\u0633\u062A\u062C\u0648 \u2014 ".concat(focusColorLabel(turn), " \xB7 ").concat(label);
     return "".concat(focusColorLabel(turn), " \xB7 ").concat(label).concat(playMessage ? " \u2014 ".concat(playMessage) : "");
   }
@@ -8305,7 +8298,7 @@
       if (seq !== playSeq) return;
       const progress = data.progress;
       if (progress.active) {
-        playMessage = "iteration ".concat(persianDigits(progress.processed));
+        playMessage = "iteration ".concat(westernDigits(progress.processed));
         renderPlayAll();
         return;
       }

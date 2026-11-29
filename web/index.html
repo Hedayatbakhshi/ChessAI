@@ -181,7 +181,7 @@
       <section id="saved-panel" class="panel saved-panel">
         <div class="panel-head">
           <h2>بازیهای ذخیرهشده</h2>
-          <span class="panel-sub" id="saved-count">۰ بازی</span>
+          <span class="panel-sub" id="saved-count">0 بازی</span>
         </div>
         <div class="saved-actions">
           <button id="btn-save-game" type="button">ذخیره بازی فعلی</button>
@@ -204,18 +204,18 @@
       </div>
       <label class="field"><span>زمان بازی</span>
         <select id="new-game-time">
-          <option value="60">۱ دقیقه</option>
-          <option value="180">۳ دقیقه</option>
-          <option value="300" selected>۵ دقیقه</option>
-          <option value="600">۱۰ دقیقه</option>
-          <option value="900">۱۵ دقیقه</option>
+          <option value="60">1 دقیقه</option>
+          <option value="180">3 دقیقه</option>
+          <option value="300" selected>5 دقیقه</option>
+          <option value="600">10 دقیقه</option>
+          <option value="900">15 دقیقه</option>
           <option value="custom">زمان سفارشی</option>
         </select>
       </label>
       <label class="field" id="custom-time-field" hidden><span>زمان سفارشی (دقیقه)</span>
         <input id="new-game-custom" type="number" min="1" max="180" step="1" value="10" dir="ltr">
       </label>
-      <label class="field"><span>افزایش زمان پس از هر حرکت (ثانیه) — مثلاً ۳+۲ یعنی ۳ دقیقه و ۲ ثانیه</span>
+      <label class="field"><span>افزایش زمان پس از هر حرکت (ثانیه) — مثلاً 3+2 یعنی 3 دقیقه و 2 ثانیه</span>
         <input id="new-game-increment" type="number" min="0" max="60" step="1" value="0" dir="ltr">
       </label>
       <p id="time-control-summary" class="save-note" dir="auto"></p>
@@ -242,7 +242,7 @@
     <div class="modal-card">
       <h3>ذخیره بازی فعلی</h3>
       <p>نام بازیکنان و نتیجه در PGN و فهرست بازیها ذخیره میشود.</p>
-      <label class="field"><span>نام بازی (اختیاری)</span><input id="save-name" type="text" maxlength="80" placeholder="مثلاً بازی ۲۶ نوامبر ۲۰۲۶"></label>
+      <label class="field"><span>نام بازی (اختیاری)</span><input id="save-name" type="text" maxlength="80" placeholder="مثلاً بازی 26 نوامبر 2026"></label>
       <label class="field"><span>بازیکن سفید</span><input id="save-white" type="text" maxlength="80" value="سفید"></label>
       <label class="field"><span>بازیکن سیاه</span><input id="save-black" type="text" maxlength="80" value="سیاه"></label>
       <label class="field"><span>نتیجه</span>
