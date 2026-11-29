@@ -152,6 +152,8 @@ const boardSkinPreview = el<HTMLDivElement>("board-skin-preview");
 const targetFocusBadge = el<HTMLDivElement>("target-focus-badge");
 const newGameTime = el<HTMLSelectElement>("new-game-time");
 const newGameCustom = el<HTMLInputElement>("new-game-custom");
+const newGameWhiteLevel = el<HTMLSelectElement>("new-game-white-level");
+const newGameBlackLevel = el<HTMLSelectElement>("new-game-black-level");
 const customTimeField = el<HTMLLabelElement>("custom-time-field");
 const newGameIncrement = el<HTMLInputElement>("new-game-increment");
 const timeControlSummary = el<HTMLParagraphElement>("time-control-summary");
@@ -391,6 +393,46 @@ function fillPlayLevelSelect(select: HTMLSelectElement, value: PlayLevel): void 
     [...PLAY_LEVELS].map((level) => `<option value="${level}">${westernDigits(level)}</option>`).join("") +
     `<option value="max">حداکثر قدرت Stockfish</option>`;
   select.value = String(value);
+}
+
+function fillNewGameLevelSelect(select: HTMLSelectElement): void {
+  select.innerHTML =
+    `<option value="current">حفظ تنظیم فعلی</option>` +
+    [...PLAY_LEVELS].map((level) => `<option value="${level}">${westernDigits(level)}</option>`).join("") +
+    `<option value="max">حداکثر قدرت Stockfish</option>`;
+  select.value = "current";
+}
+
+function applyNewGameStrengths(humanColor: Side): void {
+  const whiteValue = newGameWhiteLevel.value;
+  const blackValue = newGameBlackLevel.value;
+  const chosenLevel = (value: string): PlayLevel | null =>
+    value === "current" ? null : value === "max" ? "max" : Number(value);
+  const whiteLevel = chosenLevel(whiteValue);
+  const blackLevel = chosenLevel(blackValue);
+
+  if (playMode === "ai") {
+    playHumanColor = humanColor;
+    try {
+      localStorage.setItem(PLAY_HUMAN_COLOR_KEY, playHumanColor);
+    } catch {
+      // Optional preference.
+    }
+  }
+  for (const [side, level] of [["w", whiteLevel], ["b", blackLevel]] as const) {
+    if (level === null) continue;
+    const isHuman = playMode === "ai" && side === playHumanColor;
+    if (playMode === "pvp" ? side === "w" : isHuman) {
+      playPlayerLevel = level;
+      persistPlayLevel(PLAY_PLAYER_LEVEL_KEY, level);
+    } else {
+      playOpponentLevel = level;
+      persistPlayLevel(PLAY_OPPONENT_LEVEL_KEY, level);
+    }
+  }
+  settingPlayHumanColor.value = playHumanColor;
+  settingPlayPlayerLevel.value = String(playPlayerLevel);
+  settingPlayOpponentLevel.value = String(playOpponentLevel);
 }
 
 function playLevelForTurn(): PlayLevel {
@@ -1594,6 +1636,8 @@ function applyPlayerColor(color: Side, persist: boolean): void {
 }
 
 function openNewGameDialog(): void {
+  fillNewGameLevelSelect(newGameWhiteLevel);
+  fillNewGameLevelSelect(newGameBlackLevel);
   const seconds = Math.round(preferredClockConfig.initialSeconds);
   if ((CLOCK_PRESETS_SECONDS as readonly number[]).includes(seconds)) {
     newGameTime.value = String(seconds);
@@ -1614,9 +1658,14 @@ function startNewGameWithColor(color: Side): void {
   const config = selectedClockConfig();
   preferredClockConfig = config;
   persistClockConfig(config);
+  applyNewGameStrengths(color);
   closeNewGameDialog();
-  applyPlayerColor(color, true);
-  startNewGame(config);
+  if (playEnabled) {
+    activatePlayGame(new ChessGame(), null, color);
+  } else {
+    applyPlayerColor(color, true);
+    startNewGame(config);
+  }
 }
 
 function leaveReview(): void {

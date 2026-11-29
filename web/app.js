@@ -6721,6 +6721,8 @@
   var targetFocusBadge = el("target-focus-badge");
   var newGameTime = el("new-game-time");
   var newGameCustom = el("new-game-custom");
+  var newGameWhiteLevel = el("new-game-white-level");
+  var newGameBlackLevel = el("new-game-black-level");
   var customTimeField = el("custom-time-field");
   var newGameIncrement = el("new-game-increment");
   var timeControlSummary = el("time-control-summary");
@@ -6905,6 +6907,38 @@
   function fillPlayLevelSelect(select, value) {
     select.innerHTML = [...PLAY_LEVELS].map((level) => '<option value="'.concat(level, '">').concat(westernDigits(level), "</option>")).join("") + '<option value="max">\u062D\u062F\u0627\u06A9\u062B\u0631 \u0642\u062F\u0631\u062A Stockfish</option>';
     select.value = String(value);
+  }
+  function fillNewGameLevelSelect(select) {
+    select.innerHTML = '<option value="current">\u062D\u0641\u0638 \u062A\u0646\u0638\u06CC\u0645 \u0641\u0639\u0644\u06CC</option>' + [...PLAY_LEVELS].map((level) => '<option value="'.concat(level, '">').concat(westernDigits(level), "</option>")).join("") + '<option value="max">\u062D\u062F\u0627\u06A9\u062B\u0631 \u0642\u062F\u0631\u062A Stockfish</option>';
+    select.value = "current";
+  }
+  function applyNewGameStrengths(humanColor) {
+    const whiteValue = newGameWhiteLevel.value;
+    const blackValue = newGameBlackLevel.value;
+    const chosenLevel = (value) => value === "current" ? null : value === "max" ? "max" : Number(value);
+    const whiteLevel = chosenLevel(whiteValue);
+    const blackLevel = chosenLevel(blackValue);
+    if (playMode === "ai") {
+      playHumanColor = humanColor;
+      try {
+        localStorage.setItem(PLAY_HUMAN_COLOR_KEY, playHumanColor);
+      } catch (e) {
+      }
+    }
+    for (const [side2, level] of [["w", whiteLevel], ["b", blackLevel]]) {
+      if (level === null) continue;
+      const isHuman = playMode === "ai" && side2 === playHumanColor;
+      if (playMode === "pvp" ? side2 === "w" : isHuman) {
+        playPlayerLevel = level;
+        persistPlayLevel(PLAY_PLAYER_LEVEL_KEY, level);
+      } else {
+        playOpponentLevel = level;
+        persistPlayLevel(PLAY_OPPONENT_LEVEL_KEY, level);
+      }
+    }
+    settingPlayHumanColor.value = playHumanColor;
+    settingPlayPlayerLevel.value = String(playPlayerLevel);
+    settingPlayOpponentLevel.value = String(playOpponentLevel);
   }
   function playLevelForTurn() {
     var _a2;
@@ -7835,6 +7869,8 @@
     renderAll();
   }
   function openNewGameDialog() {
+    fillNewGameLevelSelect(newGameWhiteLevel);
+    fillNewGameLevelSelect(newGameBlackLevel);
     const seconds = Math.round(preferredClockConfig.initialSeconds);
     if (CLOCK_PRESETS_SECONDS.includes(seconds)) {
       newGameTime.value = String(seconds);
@@ -7853,9 +7889,14 @@
     const config = selectedClockConfig();
     preferredClockConfig = config;
     persistClockConfig(config);
+    applyNewGameStrengths(color);
     closeNewGameDialog();
-    applyPlayerColor(color, true);
-    startNewGame(config);
+    if (playEnabled) {
+      activatePlayGame(new ChessGame(), null, color);
+    } else {
+      applyPlayerColor(color, true);
+      startNewGame(config);
+    }
   }
   function leaveReview() {
     if (!activeGameId && !reviewReturn) return;

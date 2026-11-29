@@ -358,6 +358,7 @@ body[data-skin="wooden"] .preview-square.dark { background: #5b311e; }
 .panel-head h2 { margin: 0; font-size: 13px; }
 .panel-sub { font-size: 10px; color: var(--muted); }
 .analysis-body, .move-list { padding: 10px; max-height: 52vh; overflow-y: auto; }
+.game-strength-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
 .empty, .analyzing { color: var(--muted); font-size: 12px; padding: 18px 6px; text-align: center; }
 .analyzing { display: flex; align-items: center; justify-content: center; gap: 8px; }
