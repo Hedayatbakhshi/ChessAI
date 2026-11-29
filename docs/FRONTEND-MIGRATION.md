@@ -1,6 +1,6 @@
 # Frontend modernization — corrected scope (as built)
 
-Status: Phase 2 started; Preact 10 owns the player bars, the board is still DOM.
+Status: Preact 10 owns the player bars and move list; board, status, eval and toolbar are still DOM.
 This document replaces the assumptions in the original modernization brief with
 facts from the current tree.
 
@@ -254,16 +254,22 @@ Preact 10.29.8 is pinned; esbuild uses the automatic JSX runtime with Preact,
 and `tests/player-bar.test.tsx` uses Testing Library + happy-dom. The
 navigation harness that boots the real bundle now provides the minimal
 `createElementNS`/text-node/parent APIs Preact needs.
-Next renderer: the status line (no event listeners, single text/class update).
-Then eval bar, toolbar and finally `Board` (64 squares, pieces, coordinates,
-selection, last move, check, arrows). Replace `navigation-controls` source
-assertions with Testing Library events. Exit: board/touch/orientation/preview
-behaviour identical; old board renderer deleted only after parity tests pass.
+Phase 2 remains open for the status line, eval bar, toolbar and finally `Board`
+(64 squares, pieces, coordinates, selection, last move, check, arrows). Replace
+`navigation-controls` source assertions with Testing Library events. Exit:
+board/touch/orientation/preview behaviour identical; old board renderer deleted
+only after parity tests pass.
 
-**Phase 3 — analysis and history panels.**
+**Phase 3 — analysis and history panels (started).**
 Port `renderAnalysis`, `renderEval`, suggestion previews, move list and review
 markers. Keep analysis request sequencing in the controller/service layer.
 Convert `ui-focus`, `analysis-arrows`, and relevant `ui-correctness` assertions.
+
+The move list is done: `web/moveListView.ts` is the pure row selector and
+`web/components/MoveList.tsx` renders it, while `app.ts` keeps the delegated
+click listener on the host. Quality labels/classes moved to `web/quality.ts`.
+Next: the analysis panel (suggestion cards, engine errors and review markers),
+then the eval bar and review bar.
 
 **Phase 4 — saved games and modals.**
 Port saved list, save/rename/delete/import/export, PGN flow and the six modals.
@@ -298,15 +304,16 @@ real Android 8 WebView check.
 
 ## 10. Current result and next change
 
-Phase 1 and the first Phase 2 slice are green: `bun test` passes 276 tests
-(266 original + 10 new) and `bun run build:web` still emits the Chrome 61 bundle.
-The player bars render through Preact without changing the host elements,
-classes or clock tick, so the rest of the controller stays untouched.
+Phase 1 and the first Phase 2/3 slices are green: `bun test` passes 280 tests
+(266 original + 14 new) and `bun run build:web` still emits the Chrome 61 bundle.
+The player bars and move list render through Preact without changing the host
+elements, classes, delegated click handling or clock tick, so the rest of the
+controller stays untouched.
 
-Next: port the status line to Preact, then add a clock store so player-bar
-renders no longer depend on the 200ms DOM tick. After that, continue with the
-eval bar and toolbar before the board. Keep `requestSeq`, stale-job guards,
-frozen review clocks and the single-engine invariant unchanged.
+Next: port the analysis panel to Preact, then finish the remaining Phase 2
+renderers (status, eval, toolbar, board) and add a clock store so player-bar
+renders no longer depend on the 200ms DOM tick. Keep `requestSeq`, stale-job
+guards, frozen review clocks and the single-engine invariant unchanged.
 
 That keeps the engine architecture untouched, preserves the pure-logic
 assertions, and gives the later component work a stable, testable seam.

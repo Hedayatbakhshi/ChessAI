@@ -63,7 +63,6 @@ import type {
   AnalysisProgress,
   GameAnalysisResult,
   MoveAnalysis,
-  MoveQuality,
   PgnPayload,
   SavedClockSettings,
   SavedGameRecord,
@@ -72,8 +71,11 @@ import type {
 } from "../src/shared/types";
 import { navigationDisabled } from "../src/shared/navigation";
 import { h, render } from "preact";
+import { MoveList } from "./components/MoveList";
 import { PlayerBar } from "./components/PlayerBar";
 import { isLightSquare } from "./boardPattern";
+import { moveListRows } from "./moveListView";
+import { QUALITY_LABELS, qualityClass } from "./quality";
 import { boardViewModel, displayBoard, pieceAt } from "./boardViewModel";
 import { createBoardSession, sessionOrientation } from "./session";
 
@@ -587,23 +589,6 @@ function sideName(side: "w" | "b"): string {
   return side === "w" ? "سفید" : "سیاه";
 }
 
-const QUALITY_LABELS: Record<MoveQuality, string> = {
-  brilliant: "درخشان",
-  best: "بهترین",
-  excellent: "عالی",
-  good: "خوب",
-  inaccuracy: "نادقیق",
-  mistake: "اشتباه",
-  blunder: "اشتباه بزرگ",
-  "missed-win": "فرصت برد ازدسترفته",
-  book: "تئوری",
-  forced: "اجباری",
-};
-
-function qualityClass(quality: MoveQuality): string {
-  return `q-${quality}`;
-}
-
 function whiteScoreText(score: WhiteScore): string {
   if (score.kind === "mate") {
     return score.value > 0
@@ -938,30 +923,11 @@ function renderArrows(snapshot: GameSnapshot): string {
   return `<svg class="arrows" viewBox="0 0 800 800" aria-hidden="true"><defs>${defs}</defs>${lines}</svg>`;
 }
 
-function moveMarker(ply: number): string {
-  const analyzed = gameAnalysisResult?.moves[ply - 1];
-  if (!analyzed) return "";
-  return `<span class="move-marker ${qualityClass(analyzed.quality)}" title="${QUALITY_LABELS[analyzed.quality]}">●</span>`;
-}
-
 function renderMoveList(snapshot: GameSnapshot): void {
-  const moves = snapshot.moves;
-  if (moves.length === 0) {
-    moveListEl.innerHTML = `<div class="empty">هنوز حرکتی ثبت نشده است.</div>`;
-    return;
-  }
-
-  let html = "";
-  for (let i = 0; i < moves.length; i += 2) {
-    const white = moves[i];
-    const black = moves[i + 1];
-    html += `<div class="move-row">
-      <span class="move-no">${westernDigits(i / 2 + 1)}.</span>
-      ${white ? `<button class="move ${snapshot.cursor === i + 1 ? "current" : ""}" data-ply="${i + 1}">${moveMarker(i + 1)}${escapeHtml(white.san)}</button>` : "<span></span>"}
-      ${black ? `<button class="move ${snapshot.cursor === i + 2 ? "current" : ""}" data-ply="${i + 2}">${moveMarker(i + 2)}${escapeHtml(black.san)}</button>` : "<span></span>"}
-    </div>`;
-  }
-  moveListEl.innerHTML = html;
+  render(
+    h(MoveList, { rows: moveListRows(snapshot.moves, snapshot.cursor, gameAnalysisResult) }),
+    moveListEl,
+  );
 }
 
 function renderEval(snapshot: GameSnapshot): void {

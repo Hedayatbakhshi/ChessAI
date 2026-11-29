@@ -6918,6 +6918,23 @@
     return n2.__v.__b - l2.__v.__b;
   }, H.__r = 0, f = Math.random().toString(8), c = "__d" + f, a = "__a" + f, s = /(PointerCapture)$|Capture$/i, h = 0, p = V(false), v = V(true), y = 0;
 
+  // web/quality.ts
+  var QUALITY_LABELS = {
+    brilliant: "\u062F\u0631\u062E\u0634\u0627\u0646",
+    best: "\u0628\u0647\u062A\u0631\u06CC\u0646",
+    excellent: "\u0639\u0627\u0644\u06CC",
+    good: "\u062E\u0648\u0628",
+    inaccuracy: "\u0646\u0627\u062F\u0642\u06CC\u0642",
+    mistake: "\u0627\u0634\u062A\u0628\u0627\u0647",
+    blunder: "\u0627\u0634\u062A\u0628\u0627\u0647 \u0628\u0632\u0631\u06AF",
+    "missed-win": "\u0641\u0631\u0635\u062A \u0628\u0631\u062F \u0627\u0632\u062F\u0633\u062A\u0631\u0641\u062A\u0647",
+    book: "\u062A\u0626\u0648\u0631\u06CC",
+    forced: "\u0627\u062C\u0628\u0627\u0631\u06CC"
+  };
+  function qualityClass(quality) {
+    return "q-".concat(quality);
+  }
+
   // node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js
   var f2 = 0;
   function u2(e2, t2, n2, o2, i2, u3) {
@@ -6927,6 +6944,27 @@
     var l2 = { type: e2, props: p2, key: n2, ref: a2, __k: null, __: null, __b: 0, __e: null, __c: null, constructor: void 0, __v: --f2, __i: -1, __u: 0, __source: i2, __self: u3 };
     if ("function" == typeof e2 && (a2 = e2.defaultProps)) for (c2 in a2) void 0 === p2[c2] && (p2[c2] = a2[c2]);
     return l.vnode && l.vnode(l2), l2;
+  }
+
+  // web/components/MoveList.tsx
+  function MoveButton({ move }) {
+    return /* @__PURE__ */ u2("button", { class: "move ".concat(move.current ? "current" : ""), "data-ply": move.ply, children: [
+      move.marker ? /* @__PURE__ */ u2("span", { class: "move-marker ".concat(qualityClass(move.marker)), title: QUALITY_LABELS[move.marker], children: "\u25CF" }) : null,
+      move.san
+    ] });
+  }
+  function MoveList({ rows }) {
+    if (rows.length === 0) {
+      return /* @__PURE__ */ u2("div", { class: "empty", children: "\u0647\u0646\u0648\u0632 \u062D\u0631\u06A9\u062A\u06CC \u062B\u0628\u062A \u0646\u0634\u062F\u0647 \u0627\u0633\u062A." });
+    }
+    return /* @__PURE__ */ u2(S, { children: rows.map((row) => /* @__PURE__ */ u2("div", { class: "move-row", children: [
+      /* @__PURE__ */ u2("span", { class: "move-no", children: [
+        row.moveNumber,
+        "."
+      ] }),
+      row.white ? /* @__PURE__ */ u2(MoveButton, { move: row.white }) : /* @__PURE__ */ u2("span", {}),
+      row.black ? /* @__PURE__ */ u2(MoveButton, { move: row.black }) : /* @__PURE__ */ u2("span", {})
+    ] }, row.moveNumber)) });
   }
 
   // web/components/PlayerBar.tsx
@@ -6948,6 +6986,29 @@
   }
   function grainClass(fileIndex, rank2) {
     return "grain-".concat((fileIndex * 3 + rank2 * 5) % 4);
+  }
+
+  // web/moveListView.ts
+  function moveItem(move, ply, cursor, analysis2) {
+    var _a2, _b;
+    if (!move) return null;
+    return {
+      ply,
+      san: move.san,
+      current: cursor === ply,
+      marker: (_b = (_a2 = analysis2 == null ? void 0 : analysis2.moves[ply - 1]) == null ? void 0 : _a2.quality) != null ? _b : null
+    };
+  }
+  function moveListRows(moves, cursor, analysis2) {
+    const rows = [];
+    for (let i2 = 0; i2 < moves.length; i2 += 2) {
+      rows.push({
+        moveNumber: String(i2 / 2 + 1),
+        white: moveItem(moves[i2], i2 + 1, cursor, analysis2),
+        black: moveItem(moves[i2 + 1], i2 + 2, cursor, analysis2)
+      });
+    }
+    return rows;
   }
 
   // web/boardViewModel.ts
@@ -7456,21 +7517,6 @@
   function sideName(side2) {
     return side2 === "w" ? "\u0633\u0641\u06CC\u062F" : "\u0633\u06CC\u0627\u0647";
   }
-  var QUALITY_LABELS = {
-    brilliant: "\u062F\u0631\u062E\u0634\u0627\u0646",
-    best: "\u0628\u0647\u062A\u0631\u06CC\u0646",
-    excellent: "\u0639\u0627\u0644\u06CC",
-    good: "\u062E\u0648\u0628",
-    inaccuracy: "\u0646\u0627\u062F\u0642\u06CC\u0642",
-    mistake: "\u0627\u0634\u062A\u0628\u0627\u0647",
-    blunder: "\u0627\u0634\u062A\u0628\u0627\u0647 \u0628\u0632\u0631\u06AF",
-    "missed-win": "\u0641\u0631\u0635\u062A \u0628\u0631\u062F \u0627\u0632\u062F\u0633\u062A\u0631\u0641\u062A\u0647",
-    book: "\u062A\u0626\u0648\u0631\u06CC",
-    forced: "\u0627\u062C\u0628\u0627\u0631\u06CC"
-  };
-  function qualityClass(quality) {
-    return "q-".concat(quality);
-  }
   function whiteScoreText(score) {
     if (score.kind === "mate") {
       return score.value > 0 ? "+M".concat(Math.abs(score.value)) : "-M".concat(Math.abs(score.value));
@@ -7738,24 +7784,11 @@
     }).join("");
     return '<svg class="arrows" viewBox="0 0 800 800" aria-hidden="true"><defs>'.concat(defs, "</defs>").concat(lines, "</svg>");
   }
-  function moveMarker(ply) {
-    const analyzed = gameAnalysisResult == null ? void 0 : gameAnalysisResult.moves[ply - 1];
-    if (!analyzed) return "";
-    return '<span class="move-marker '.concat(qualityClass(analyzed.quality), '" title="').concat(QUALITY_LABELS[analyzed.quality], '">\u25CF</span>');
-  }
   function renderMoveList(snapshot) {
-    const moves = snapshot.moves;
-    if (moves.length === 0) {
-      moveListEl.innerHTML = '<div class="empty">\u0647\u0646\u0648\u0632 \u062D\u0631\u06A9\u062A\u06CC \u062B\u0628\u062A \u0646\u0634\u062F\u0647 \u0627\u0633\u062A.</div>';
-      return;
-    }
-    let html = "";
-    for (let i2 = 0; i2 < moves.length; i2 += 2) {
-      const white = moves[i2];
-      const black = moves[i2 + 1];
-      html += '<div class="move-row">\n      <span class="move-no">'.concat(westernDigits(i2 / 2 + 1), ".</span>\n      ").concat(white ? '<button class="move '.concat(snapshot.cursor === i2 + 1 ? "current" : "", '" data-ply="').concat(i2 + 1, '">').concat(moveMarker(i2 + 1)).concat(escapeHtml(white.san), "</button>") : "<span></span>", "\n      ").concat(black ? '<button class="move '.concat(snapshot.cursor === i2 + 2 ? "current" : "", '" data-ply="').concat(i2 + 2, '">').concat(moveMarker(i2 + 2)).concat(escapeHtml(black.san), "</button>") : "<span></span>", "\n    </div>");
-    }
-    moveListEl.innerHTML = html;
+    R(
+      k(MoveList, { rows: moveListRows(snapshot.moves, snapshot.cursor, gameAnalysisResult) }),
+      moveListEl
+    );
   }
   function renderEval(snapshot) {
     var _a2;

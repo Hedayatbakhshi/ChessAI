@@ -1,39 +1,15 @@
 import { afterAll, expect, test } from "bun:test";
-import { Window } from "happy-dom";
 import { render as renderPreact } from "preact";
+import { installDom, removeDom } from "./dom";
 
-// Preact and Testing Library need a document at import time; install the
-// happy-dom globals before loading them and remove them afterwards so the
-// other test files keep running without a DOM.
-const page = new Window({ url: "http://localhost/" });
-const keys = [
-  "window",
-  "document",
-  "navigator",
-  "Node",
-  "Element",
-  "HTMLElement",
-  "SVGElement",
-  "Text",
-  "Event",
-  "MouseEvent",
-  "getComputedStyle",
-  "requestAnimationFrame",
-  "cancelAnimationFrame",
-];
-const scope = globalThis as unknown as Record<string, unknown>;
-for (const key of keys) {
-  const value = (page as unknown as Record<string, unknown>)[key];
-  scope[key] = typeof value === "function" ? value.bind(page) : value;
-}
-
+// Preact and Testing Library need a document at import time.
+const page = installDom();
 const { cleanup, render } = await import("@testing-library/preact");
 const { PlayerBar } = await import("../web/components/PlayerBar");
 
 afterAll(() => {
   cleanup();
-  page.close();
-  for (const key of keys) delete scope[key];
+  removeDom(page);
 });
 
 test("player bar renders the black identity, clock and state", () => {
