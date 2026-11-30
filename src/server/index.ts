@@ -1,4 +1,4 @@
-import { join, normalize } from "node:path";
+import { join, normalize, sep } from "node:path";
 import {
   AnalysisQueueFullError,
   AnalysisService,
@@ -137,7 +137,7 @@ async function serveStatic(pathname: string): Promise<Response> {
   const relative = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
   const filePath = normalize(join(WEB_ROOT, relative));
 
-  if (!filePath.startsWith(WEB_ROOT)) {
+  if (filePath !== WEB_ROOT && !filePath.startsWith(`${WEB_ROOT}${sep}`)) {
     return new Response("Forbidden", { status: 403 });
   }
 
@@ -445,60 +445,68 @@ const server = Bun.serve({
       }
 
       if (!wantsPgn && !wantsAnalysis && req.method === "PATCH") {
-        const body = await readJson(req);
-        const expectedUpdatedAt =
-          typeof body.expectedUpdatedAt === "string"
-            ? body.expectedUpdatedAt
-            : undefined;
-        const renamed = expectedUpdatedAt
-          ? await games.rename(gameId, body.name, { expectedUpdatedAt })
-          : await games.rename(gameId, body.name);
-        if (!renamed.ok) {
-          if (renamed.reason === "conflict") {
+        try {
+          const body = await readJson(req);
+          const expectedUpdatedAt =
+            typeof body.expectedUpdatedAt === "string"
+              ? body.expectedUpdatedAt
+              : undefined;
+          const renamed = expectedUpdatedAt
+            ? await games.rename(gameId, body.name, { expectedUpdatedAt })
+            : await games.rename(gameId, body.name);
+          if (!renamed.ok) {
+            if (renamed.reason === "conflict") {
+              return json(
+                { ok: false, code: "game_conflict", error: "بازی توسط درخواست دیگری تغییر کرد." },
+                409,
+              );
+            }
             return json(
-              { ok: false, code: "game_conflict", error: "بازی توسط درخواست دیگری تغییر کرد." },
-              409,
+              {
+                ok: false,
+                error:
+                  renamed.reason === "invalid-name"
+                    ? "نام بازی نامعتبر یا بیش از حد طولانی است."
+                    : "بازی یافت نشد.",
+              },
+              renamed.reason === "invalid-name" ? 400 : 404,
             );
           }
-          return json(
-            {
-              ok: false,
-              error:
-                renamed.reason === "invalid-name"
-                  ? "نام بازی نامعتبر یا بیش از حد طولانی است."
-                  : "بازی یافت نشد.",
-            },
-            renamed.reason === "invalid-name" ? 400 : 404,
-          );
+          return json({ ok: true, game: renamed.game, unchanged: renamed.unchanged });
+        } catch (error) {
+          return fail(error);
         }
-        return json({ ok: true, game: renamed.game, unchanged: renamed.unchanged });
       }
 
       if (!wantsPgn && !wantsAnalysis && req.method === "PUT") {
-        const body = await readJson(req);
-        const parsedInput = parseSavedGameInput(body);
-        if (!parsedInput.ok) {
-          return json({ ok: false, error: parsedInput.error }, parsedInput.status);
-        }
-        // Name preservation happens inside GameStore's lock, not from a
-        // read here, so a racing PATCH cannot be silently overwritten.
-        const expectedUpdatedAt =
-          typeof body.expectedUpdatedAt === "string"
-            ? body.expectedUpdatedAt
-            : undefined;
-        const updated = expectedUpdatedAt
-          ? await games.update(gameId, parsedInput.input, { expectedUpdatedAt })
-          : await games.update(gameId, parsedInput.input);
-        if (!updated.ok) {
-          if (updated.reason === "conflict") {
-            return json(
-              { ok: false, code: "game_conflict", error: "بازی توسط درخواست دیگری تغییر کرد." },
-              409,
-            );
+        try {
+          const body = await readJson(req);
+          const parsedInput = parseSavedGameInput(body);
+          if (!parsedInput.ok) {
+            return json({ ok: false, error: parsedInput.error }, parsedInput.status);
           }
-          return json({ ok: false, error: "بازی یافت نشد." }, 404);
+          // Name preservation happens inside GameStore's lock, not from a
+          // read here, so a racing PATCH cannot be silently overwritten.
+          const expectedUpdatedAt =
+            typeof body.expectedUpdatedAt === "string"
+              ? body.expectedUpdatedAt
+              : undefined;
+          const updated = expectedUpdatedAt
+            ? await games.update(gameId, parsedInput.input, { expectedUpdatedAt })
+            : await games.update(gameId, parsedInput.input);
+          if (!updated.ok) {
+            if (updated.reason === "conflict") {
+              return json(
+                { ok: false, code: "game_conflict", error: "بازی توسط درخواست دیگری تغییر کرد." },
+                409,
+              );
+            }
+            return json({ ok: false, error: "بازی یافت نشد." }, 404);
+          }
+          return json({ ok: true, game: updated.game, unchanged: updated.unchanged });
+        } catch (error) {
+          return fail(error);
         }
-        return json({ ok: true, game: updated.game, unchanged: updated.unchanged });
       }
 
       if (!wantsPgn && !wantsAnalysis && req.method === "DELETE") {

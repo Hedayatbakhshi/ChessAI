@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+
+      - name: Install Stockfish
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y stockfish
+          # Ubuntu installs the binary as /usr/games/stockfish, which is not
+          # always on the runner PATH. Pin the discovery override explicitly.
+          STOCKFISH="$(command -v stockfish || true)"
+          if [ -z "$STOCKFISH" ]; then STOCKFISH=/usr/games/stockfish; fi
+          test -x "$STOCKFISH"
+          echo "CHESSAI_ENGINE_PATH=$STOCKFISH" >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # The generated bundle is tracked and some tests read/import it, so build
+      # it before running the suite.
+      - name: Build web bundle
+        run: bun run build:web
+
+      - name: Run tests
+        run: bun test

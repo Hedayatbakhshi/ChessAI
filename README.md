@@ -54,7 +54,7 @@ Useful commands:
 
 ```bash
 bun run env              # platform, Bun version, engine path, UCI handshake
-bun run verify-engine    # live UCI checks against Stockfish
+bun run verify:engine    # live UCI checks against Stockfish
 bun run build:web        # rebuild the UI bundle only
 bun test                 # full test suite
 bun run generate:icons   # regenerate PWA icons
@@ -122,9 +122,9 @@ command whitelist); invalid input returns 422. Try `curl -sS http://127.0.0.1:87
 | Target | State |
 | --- | --- |
 | Browser / PWA (Bun server) | Working; installable, offline shell, live engine via localhost |
-| Android WebView | Working |
+| Android WebView | Implemented through Tauri; real-device verification is still pending |
 | Tauri 2 desktop | Back end compiles and its commands are tested; full end-to-end desktop run is not yet verified |
-| Standalone APK | In progress; see [docs/ANDROID.md](./docs/ANDROID.md) |
+| Standalone APK | Build is scripted and a debug APK artifact exists; real-device verification is still pending. See [docs/ANDROID.md](./docs/ANDROID.md) |
 
 ## Documentation
 
@@ -138,7 +138,7 @@ command whitelist); invalid input returns 422. Try `curl -sS http://127.0.0.1:87
 ## Known limits
 
 - Game review of an unsaved game lives in memory only.
-- Saved games are not overwritten in place; review edits stay in memory until saved.
+- Review edits stay in memory until you save; saving updates the existing record instead of creating a duplicate.
 - The Windows sidecar is not packaged yet; PWA is the supported install path.
 - The desktop app has not been exercised end to end; the UI screenshots above
   show the browser/PWA interface.

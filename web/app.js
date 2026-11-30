@@ -5030,7 +5030,7 @@
       if (this.initPromise) return this.initPromise;
       const generation = this.closeGeneration;
       const alive = () => !this.closed && generation === this.closeGeneration;
-      this.initPromise = (async () => {
+      const pending = this.initPromise = (async () => {
         const location = this.locateEngine();
         if (!location) {
           throw new Error(
@@ -5066,11 +5066,12 @@
         return engine;
       })();
       try {
-        return await this.initPromise;
+        return await pending;
       } catch (error) {
         this.lastError = error instanceof Error ? error.message : String(error);
-        this.initPromise = null;
         throw error;
+      } finally {
+        if (this.initPromise === pending) this.initPromise = null;
       }
     }
     async applyOptions(engine, options) {

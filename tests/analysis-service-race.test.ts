@@ -134,6 +134,30 @@ test("a stopped search never remains as an active search", async () => {
   }
 });
 
+test("an engine that exited is replaced on the next analysis", async () => {
+  const engines: FakeEngine[] = [];
+  const service = new AnalysisService(() => {
+    const engine = new FakeEngine();
+    engines.push(engine);
+    return engine as unknown as UciEngine;
+  });
+
+  try {
+    const first = await service.analyze({ fen: STANDARD_FEN, movetime: 300 });
+    expect(first.ok).toBe(true);
+    expect(engines.length).toBe(1);
+
+    // Simulate the Stockfish process exiting between searches.
+    engines[0]!.closed = true;
+
+    const second = await service.analyze({ fen: STANDARD_FEN, movetime: 300 });
+    expect(second.ok).toBe(true);
+    expect(engines.length).toBe(2);
+  } finally {
+    await service.close();
+  }
+});
+
 test("a failed live-option restore discards the engine instead of reusing it", async () => {
   const engines: FakeEngine[] = [];
   const service = new AnalysisService(() => {
