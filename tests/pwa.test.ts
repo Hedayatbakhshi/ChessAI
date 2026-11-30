@@ -55,7 +55,7 @@ test("icons are real local PNG files with correct dimensions", () => {
 
 test("service worker caches an offline shell and never caches API requests", () => {
   const sw = readFileSync(swPath, "utf8");
-  expect(sw).toContain('const CACHE = "chessai-v0.5.0"');
+  expect(sw).toContain('const CACHE = "chessai-v0.5.3"');
   expect(sw).toContain('self.addEventListener("install"');
   expect(sw).toContain('self.addEventListener("activate"');
   expect(sw).toContain('self.addEventListener("fetch"');

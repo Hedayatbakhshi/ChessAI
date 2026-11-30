@@ -15,8 +15,10 @@ if [[ ! -d "$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64" ]]; then
   echo "Android NDK not found at $NDK_ROOT (set ANDROID_NDK_HOME)." >&2
   exit 1
 fi
-if [[ ! -d "$SDK_ROOT/platforms/android-37.0" ]]; then
-  echo "Android SDK platform 37 not found under $SDK_ROOT." >&2
+# SDK platform folders are normally named `android-37`; some installs use
+# `android-37.0`. Accept both instead of failing on the directory spelling.
+if [[ ! -d "$SDK_ROOT/platforms/android-37" && ! -d "$SDK_ROOT/platforms/android-37.0" ]]; then
+  echo "Android SDK platform 37 not found under $SDK_ROOT (expected android-37 or android-37.0)." >&2
   exit 1
 fi
 if ! command -v rustup >/dev/null 2>&1; then
@@ -52,7 +54,8 @@ fi
 cp "$NNUE_FILE" "$SF_ROOT/src/nn-1a298aa575a0.nnue"
 # Stockfish's upstream NDK make rules currently select API 29 by default.
 # Build against API 26 so the engine matches the app's Android 8.0 minimum.
-sed -i 's/aarch64-linux-android29-clang++/aarch64-linux-android26-clang++/' "$SF_ROOT/src/Makefile"
+# Match whatever API level the Makefile picked (21/29/…) and force 26.
+sed -E -i 's/aarch64-linux-android[0-9]+-clang\+\+/aarch64-linux-android26-clang++/g' "$SF_ROOT/src/Makefile"
 export ANDROID_HOME="$SDK_ROOT"
 export ANDROID_NDK_HOME="$NDK_ROOT"
 export NDK_HOME="$NDK_ROOT"

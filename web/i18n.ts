@@ -68,6 +68,10 @@ const STATIC_EN: Record<string, string> = Object.fromEntries(
     "تحلیل": "Analysis",
     "تاریخچه": "History",
     "تحلیل موتور": "Engine analysis",
+    "عمق": "Depth",
+    "نکته سریع": "Quick Tip",
+    "حرکت‌های پیشنهادی موتور را بررسی کنید تا بهترین ادامه را پیدا کنید.":
+      "Try exploring the best moves suggested by the engine.",
     "MultiPV · 3 خط برتر": "MultiPV · top 3 lines",
     "تاریخچه حرکتها": "Move history",
     "برای مشاهده موقعیت کلیک کنید": "Click a move to view the position",
@@ -168,6 +172,7 @@ const STATIC_ATTRS = Object.fromEntries(
     "نمایش یا مخفی کردن فلش‌ها": "Show or hide arrows",
     "نمایش یا مخفی کردن تحلیل": "Show or hide analysis",
     "نمایش یا مخفی کردن تاریخچه": "Show or hide history",
+    "عمق تحلیل موتور": "Engine search depth",
     "پنل‌های کنار تخته": "Side panels",
     "پیش‌نمایش پوستهٔ تخته": "Board theme preview",
     "مثلاً بازی 26 نوامبر 2026": "e.g. Game of 26 November 2026",

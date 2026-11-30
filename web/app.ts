@@ -3,7 +3,7 @@ import {
   ChessGame,
   uciToDescriptor,
 } from "../src/chess/browser";
-import type { GameSnapshot, Side } from "../src/chess/browser";
+import type { GameSnapshot, MoveRecord, Side } from "../src/chess/browser";
 import {
   applyMoveClock,
   clockFromSaved,
@@ -148,6 +148,7 @@ const sideNavEl = el<HTMLElement>("side-nav");
 const statusEl = el<HTMLDivElement>("status");
 const engineBadge = el<HTMLDivElement>("engine-badge");
 const engineState = el<HTMLSpanElement>("engine-state");
+const engineDepth = el<HTMLSpanElement>("engine-depth");
 const langSwitch = el<HTMLDivElement>("lang-switch");
 const btnMenu = el<HTMLButtonElement>("btn-menu");
 const appMenu = el<HTMLElement>("app-menu");
@@ -1106,6 +1107,8 @@ function renderEval(snapshot: GameSnapshot): void {
 
 function renderAnalysis(snapshot: GameSnapshot): void {
   renderEval(snapshot);
+  engineDepth.textContent =
+    analysis && analysis.ok ? String(analysis.depth) : "—";
 
   if (analyzing) {
     analysisBody.innerHTML = `<div class="analyzing"><span class="spinner"></span> ${T(lang, "در حال تحلیل با Stockfish…", "Analyzing with Stockfish…")}</div>`;
@@ -1144,7 +1147,7 @@ function renderAnalysis(snapshot: GameSnapshot): void {
       const score = scoreText(line.score, sideToMove);
       const verdict = focusVerdict(line.score, sideToMove, targetColor);
       return `<button class="suggestion ${colors[index]}" data-pv="${line.pv.join(" ")}">
-        <span class="rank-dot"></span>
+        <span class="rank-dot">${index === 0 ? "✓" : ""}</span>
         <span class="suggestion-main">
           <strong>${labels[index]}</strong>
           <span class="pv">${san || first}</span>
@@ -2361,6 +2364,7 @@ async function pollPlay(seq: number): Promise<void> {
         const mover = playGame.snapshot().turn;
         const applied = playGame.playMove(result.chosen);
         if (applied.ok) {
+          animateCapture(applied.move);
           playMoveSound(applied.move.isCapture);
           applyPlayClockForMove(mover);
           // The arrows belonged to the position before the engine moved.
@@ -2385,6 +2389,46 @@ async function pollPlay(seq: number): Promise<void> {
   }
 }
 
+/**
+ * A captured piece bursts where it stood. Called while the old board is still
+ * rendered (before renderAll), so the real image can be cloned for the effect.
+ * En passant captures land beside the moving pawn, not on its destination.
+ */
+function animateCapture(move: MoveRecord): void {
+  if (!move.isCapture || !move.captured) return;
+  try {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  } catch {
+    // Harness or WebView without matchMedia: show the default animation.
+  }
+  const square = move.isEnPassant
+    ? `${move.to[0]}${move.from[1]}`
+    : move.to;
+  const source = boardEl.querySelector<HTMLElement>(`[data-square="${square}"]`);
+  const image = source?.querySelector<HTMLImageElement>("img");
+  if (!source || !image) return;
+  const rect = source.getBoundingClientRect();
+  if (rect.width === 0) return;
+
+  const burst = document.createElement("div");
+  burst.className = "board-capture-ghost";
+  burst.setAttribute("aria-hidden", "true");
+  burst.style.left = `${rect.left + rect.width / 2}px`;
+  burst.style.top = `${rect.top + rect.height / 2}px`;
+  burst.style.width = `${rect.width * 0.88}px`;
+  burst.style.height = `${rect.height * 0.88}px`;
+  const piece = image.cloneNode() as HTMLImageElement;
+  piece.alt = "";
+  burst.append(piece);
+  for (let i = 0; i < 4; i += 1) {
+    const spark = document.createElement("span");
+    spark.className = "capture-spark";
+    burst.append(spark);
+  }
+  document.body.append(burst);
+  window.setTimeout(() => burst.remove(), 560);
+}
+
 function playCommitMove(uci: string): void {
   if (!playGame || clockWinner) return;
   const mover = playGame.snapshot().turn;
@@ -2392,6 +2436,7 @@ function playCommitMove(uci: string): void {
   clearSelection();
   exitPreview();
   if (result.ok) {
+    animateCapture(result.move);
     playMoveSound(result.move.isCapture);
     applyPlayClockForMove(mover);
     // Discard an in-flight suggestion search for the previous position.
@@ -2478,6 +2523,7 @@ function commitMove(uci: string): void {
   }
   const mover = game.snapshot().turn;
   const result = game.playMove(uci);
+  if (result.ok) animateCapture(result.move);
   // chess.js is the only legality authority; an illegal move must not touch clocks.
   if (result.ok && !boardSession.previewFen && !activeGameId && !clockWinner) {
     playMoveSound(result.move.isCapture);
@@ -2558,9 +2604,11 @@ type BoardDrag = {
   from: string;
   startX: number;
   startY: number;
+  lastX: number;
   moves: string[];
   ghost: HTMLImageElement | null;
   moved: boolean;
+  tiltTimer: ReturnType<typeof setTimeout> | null;
 };
 
 let boardDrag: BoardDrag | null = null;
@@ -2577,12 +2625,26 @@ function dragGame(): ChessGame | null {
   return game;
 }
 
-function clearBoardDrag(): void {
-  if (boardDrag?.ghost) boardDrag.ghost.remove();
+function clearBoardDrag(keepGhost = false): void {
+  if (boardDrag?.tiltTimer) clearTimeout(boardDrag.tiltTimer);
+  if (boardDrag?.ghost && !keepGhost) boardDrag.ghost.remove();
   boardEl.querySelectorAll(".drag-origin, .drag-legal").forEach((square) => {
     square.classList.remove("drag-origin", "drag-legal");
   });
   boardDrag = null;
+}
+
+/** Fly the released piece onto its square (or back home), then fade it out. */
+function settleDragGhost(ghost: HTMLImageElement | null, target: HTMLElement | null): void {
+  if (!ghost) return;
+  if (target) {
+    const rect = target.getBoundingClientRect();
+    ghost.style.left = `${rect.left + rect.width / 2}px`;
+    ghost.style.top = `${rect.top + rect.height / 2}px`;
+  }
+  ghost.classList.add("drag-settle");
+  ghost.style.transform = "translate(-50%, -50%) scale(1) rotate(0deg)";
+  window.setTimeout(() => ghost.remove(), 220);
 }
 
 function boardSquareAt(x: number, y: number): HTMLElement | null {
@@ -2607,16 +2669,18 @@ function onBoardPointerDown(event: PointerEvent): void {
     from,
     startX: event.clientX,
     startY: event.clientY,
+    lastX: event.clientX,
     moves,
     ghost: null,
     moved: false,
+    tiltTimer: null,
   };
 }
 
 function onBoardPointerMove(event: PointerEvent): void {
   const drag = boardDrag;
   if (!drag || drag.pointerId !== event.pointerId) return;
-  if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 7) return;
+  if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 5) return;
 
   if (!drag.moved) {
     drag.moved = true;
@@ -2635,13 +2699,28 @@ function onBoardPointerMove(event: PointerEvent): void {
     drag.ghost.setAttribute("aria-hidden", "true");
     drag.ghost.style.width = `${origin.getBoundingClientRect().width * 0.88}px`;
     drag.ghost.style.height = `${origin.getBoundingClientRect().height * 0.88}px`;
+    drag.ghost.style.transform = "translate(-50%, -50%) scale(1.06)";
     document.body.append(drag.ghost);
   }
 
   event.preventDefault();
   if (drag.ghost) {
+    // Lean the piece into the direction it is being dragged; when the pointer
+    // stops, the tilt eases back to upright on its own.
+    const dx = event.clientX - drag.lastX;
+    drag.lastX = event.clientX;
+    const tilt = Math.max(-16, Math.min(16, dx * 1.7));
+    const scale = 1.12 + Math.min(Math.abs(dx) * 0.004, 0.05);
     drag.ghost.style.left = `${event.clientX}px`;
     drag.ghost.style.top = `${event.clientY}px`;
+    drag.ghost.style.transform =
+      `translate(-50%, -50%) scale(${scale.toFixed(2)}) rotate(${tilt.toFixed(1)}deg)`;
+    if (drag.tiltTimer) clearTimeout(drag.tiltTimer);
+    drag.tiltTimer = setTimeout(() => {
+      if (drag.ghost) {
+        drag.ghost.style.transform = "translate(-50%, -50%) scale(1.12) rotate(0deg)";
+      }
+    }, 110);
   }
 }
 
@@ -2654,9 +2733,17 @@ function finishBoardPointer(event: PointerEvent, cancelled = false): void {
   const legalMove = destination
     ? drag.moves.find((move) => move.slice(2, 4) === destination)
     : undefined;
+  const ghost = drag.ghost;
+  const fromSquare = boardEl.querySelector<HTMLElement>(`[data-square="${from}"]`);
+  const toSquare = destination
+    ? boardEl.querySelector<HTMLElement>(`[data-square="${destination}"]`)
+    : null;
 
-  clearBoardDrag();
-  if (!moved) return;
+  clearBoardDrag(true);
+  if (!moved) {
+    ghost?.remove();
+    return;
+  }
 
   event.preventDefault();
   suppressBoardClick = true;
@@ -2666,8 +2753,12 @@ function finishBoardPointer(event: PointerEvent, cancelled = false): void {
     suppressBoardClickTimer = null;
   }, 350);
 
-  if (cancelled) return;
+  if (cancelled) {
+    settleDragGhost(ghost, fromSquare);
+    return;
+  }
   if (!legalMove || !destination) {
+    settleDragGhost(ghost, fromSquare);
     handleSquareClick(from);
     return;
   }
@@ -2676,10 +2767,12 @@ function finishBoardPointer(event: PointerEvent, cancelled = false): void {
     (move) => move.slice(2, 4) === destination && move.length === 5,
   );
   if (promotionMoves.length > 0) {
+    settleDragGhost(ghost, toSquare);
     promotionTarget = { from, to: destination };
     promotionModal.hidden = false;
     return;
   }
+  settleDragGhost(ghost, toSquare);
   commitMove(legalMove.slice(0, 4));
 }
 

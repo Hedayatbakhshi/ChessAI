@@ -7051,6 +7051,9 @@
       "\u062A\u062D\u0644\u06CC\u0644": "Analysis",
       "\u062A\u0627\u0631\u06CC\u062E\u0686\u0647": "History",
       "\u062A\u062D\u0644\u06CC\u0644 \u0645\u0648\u062A\u0648\u0631": "Engine analysis",
+      "\u0639\u0645\u0642": "Depth",
+      "\u0646\u06A9\u062A\u0647 \u0633\u0631\u06CC\u0639": "Quick Tip",
+      "\u062D\u0631\u06A9\u062A\u200C\u0647\u0627\u06CC \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC \u0645\u0648\u062A\u0648\u0631 \u0631\u0627 \u0628\u0631\u0631\u0633\u06CC \u06A9\u0646\u06CC\u062F \u062A\u0627 \u0628\u0647\u062A\u0631\u06CC\u0646 \u0627\u062F\u0627\u0645\u0647 \u0631\u0627 \u067E\u06CC\u062F\u0627 \u06A9\u0646\u06CC\u062F.": "Try exploring the best moves suggested by the engine.",
       "MultiPV \xB7 3 \u062E\u0637 \u0628\u0631\u062A\u0631": "MultiPV \xB7 top 3 lines",
       "\u062A\u0627\u0631\u06CC\u062E\u0686\u0647 \u062D\u0631\u06A9\u062A\u0647\u0627": "Move history",
       "\u0628\u0631\u0627\u06CC \u0645\u0634\u0627\u0647\u062F\u0647 \u0645\u0648\u0642\u0639\u06CC\u062A \u06A9\u0644\u06CC\u06A9 \u06A9\u0646\u06CC\u062F": "Click a move to view the position",
@@ -7145,6 +7148,7 @@
       "\u0646\u0645\u0627\u06CC\u0634 \u06CC\u0627 \u0645\u062E\u0641\u06CC \u06A9\u0631\u062F\u0646 \u0641\u0644\u0634\u200C\u0647\u0627": "Show or hide arrows",
       "\u0646\u0645\u0627\u06CC\u0634 \u06CC\u0627 \u0645\u062E\u0641\u06CC \u06A9\u0631\u062F\u0646 \u062A\u062D\u0644\u06CC\u0644": "Show or hide analysis",
       "\u0646\u0645\u0627\u06CC\u0634 \u06CC\u0627 \u0645\u062E\u0641\u06CC \u06A9\u0631\u062F\u0646 \u062A\u0627\u0631\u06CC\u062E\u0686\u0647": "Show or hide history",
+      "\u0639\u0645\u0642 \u062A\u062D\u0644\u06CC\u0644 \u0645\u0648\u062A\u0648\u0631": "Engine search depth",
       "\u067E\u0646\u0644\u200C\u0647\u0627\u06CC \u06A9\u0646\u0627\u0631 \u062A\u062E\u062A\u0647": "Side panels",
       "\u067E\u06CC\u0634\u200C\u0646\u0645\u0627\u06CC\u0634 \u067E\u0648\u0633\u062A\u0647\u0654 \u062A\u062E\u062A\u0647": "Board theme preview",
       "\u0645\u062B\u0644\u0627\u064B \u0628\u0627\u0632\u06CC 26 \u0646\u0648\u0627\u0645\u0628\u0631 2026": "e.g. Game of 26 November 2026"
@@ -7845,6 +7849,7 @@
   var statusEl = el("status");
   var engineBadge = el("engine-badge");
   var engineState = el("engine-state");
+  var engineDepth = el("engine-depth");
   var langSwitch = el("lang-switch");
   var btnMenu = el("btn-menu");
   var appMenu = el("app-menu");
@@ -8631,6 +8636,7 @@
   function renderAnalysis(snapshot) {
     var _a;
     renderEval(snapshot);
+    engineDepth.textContent = analysis && analysis.ok ? String(analysis.depth) : "\u2014";
     if (analyzing) {
       analysisBody.innerHTML = '<div class="analyzing"><span class="spinner"></span> '.concat(T2(lang, "\u062F\u0631 \u062D\u0627\u0644 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627 Stockfish\u2026", "Analyzing with Stockfish\u2026"), "</div>");
       return;
@@ -8664,7 +8670,7 @@
       const san = uciToSan(baseFen, line.pv);
       const score = scoreText(line.score, sideToMove2);
       const verdict = focusVerdict(line.score, sideToMove2, targetColor);
-      return '<button class="suggestion '.concat(colors[index], '" data-pv="').concat(line.pv.join(" "), '">\n        <span class="rank-dot"></span>\n        <span class="suggestion-main">\n          <strong>').concat(labels[index], '</strong>\n          <span class="pv">').concat(san || first, "</span>\n          <small>").concat(T2(lang, "\u0639\u0645\u0642", "Depth"), " ").concat(line.depth, '</small>\n          <small class="focus-line">').concat(T2(lang, "\u062F\u06CC\u062F", "View"), " ").concat(colorText(targetColor), ": ").concat(escapeHtml(focusScoreFor(line.score, sideToMove2, targetColor)), " \xB7 ").concat(escapeHtml(focusAdviceText(verdict)), '</small>\n        </span>\n        <span class="score">').concat(score.white, "</span>\n      </button>");
+      return '<button class="suggestion '.concat(colors[index], '" data-pv="').concat(line.pv.join(" "), '">\n        <span class="rank-dot">').concat(index === 0 ? "\u2713" : "", '</span>\n        <span class="suggestion-main">\n          <strong>').concat(labels[index], '</strong>\n          <span class="pv">').concat(san || first, "</span>\n          <small>").concat(T2(lang, "\u0639\u0645\u0642", "Depth"), " ").concat(line.depth, '</small>\n          <small class="focus-line">').concat(T2(lang, "\u062F\u06CC\u062F", "View"), " ").concat(colorText(targetColor), ": ").concat(escapeHtml(focusScoreFor(line.score, sideToMove2, targetColor)), " \xB7 ").concat(escapeHtml(focusAdviceText(verdict)), '</small>\n        </span>\n        <span class="score">').concat(score.white, "</span>\n      </button>");
     }).join("");
     analysisBody.innerHTML = '\n    <div class="focus-note" data-target="'.concat(targetColor, '">\n      ').concat(T2(lang, "\u0631\u0646\u06AF \u0647\u062F\u0641", "Target color"), ": <strong>").concat(colorText(targetColor), "</strong> \xB7\n      ").concat(targetTurn ? T2(lang, "\u0646\u0648\u0628\u062A \u0631\u0646\u06AF \u0647\u062F\u0641 \u2014 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u0647\u0627 \u0645\u0633\u062A\u0642\u06CC\u0645\u0627\u064B \u0628\u0631\u0627\u06CC \u0631\u0646\u06AF \u0647\u062F\u0641\u200C\u0627\u0646\u062F", "Target color to move \u2014 suggestions are for the target color") : T2(lang, "\u0646\u0648\u0628\u062A \u062D\u0631\u06CC\u0641 \u2014 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u0647\u0627 \u062D\u0631\u06A9\u0627\u062A \u062D\u0631\u06CC\u0641\u200C\u0627\u0646\u062F \u0648 \u062F\u06CC\u062F \u0631\u0646\u06AF \u0647\u062F\u0641 \u062F\u0631 \u0646\u0648\u0627\u0631 \u0646\u0634\u0627\u0646 \u062F\u0627\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F", "Opponent to move \u2014 suggestions are the opponent's moves; the target color's view is shown below"), '\n      <span class="focus-verdict">').concat(escapeHtml(focusAdviceText(bestVerdict)), '</span>\n    </div>\n    <div class="analysis-summary">\n      <div><span class="label">').concat(T2(lang, "\u0627\u0631\u0632\u06CC\u0627\u0628\u06CC", "Evaluation"), "</span><strong>").concat(scoreText(best.score, sideToMove2).white, '</strong></div>\n      <div><span class="label">').concat(T2(lang, "\u0639\u0645\u0642", "Depth"), "</span><strong>").concat(analysis.depth, '</strong></div>\n      <div><span class="label">').concat(T2(lang, "\u062E\u0637\u0648\u0637", "Lines"), "</span><strong>").concat(analysis.lines.length, '</strong></div>\n      <div><span class="label">').concat(T2(lang, "\u0632\u0645\u0627\u0646", "Time"), "</span><strong>").concat(analysis.elapsedMs, 'ms</strong></div>\n    </div>\n    <div class="best-line">').concat(T2(lang, "\u0628\u0647\u062A\u0631\u06CC\u0646", "Best"), ": <strong>").concat(uciToSan(baseFen, best.pv), '</strong></div>\n    <div class="suggestions">').concat(cards, '</div>\n    <div class="engine-path">').concat(analysis.enginePath, "</div>");
   }
@@ -9635,6 +9641,7 @@
           const mover = playGame.snapshot().turn;
           const applied = playGame.playMove(result.chosen);
           if (applied.ok) {
+            animateCapture(applied.move);
             playMoveSound(applied.move.isCapture);
             applyPlayClockForMove(mover);
             playArrows = [];
@@ -9657,6 +9664,37 @@
       playPolling = false;
     }
   }
+  function animateCapture(move) {
+    var _a;
+    if (!move.isCapture || !move.captured) return;
+    try {
+      if ((_a = window.matchMedia) == null ? void 0 : _a.call(window, "(prefers-reduced-motion: reduce)").matches) return;
+    } catch (e2) {
+    }
+    const square = move.isEnPassant ? "".concat(move.to[0]).concat(move.from[1]) : move.to;
+    const source = boardEl.querySelector('[data-square="'.concat(square, '"]'));
+    const image = source == null ? void 0 : source.querySelector("img");
+    if (!source || !image) return;
+    const rect = source.getBoundingClientRect();
+    if (rect.width === 0) return;
+    const burst = document.createElement("div");
+    burst.className = "board-capture-ghost";
+    burst.setAttribute("aria-hidden", "true");
+    burst.style.left = "".concat(rect.left + rect.width / 2, "px");
+    burst.style.top = "".concat(rect.top + rect.height / 2, "px");
+    burst.style.width = "".concat(rect.width * 0.88, "px");
+    burst.style.height = "".concat(rect.height * 0.88, "px");
+    const piece = image.cloneNode();
+    piece.alt = "";
+    burst.append(piece);
+    for (let i2 = 0; i2 < 4; i2 += 1) {
+      const spark = document.createElement("span");
+      spark.className = "capture-spark";
+      burst.append(spark);
+    }
+    document.body.append(burst);
+    window.setTimeout(() => burst.remove(), 560);
+  }
   function playCommitMove(uci) {
     if (!playGame || clockWinner) return;
     const mover = playGame.snapshot().turn;
@@ -9664,6 +9702,7 @@
     clearSelection();
     exitPreview();
     if (result.ok) {
+      animateCapture(result.move);
       playMoveSound(result.move.isCapture);
       applyPlayClockForMove(mover);
       playSeq++;
@@ -9733,6 +9772,7 @@
     }
     const mover = game.snapshot().turn;
     const result = game.playMove(uci);
+    if (result.ok) animateCapture(result.move);
     if (result.ok && !boardSession.previewFen && !activeGameId && !clockWinner) {
       playMoveSound(result.move.isCapture);
       clock = applyMoveClock(clock, mover, Date.now());
@@ -9811,12 +9851,24 @@
     }
     return game;
   }
-  function clearBoardDrag() {
-    if (boardDrag == null ? void 0 : boardDrag.ghost) boardDrag.ghost.remove();
+  function clearBoardDrag(keepGhost = false) {
+    if (boardDrag == null ? void 0 : boardDrag.tiltTimer) clearTimeout(boardDrag.tiltTimer);
+    if ((boardDrag == null ? void 0 : boardDrag.ghost) && !keepGhost) boardDrag.ghost.remove();
     boardEl.querySelectorAll(".drag-origin, .drag-legal").forEach((square) => {
       square.classList.remove("drag-origin", "drag-legal");
     });
     boardDrag = null;
+  }
+  function settleDragGhost(ghost, target) {
+    if (!ghost) return;
+    if (target) {
+      const rect = target.getBoundingClientRect();
+      ghost.style.left = "".concat(rect.left + rect.width / 2, "px");
+      ghost.style.top = "".concat(rect.top + rect.height / 2, "px");
+    }
+    ghost.classList.add("drag-settle");
+    ghost.style.transform = "translate(-50%, -50%) scale(1) rotate(0deg)";
+    window.setTimeout(() => ghost.remove(), 220);
   }
   function boardSquareAt(x2, y2) {
     var _a, _b;
@@ -9839,16 +9891,18 @@
       from,
       startX: event.clientX,
       startY: event.clientY,
+      lastX: event.clientX,
       moves,
       ghost: null,
-      moved: false
+      moved: false,
+      tiltTimer: null
     };
   }
   function onBoardPointerMove(event) {
     var _a;
     const drag = boardDrag;
     if (!drag || drag.pointerId !== event.pointerId) return;
-    if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 7) return;
+    if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 5) return;
     if (!drag.moved) {
       drag.moved = true;
       const origin = boardEl.querySelector('[data-square="'.concat(drag.from, '"]'));
@@ -9866,12 +9920,24 @@
       drag.ghost.setAttribute("aria-hidden", "true");
       drag.ghost.style.width = "".concat(origin.getBoundingClientRect().width * 0.88, "px");
       drag.ghost.style.height = "".concat(origin.getBoundingClientRect().height * 0.88, "px");
+      drag.ghost.style.transform = "translate(-50%, -50%) scale(1.06)";
       document.body.append(drag.ghost);
     }
     event.preventDefault();
     if (drag.ghost) {
+      const dx = event.clientX - drag.lastX;
+      drag.lastX = event.clientX;
+      const tilt = Math.max(-16, Math.min(16, dx * 1.7));
+      const scale = 1.12 + Math.min(Math.abs(dx) * 4e-3, 0.05);
       drag.ghost.style.left = "".concat(event.clientX, "px");
       drag.ghost.style.top = "".concat(event.clientY, "px");
+      drag.ghost.style.transform = "translate(-50%, -50%) scale(".concat(scale.toFixed(2), ") rotate(").concat(tilt.toFixed(1), "deg)");
+      if (drag.tiltTimer) clearTimeout(drag.tiltTimer);
+      drag.tiltTimer = setTimeout(() => {
+        if (drag.ghost) {
+          drag.ghost.style.transform = "translate(-50%, -50%) scale(1.12) rotate(0deg)";
+        }
+      }, 110);
     }
   }
   function finishBoardPointer(event, cancelled = false) {
@@ -9882,8 +9948,14 @@
     const from = drag.from;
     const destination = moved ? (_a = boardSquareAt(event.clientX, event.clientY)) == null ? void 0 : _a.dataset.square : void 0;
     const legalMove = destination ? drag.moves.find((move) => move.slice(2, 4) === destination) : void 0;
-    clearBoardDrag();
-    if (!moved) return;
+    const ghost = drag.ghost;
+    const fromSquare = boardEl.querySelector('[data-square="'.concat(from, '"]'));
+    const toSquare = destination ? boardEl.querySelector('[data-square="'.concat(destination, '"]')) : null;
+    clearBoardDrag(true);
+    if (!moved) {
+      ghost == null ? void 0 : ghost.remove();
+      return;
+    }
     event.preventDefault();
     suppressBoardClick = true;
     if (suppressBoardClickTimer) clearTimeout(suppressBoardClickTimer);
@@ -9891,8 +9963,12 @@
       suppressBoardClick = false;
       suppressBoardClickTimer = null;
     }, 350);
-    if (cancelled) return;
+    if (cancelled) {
+      settleDragGhost(ghost, fromSquare);
+      return;
+    }
     if (!legalMove || !destination) {
+      settleDragGhost(ghost, fromSquare);
       handleSquareClick(from);
       return;
     }
@@ -9900,10 +9976,12 @@
       (move) => move.slice(2, 4) === destination && move.length === 5
     );
     if (promotionMoves.length > 0) {
+      settleDragGhost(ghost, toSquare);
       promotionTarget = { from, to: destination };
       promotionModal.hidden = false;
       return;
     }
+    settleDragGhost(ghost, toSquare);
     commitMove(legalMove.slice(0, 4));
   }
   boardEl.addEventListener("click", (event) => {

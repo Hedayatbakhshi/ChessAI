@@ -4,7 +4,7 @@
  * bundle is served immediately while the UI still works without a connection.
  * /api/* is never cached: Stockfish stays local and live through the Bun server.
  */
-const CACHE = "chessai-v0.5.2";
+const CACHE = "chessai-v0.5.3";
 const SHELL = [
   "/",
   "/index.html",
