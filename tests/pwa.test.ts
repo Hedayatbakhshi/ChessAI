@@ -26,8 +26,9 @@ test("manifest is valid installable metadata with local icons only", () => {
   expect(manifest.start_url).toBe("/");
   expect(manifest.scope).toBe("/");
   expect(manifest.display).toBe("standalone");
-  expect(manifest.lang).toBe("fa");
-  expect(manifest.dir).toBe("rtl");
+  // The manifest must describe the UI's actual default language/direction.
+  expect(manifest.lang).toBe("en");
+  expect(manifest.dir).toBe("ltr");
   expect(manifest.theme_color).toBeTruthy();
   expect(manifest.background_color).toBeTruthy();
 
@@ -55,7 +56,8 @@ test("icons are real local PNG files with correct dimensions", () => {
 
 test("service worker caches an offline shell and never caches API requests", () => {
   const sw = readFileSync(swPath, "utf8");
-  expect(sw).toContain('const CACHE = "chessai-v0.5.3"');
+  // The cache name is a cache-busting token; a bump must not require a test edit.
+  expect(sw).toMatch(/const CACHE = "chessai-v\d+\.\d+\.\d+"/);
   expect(sw).toContain('self.addEventListener("install"');
   expect(sw).toContain('self.addEventListener("activate"');
   expect(sw).toContain('self.addEventListener("fetch"');
@@ -90,11 +92,27 @@ test("offline shell lists every asset the UI needs", () => {
   for (const asset of required) {
     expect(sw).toContain(`"${asset}"`);
   }
-  // All 12 local pieces are included for fully offline rendering.
-  for (const side of ["w", "b"]) {
-    for (const piece of ["p", "n", "b", "r", "q", "k"]) {
-      expect(sw).toContain(`"/assets/pieces/${side}${piece}.svg"`);
+  // The legacy set and both generated skins are needed: "classic" is the
+  // default skin, so it must be available on a fresh offline start.
+  for (const folder of ["pieces", "skins/classic", "skins/wooden"]) {
+    for (const side of ["w", "b"]) {
+      for (const piece of ["p", "n", "b", "r", "q", "k"]) {
+        expect(sw).toContain(`"/assets/${folder}/${side}${piece}.svg"`);
+      }
     }
+  }
+});
+
+test("every file in the offline shell exists on disk", () => {
+  const sw = readFileSync(swPath, "utf8");
+  const shellPaths = [...sw.matchAll(/^\s*"(\/[^"]*)",$/gm)].map(
+    (match) => match[1]!,
+  );
+  // 5 core files + 2 icons + 2 sounds + 36 piece SVGs.
+  expect(shellPaths.length).toBe(45);
+  for (const asset of shellPaths) {
+    const filePath = asset === "/" ? `${WEB}/index.html` : `${WEB}${asset}`;
+    expect(existsSync(filePath)).toBe(true);
   }
 });
 

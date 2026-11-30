@@ -4,7 +4,8 @@
  * bundle is served immediately while the UI still works without a connection.
  * /api/* is never cached: Stockfish stays local and live through the Bun server.
  */
-const CACHE = "chessai-v0.5.3";
+// Cache name is a cache-busting token, intentionally independent of package.json.
+const CACHE = "chessai-v0.5.4";
 const SHELL = [
   "/",
   "/index.html",
@@ -27,6 +28,30 @@ const SHELL = [
   "/assets/pieces/br.svg",
   "/assets/pieces/bq.svg",
   "/assets/pieces/bk.svg",
+  "/assets/skins/classic/wp.svg",
+  "/assets/skins/classic/wn.svg",
+  "/assets/skins/classic/wb.svg",
+  "/assets/skins/classic/wr.svg",
+  "/assets/skins/classic/wq.svg",
+  "/assets/skins/classic/wk.svg",
+  "/assets/skins/classic/bp.svg",
+  "/assets/skins/classic/bn.svg",
+  "/assets/skins/classic/bb.svg",
+  "/assets/skins/classic/br.svg",
+  "/assets/skins/classic/bq.svg",
+  "/assets/skins/classic/bk.svg",
+  "/assets/skins/wooden/wp.svg",
+  "/assets/skins/wooden/wn.svg",
+  "/assets/skins/wooden/wb.svg",
+  "/assets/skins/wooden/wr.svg",
+  "/assets/skins/wooden/wq.svg",
+  "/assets/skins/wooden/wk.svg",
+  "/assets/skins/wooden/bp.svg",
+  "/assets/skins/wooden/bn.svg",
+  "/assets/skins/wooden/bb.svg",
+  "/assets/skins/wooden/br.svg",
+  "/assets/skins/wooden/bq.svg",
+  "/assets/skins/wooden/bk.svg",
 ];
 
 self.addEventListener("install", (event) => {

@@ -430,7 +430,7 @@ export class AnalysisService {
     const alive = (): boolean =>
       !this.closed && generation === this.closeGeneration;
 
-    this.initPromise = (async () => {
+    const pending = (this.initPromise = (async () => {
       const location = this.locateEngine();
       if (!location) {
         throw new Error(
@@ -466,14 +466,17 @@ export class AnalysisService {
         throw error;
       }
       return engine;
-    })();
+    })());
 
     try {
-      return await this.initPromise;
+      return await pending;
     } catch (error) {
       this.lastError = error instanceof Error ? error.message : String(error);
-      this.initPromise = null;
       throw error;
+    } finally {
+      // A resolved promise must not be mistaken for a still-running engine:
+      // after a crash, getEngine() has to spawn a fresh process.
+      if (this.initPromise === pending) this.initPromise = null;
     }
   }
 

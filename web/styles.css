@@ -551,16 +551,25 @@ input:focus-visible {
 /* Analysis mode shows the active player's bar; play mode shows both. */
 .board-column:not(.play-view) #player-black { display: none; }
 
-/* Keep the whole board-and-controls stack inside a laptop viewport. */
+/* Keep the whole board-and-controls stack inside a laptop viewport, but never
+   shrink the board below a usable size: past that point the page scrolls.
+   max-width applies to the whole column, so the 280px / 364px terms subtract
+   the eval rail (26px) plus its 10px gap from the old 316px / 400px chrome
+   budgets. The calc() declarations before each clamp() are the Chrome 61
+   (Android 8 System WebView) fallback; clamp() is ignored there. */
 @media (min-width: 961px) {
   .board-column {
     width: 100%;
     max-width: calc(100vh - 316px);
+    max-width: clamp(456px, calc(100vh - 280px), 756px);
     margin-inline: auto;
   }
   .board-column > * + * { margin-top: 8px; }
   .board-column .status.playing { display: none; }
-  .board-column.play-view { max-width: calc(100vh - 400px); }
+  .board-column.play-view {
+    max-width: calc(100vh - 400px);
+    max-width: clamp(456px, calc(100vh - 364px), 756px);
+  }
   .side-column { min-height: calc(100vh - 130px); }
 }
 @media (max-width: 960px) {
@@ -762,9 +771,16 @@ input:focus-visible {
 .board-area {
   position: relative;
   flex: 1;
+  /* Stretch would override the aspect ratio and copy the shell height. */
+  align-self: flex-start;
   min-width: 0;
   margin-left: 10px;
-  padding-bottom: 100%;
+  aspect-ratio: 1 / 1;
+}
+/* Chrome 61 (Android 8 System WebView) has no aspect-ratio; the padding hack
+   keeps the board square there. Newer engines ignore this block. */
+@supports not (aspect-ratio: 1 / 1) {
+  .board-area { padding-bottom: 100%; }
 }
 
 .eval-wrap {
@@ -2423,7 +2439,6 @@ body[data-skin="wooden"] .preview-square.dark { background: #5b311e; }
     flex: 0 1 62vh;
     max-width: 62vh;
     margin-inline: auto;
-    padding-bottom: 100%;
   }
   .board {
     left: 50%;

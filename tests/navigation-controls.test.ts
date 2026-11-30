@@ -285,6 +285,9 @@ async function buildHarness(): Promise<Harness> {
     hidden: false,
   };
   const storage = new Map<string, string>();
+  // This test asserts the Persian review labels; select the language explicitly
+  // instead of depending on the app's default (English).
+  storage.set("chessai.lang", "fa");
   const localStorage = {
     getItem: (key: string) => storage.get(key) ?? null,
     setItem: (key: string, value: string) => { storage.set(key, String(value)); },

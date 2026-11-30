@@ -2,7 +2,7 @@
   "name": "chess-ai-analyzer",
   "private": true,
   "type": "module",
-  "description": "Offline chess analyzer for Android/Termux — local Stockfish UCI engine and RTL web UI",
+  "description": "Offline chess analysis and play with a local Stockfish engine, Bun server, PWA, and Tauri app",
   "version": "0.5.0",
   "scripts": {
     "build:web": "bun scripts/build-web.ts",
