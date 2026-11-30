@@ -7050,6 +7050,7 @@
     Object.entries({
       "\u062A\u062D\u0644\u06CC\u0644\u06AF\u0631 \u0622\u0641\u0644\u0627\u06CC\u0646 \u0634\u0637\u0631\u0646\u062C \u2014 Stockfish 19": "Offline chess analyzer \u2014 Stockfish 19",
       "\u062A\u062D\u0644\u06CC\u0644 \u0622\u0641\u0644\u0627\u06CC\u0646 \u0634\u0637\u0631\u0646\u062C": "Offline chess analysis",
+      "\u062A\u062D\u0644\u06CC\u0644 \u0622\u0641\u0644\u0627\u06CC\u0646": "Offline analysis",
       "\u062A\u062D\u0644\u06CC\u0644 \u0639\u0645\u06CC\u0642\u060C \u0645\u0648\u062A\u0648\u0631 \u0642\u062F\u0631\u062A\u0645\u0646\u062F": "Deep analysis, powerful engine",
       "\u062F\u0631 \u062D\u0627\u0644 \u0628\u0631\u0631\u0633\u06CC \u0645\u0648\u062A\u0648\u0631\u2026": "Checking engine\u2026",
       "\u062D\u0627\u0644\u062A \u062A\u062D\u0644\u06CC\u0644": "Analysis mode",
@@ -7152,6 +7153,7 @@
     Object.entries({
       "\u0645\u0646\u0648": "Menu",
       "\u0645\u0646\u0648\u06CC \u0627\u0635\u0644\u06CC": "Main menu",
+      "\u062A\u0646\u0638\u06CC\u0645\u0627\u062A": "Settings",
       "\u0630\u062E\u06CC\u0631\u0647 \u0628\u0627\u0632\u06CC \u0641\u0639\u0644\u06CC": "Save current game",
       "\u0627\u0648\u0644\u06CC\u0646 \u062D\u0631\u06A9\u062A": "First move",
       "\u062D\u0631\u06A9\u062A \u0642\u0628\u0644\u06CC": "Previous move",
@@ -7682,6 +7684,123 @@
     return null;
   }
 
+  // web/messageTranslations.ts
+  var MESSAGE_EN = {
+    // Dynamic controller/server messages.
+    "\u062E\u0637\u0627\u06CC \u0646\u0627\u0645\u0634\u062E\u0635 \u0633\u0631\u0648\u0631 \u0645\u062D\u0644\u06CC.": "Unknown local server error.",
+    "\u062F\u0631 \u062D\u0627\u0644 \u0628\u0631\u0631\u0633\u06CC\u2026": "Checking\u2026",
+    "\u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647\u200C\u0634\u062F\u0647 \u0628\u0627\u0632 \u0634\u062F. \u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u06CC\u062F \u062D\u0631\u06A9\u0627\u062A \u0631\u0627 \u0628\u0627\u0632\u0628\u06CC\u0646\u06CC \u06A9\u0646\u06CC\u062F.": "Saved game opened. You can review the moves.",
+    "\u0627\u06CC\u0646 \u0628\u0627\u0632\u06CC \u062A\u0645\u0627\u0645 \u0634\u062F\u0647 \u0627\u0633\u062A\u061B \u0642\u0627\u0628\u0644 \u0627\u062F\u0627\u0645\u0647 \u0646\u06CC\u0633\u062A. \u0622\u0646\u0631\u0627 \u0628\u0627\u0632\u0628\u06CC\u0646\u06CC \u06A9\u0646\u06CC\u062F.": "This game is finished and cannot be resumed. Review it instead.",
+    "\u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647\u200C\u0634\u062F\u0647 \u0627\u0632 \u0622\u062E\u0631\u06CC\u0646 position \u0627\u062F\u0627\u0645\u0647 \u0645\u06CC\u200C\u06CC\u0627\u0628\u062F.": "The saved game resumes from its last position.",
+    "\u0647\u06CC\u0686 \u062D\u0631\u06A9\u062A\u06CC \u0628\u0631\u0627\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F.": "There are no moves to save.",
+    "\u0630\u062E\u06CC\u0631\u0647 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.": "Saving the game failed.",
+    "\u062A\u063A\u06CC\u06CC\u0631 \u062C\u062F\u06CC\u062F\u06CC \u0628\u0631\u0627\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F\u061B \u0631\u06A9\u0648\u0631\u062F \u0642\u0628\u0644\u06CC \u062F\u0633\u062A\u200C\u0646\u062E\u0648\u0631\u062F\u0647 \u0645\u0627\u0646\u062F.": "Nothing new to save; the previous record was left unchanged.",
+    "\u0627\u062F\u0627\u0645\u0647\u0654 \u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0648 \u0622\u062E\u0631\u06CC\u0646 \u0648\u0636\u0639\u06CC\u062A \u0628\u0647\u200C\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06CC \u0634\u062F.": "The game was saved and its latest state updated.",
+    "\u0628\u0627\u0632\u06CC \u062D\u0627\u0644\u062A \u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0634\u062F.": "The play-mode game was saved.",
+    "\u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0634\u062F. \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC \u0641\u0639\u0644\u06CC \u062F\u0631 \u062D\u0627\u0641\u0638\u0647 \u0628\u0648\u062F\u061B \u0628\u0631\u0627\u06CC \u067E\u06CC\u0648\u0646\u062F \u0622\u0646 \u0628\u0647 \u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647\u200C\u0634\u062F\u0647\u060C \u0628\u0627\u0632\u06CC \u0631\u0627 \u0628\u0627\u0632 \u06A9\u0646\u06CC\u062F \u0648 \u062F\u0648\u0628\u0627\u0631\u0647 \u062A\u062D\u0644\u06CC\u0644 \u0631\u0627 \u0622\u063A\u0627\u0632 \u06A9\u0646\u06CC\u062F.": "Game saved. The current analysis was only in memory; open the saved game and start the analysis again to link it.",
+    "\u0628\u0627\u0632\u06CC \u0628\u0627 \u0645\u0648\u0641\u0642\u06CC\u062A \u0630\u062E\u06CC\u0631\u0647 \u0634\u062F.": "Game saved successfully.",
+    "\u0628\u0627\u0632\u06CC \u062D\u0630\u0641 \u0634\u062F.": "Game deleted.",
+    "\u0641\u0627\u06CC\u0644 PGN \u0635\u0627\u062F\u0631 \u0634\u062F.": "PGN file exported.",
+    "\u0641\u0627\u06CC\u0644 PGN \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0628\u0632\u0631\u06AF \u0627\u0633\u062A.": "The PGN file is too large.",
+    "\u0648\u0627\u0631\u062F \u06A9\u0631\u062F\u0646 PGN \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.": "PGN import failed.",
+    "\u0646\u0627\u0645 \u0628\u0627\u0632\u06CC \u0628\u0647\u200C\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06CC \u0634\u062F.": "Game name updated.",
+    "\u062A\u063A\u06CC\u06CC\u0631 \u0646\u0627\u0645 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.": "Renaming the game failed.",
+    "\u062A\u062D\u0644\u06CC\u0644 \u06A9\u0627\u0645\u0644 \u0634\u062F\u060C \u0627\u0645\u0627 \u0630\u062E\u06CC\u0631\u0647\u0654 \u0646\u062A\u06CC\u062C\u0647 \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F\u061B \u0646\u062A\u06CC\u062C\u0647 \u0641\u0642\u0637 \u062F\u0631 \u062D\u0627\u0641\u0638\u0647 \u0627\u0633\u062A.": "Analysis finished, but saving the result failed; it exists only in memory.",
+    "\u062A\u062D\u0644\u06CC\u0644 \u0645\u062A\u0648\u0642\u0641 \u0634\u062F \u0648 \u0646\u062A\u06CC\u062C\u0647\u200C\u0627\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0646\u0634\u062F.": "Analysis stopped without saving a result.",
+    "\u0647\u06CC\u0686 \u062D\u0631\u06A9\u062A\u06CC \u0628\u0631\u0627\u06CC \u062A\u062D\u0644\u06CC\u0644 \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F.": "There are no moves to analyze.",
+    "\u0634\u0631\u0648\u0639 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.": "Starting game analysis failed.",
+    "\u062F\u0631 \u062D\u0627\u0644\u062A \u0628\u0627\u0632\u0628\u06CC\u0646\u06CC \u0646\u0645\u06CC\u200C\u062A\u0648\u0627\u0646 \u062D\u0631\u06A9\u062A \u062C\u062F\u06CC\u062F \u0632\u062F. \u0627\u0628\u062A\u062F\u0627 \u0628\u0647 \u0628\u0627\u0632\u06CC \u062C\u062F\u06CC\u062F \u0628\u0627\u0632\u06AF\u0631\u062F\u06CC\u062F.": "You cannot make a new move while reviewing. Return to a new game first.",
+    "\u0634\u0631\u0648\u0639 \u062C\u0633\u062A\u062C\u0648\u06CC \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.": "Starting the game search failed.",
+    "\u062C\u0633\u062A\u062C\u0648 \u0646\u062A\u06CC\u062C\u0647\u200C\u0627\u06CC \u0646\u062F\u0627\u062F.": "The search returned no result.",
+    "\u062D\u0631\u06A9\u062A \u0627\u0646\u062A\u062E\u0627\u0628\u200C\u0634\u062F\u0647 \u0642\u0627\u0646\u0648\u0646\u06CC \u0646\u0628\u0648\u062F \u0648 \u0627\u062C\u0631\u0627 \u0646\u0634\u062F.": "The selected move was not legal and was not played.",
+    "\u062C\u0633\u062A\u062C\u0648 \u062A\u0648\u0633\u0637 \u06A9\u0627\u0631\u0628\u0631 \u0645\u062A\u0648\u0642\u0641 \u0634\u062F.": "The search was stopped by the user.",
+    " \xB7 \u062A\u0648\u0642\u0641 \u0627\u06CC\u0645\u0646\u06CC \u062F\u0633\u062A\u06AF\u0627\u0647\u060C \u0646\u062A\u06CC\u062C\u0647 \u0646\u0627\u067E\u0627\u06CC\u062F\u0627\u0631": " \xB7 device safety stop, unstable result",
+    " \xB7 \u0646\u062A\u06CC\u062C\u0647 \u0646\u0627\u067E\u0627\u06CC\u062F\u0627\u0631": " \xB7 unstable result",
+    // Wake lock (server-reported state).
+    "\u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC \u0635\u0641\u062D\u0647 \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0627\u0633\u062A \u0648 \u0641\u0642\u0637 \u0647\u0646\u06AF\u0627\u0645 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC \u0641\u0639\u0627\u0644 \u0645\u06CC\u200C\u0634\u0648\u062F.": "Screen wake lock is available and is only used during long game analysis.",
+    "\u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC \u0635\u0641\u062D\u0647 \u062F\u0631 \u0627\u06CC\u0646 \u062F\u0633\u062A\u06AF\u0627\u0647 \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0646\u06CC\u0633\u062A\u061B \u0628\u0631\u0646\u0627\u0645\u0647 \u0628\u062F\u0648\u0646 \u0622\u0646 \u06A9\u0627\u0631 \u0645\u06CC\u200C\u06A9\u0646\u062F.": "Screen wake lock is unavailable on this device; the app works without it.",
+    "\u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC \u0635\u0641\u062D\u0647 \u0641\u0639\u0627\u0644 \u0627\u0633\u062A.": "The screen wake lock is active.",
+    "\u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC \u0622\u0632\u0627\u062F \u0634\u062F (\u062F\u0633\u062A\u0648\u0631 \u0622\u0632\u0627\u062F\u0633\u0627\u0632\u06CC \u0645\u0648\u062C\u0648\u062F \u0646\u0628\u0648\u062F).": "The wake lock was released (no unlock command was available).",
+    "\u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC \u0635\u0641\u062D\u0647 \u0622\u0632\u0627\u062F \u0634\u062F.": "The screen wake lock was released.",
+    "\u0648\u0636\u0639\u06CC\u062A \u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0646\u06CC\u0633\u062A\u061B \u062A\u062D\u0644\u06CC\u0644 \u0628\u062F\u0648\u0646 \u0622\u0646 \u0627\u062F\u0627\u0645\u0647 \u0645\u06CC\u200C\u06CC\u0627\u0628\u062F.": "Wake-lock status is unavailable; analysis continues without it.",
+    "\u062E\u0637\u0627\u06CC \u0646\u0627\u0645\u0634\u062E\u0635": "unknown error",
+    // Server routes.
+    "\u0628\u0627\u0632\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F.": "Game not found.",
+    "\u0628\u0627\u0632\u06CC \u062A\u0648\u0633\u0637 \u062F\u0631\u062E\u0648\u0627\u0633\u062A \u062F\u06CC\u06AF\u0631\u06CC \u062A\u063A\u06CC\u06CC\u0631 \u06A9\u0631\u062F.": "The game was changed by another request.",
+    "\u0646\u0627\u0645 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u06CC\u0627 \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0637\u0648\u0644\u0627\u0646\u06CC \u0627\u0633\u062A.": "The game name is invalid or too long.",
+    "\u0627\u06CC\u0646 \u0628\u0627\u0632\u06CC \u0642\u0628\u0644\u0627\u064B \u0630\u062E\u06CC\u0631\u0647 \u0634\u062F\u0647 \u0627\u0633\u062A. \u0627\u0632 \u0630\u062E\u06CC\u0631\u0647 \u0645\u062C\u062F\u062F \u062A\u06A9\u0631\u0627\u0631\u06CC \u062C\u0644\u0648\u06AF\u06CC\u0631\u06CC \u0634\u062F.": "This game was already saved; duplicate saving was prevented.",
+    "\u062D\u0631\u06A9\u0627\u062A \u0627\u0631\u0633\u0627\u0644\u200C\u0634\u062F\u0647 \u0628\u0627 PGN \u0645\u0637\u0627\u0628\u0642\u062A \u0646\u062F\u0627\u0631\u0646\u062F.": "The submitted moves do not match the PGN.",
+    "\u062F\u0631\u062E\u0648\u0627\u0633\u062A \u0627\u0631\u0633\u0627\u0644\u200C\u0634\u062F\u0647 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A.": "The request is invalid.",
+    "\u0631\u0648\u0634 \u062F\u0631\u062E\u0648\u0627\u0633\u062A \u0645\u062C\u0627\u0632 \u0646\u06CC\u0633\u062A.": "This request method is not allowed.",
+    "\u0646\u062A\u06CC\u062C\u0647 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A. \u06CC\u06A9\u06CC \u0627\u0632 \u0645\u0642\u0627\u062F\u06CC\u0631 1-0\u060C 0-1\u060C 1/2-1/2 \u06CC\u0627 * \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F.": "Invalid result. Choose 1-0, 0-1, 1/2-1/2, or *.",
+    "\u0634\u0646\u0627\u0633\u0647 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A.": "The game ID is invalid.",
+    "\u062A\u062D\u0644\u06CC\u0644 \u0630\u062E\u06CC\u0631\u0647\u200C\u0627\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F.": "No cached analysis was found.",
+    "\u062A\u062D\u0644\u06CC\u0644 \u0630\u062E\u06CC\u0631\u0647\u200C\u0627\u06CC \u0628\u0631\u0627\u06CC \u0627\u06CC\u0646 \u0628\u0627\u0632\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F.": "No cached analysis was found for this game.",
+    "\u0627\u06CC\u0646 \u0628\u0627\u0632\u06CC \u0647\u06CC\u0686 \u062D\u0631\u06A9\u062A\u06CC \u0628\u0631\u0627\u06CC \u062A\u062D\u0644\u06CC\u0644 \u0646\u062F\u0627\u0631\u062F.": "This game has no moves to analyze.",
+    // Analysis service and persistence.
+    "\u0635\u0641 \u062A\u062D\u0644\u06CC\u0644 \u067E\u0631 \u0627\u0633\u062A.": "The analysis queue is full.",
+    "\u0633\u0631\u0648\u06CC\u0633 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0633\u062A\u0647 \u0634\u062F\u0647 \u0627\u0633\u062A.": "The analysis service is closed.",
+    "\u062A\u062D\u0644\u06CC\u0644 \u062A\u0648\u0633\u0637 \u06A9\u0627\u0631\u0628\u0631 \u0645\u062A\u0648\u0642\u0641 \u0634\u062F.": "The analysis was stopped by the user.",
+    "Stockfish \u06CC\u0627\u0641\u062A \u0646\u0634\u062F. \u0627\u0628\u062A\u062F\u0627 \u0646\u0635\u0628 \u06A9\u0646\u06CC\u062F: pkg install stockfish \u06CC\u0627 \u0645\u0633\u06CC\u0631 \u0631\u0627 \u0628\u0627 CHESSAI_ENGINE_PATH \u0645\u0634\u062E\u0635 \u06A9\u0646\u06CC\u062F.": "Stockfish was not found. Install it, or set its path with CHESSAI_ENGINE_PATH.",
+    "\u0633\u0637\u062D \u0642\u062F\u0631\u062A \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A.": "Invalid strength level.",
+    "\u0647\u06CC\u0686 \u062D\u0631\u06A9\u062A \u0642\u0627\u0646\u0648\u0646\u06CC \u062F\u0631 \u0627\u06CC\u0646 \u0645\u0648\u0642\u0639\u06CC\u062A \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F.": "There are no legal moves in this position.",
+    "\u0647\u06CC\u0686 \u0628\u0633\u062A\u0647\u0654 \u06A9\u0627\u0645\u0644 \u062A\u062D\u0644\u06CC\u0644 \u06CC\u0627\u0641\u062A \u0646\u0634\u062F.": "No complete analysis batch was found.",
+    "\u0647\u06CC\u0686 \u06A9\u0627\u0646\u062F\u06CC\u062F\u0627\u06CC \u0642\u0627\u0646\u0648\u0646\u06CC \u0645\u0639\u062A\u0628\u0631\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F.": "No valid legal candidate was found.",
+    "\u062D\u0631\u06A9\u062A \u0627\u0646\u062A\u062E\u0627\u0628\u200C\u0634\u062F\u0647 \u0642\u0627\u0646\u0648\u0646\u06CC \u0646\u0628\u0648\u062F\u061B \u0627\u062C\u0631\u0627 \u0646\u0634\u062F.": "The selected move was not legal and was not played.",
+    "\u0645\u0648\u062A\u0648\u0631 \u0647\u06CC\u0686 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0645\u0639\u062A\u0628\u0631\u06CC \u0628\u0631\u0627\u06CC \u0627\u06CC\u0646 \u0645\u0648\u0642\u0639\u06CC\u062A \u0627\u0631\u0633\u0627\u0644 \u0646\u06A9\u0631\u062F.": "The engine did not send a valid evaluation for this position.",
+    "FEN \u062A\u062D\u0644\u06CC\u0644 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0628\u0648\u062F.": "The analysis FEN was invalid.",
+    "\u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC \u06A9\u0627\u0645\u0644 \u0646\u0634\u062F\u061B \u0646\u062A\u06CC\u062C\u0647\u200C\u0627\u06CC \u062B\u0628\u062A \u0646\u0634\u062F.": "Game analysis did not complete; no result was saved.",
+    "\u0628\u0627\u0632\u06CC \u062F\u0631 \u062D\u06CC\u0646 \u062A\u062D\u0644\u06CC\u0644 \u062A\u063A\u06CC\u06CC\u0631 \u06A9\u0631\u062F\u061B \u0646\u062A\u06CC\u062C\u0647 \u0642\u062F\u06CC\u0645\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0646\u0634\u062F.": "The game changed during analysis; the stale result was not saved.",
+    "\u0646\u062A\u06CC\u062C\u0647 \u062A\u062D\u0644\u06CC\u0644 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A \u0648 \u0630\u062E\u06CC\u0631\u0647 \u0646\u0634\u062F.": "The analysis result was invalid and was not saved.",
+    "\u062A\u062D\u0644\u06CC\u0644 \u062C\u062F\u06CC\u062F\u062A\u0631 \u062F\u06CC\u06AF\u0631\u06CC \u0628\u0631\u0627\u06CC \u0627\u06CC\u0646 \u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0634\u062F\u0647 \u0627\u0633\u062A.": "A newer analysis was already saved for this game.",
+    "\u0646\u062A\u06CC\u062C\u0647 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627 \u062A\u0646\u0638\u06CC\u0645\u0627\u062A \u062F\u06CC\u06AF\u0631\u06CC \u0627\u06CC\u062C\u0627\u062F \u0634\u062F\u0647 \u0627\u0633\u062A.": "The stored analysis was created with different settings.",
+    "\u0646\u062A\u06CC\u062C\u0647 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627 \u0646\u0633\u062E\u0647 \u062F\u06CC\u06AF\u0631\u06CC \u0627\u0632 \u0645\u0648\u062A\u0648\u0631 \u0627\u06CC\u062C\u0627\u062F \u0634\u062F\u0647 \u0627\u0633\u062A.": "The stored analysis was created with a different engine version.",
+    "\u0646\u062A\u06CC\u062C\u0647 \u062A\u062D\u0644\u06CC\u0644 \u0645\u0631\u0628\u0648\u0637 \u0628\u0647 \u0645\u062D\u062A\u0648\u0627\u06CC \u062F\u06CC\u06AF\u0631\u06CC \u0627\u0632 \u0627\u06CC\u0646 \u0628\u0627\u0632\u06CC \u0627\u0633\u062A.": "The stored analysis belongs to different game content.",
+    "\u0648\u0631\u0648\u062F\u06CC \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A.": "The input is invalid.",
+    "\u0641\u0627\u06CC\u0644 PGN \u062E\u0627\u0644\u06CC \u0627\u0633\u062A.": "The PGN file is empty."
+  };
+  var MESSAGE_PREFIX_EN = [
+    ["\u062E\u0637\u0627 \u062F\u0631 \u0628\u0627\u0631\u06AF\u0630\u0627\u0631\u06CC \u0628\u0627\u0632\u06CC\u200C\u0647\u0627\u06CC \u0630\u062E\u06CC\u0631\u0647\u200C\u0634\u062F\u0647: ", "Error loading saved games: "],
+    ["\u062E\u0637\u0627 \u062F\u0631 \u0628\u0627\u0632\u06A9\u0631\u062F\u0646 \u0628\u0627\u0632\u06CC: ", "Error opening game: "],
+    ["\u062E\u0637\u0627 \u062F\u0631 \u0627\u062F\u0627\u0645\u0647\u0654 \u0628\u0627\u0632\u06CC: ", "Error resuming game: "],
+    ["\u0630\u062E\u06CC\u0631\u0647 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F: ", "Saving the game failed: "],
+    ["\u062E\u0637\u0627 \u062F\u0631 \u062D\u0630\u0641 \u0628\u0627\u0632\u06CC: ", "Error deleting game: "],
+    ["\u062E\u0637\u0627 \u062F\u0631 \u0635\u062F\u0648\u0631 PGN: ", "Error exporting PGN: "],
+    ["\u0648\u0627\u0631\u062F \u06A9\u0631\u062F\u0646 PGN \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F: ", "PGN import failed: "],
+    ["\u062A\u063A\u06CC\u06CC\u0631 \u0646\u0627\u0645 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F: ", "Renaming the game failed: "],
+    ["\u062E\u0637\u0627 \u062F\u0631 \u062F\u0631\u06CC\u0627\u0641\u062A \u067E\u06CC\u0634\u0631\u0641\u062A \u062A\u062D\u0644\u06CC\u0644: ", "Error fetching analysis progress: "],
+    ["\u062E\u0637\u0627 \u062F\u0631 \u062C\u0633\u062A\u062C\u0648\u06CC \u0628\u0627\u0632\u06CC: ", "Game search error: "],
+    ["\u0641\u0639\u0627\u0644\u200C\u0633\u0627\u0632\u06CC \u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F: ", "Enabling the wake lock failed: "],
+    ["\u0622\u0632\u0627\u062F\u0633\u0627\u0632\u06CC \u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F: ", "Releasing the wake lock failed: "],
+    ["\u0646\u062A\u06CC\u062C\u0647 \u062A\u062D\u0644\u06CC\u0644 \u0630\u062E\u06CC\u0631\u0647 \u0646\u0634\u062F: ", "The analysis result could not be saved: "],
+    ["\u062A\u0646\u0638\u06CC\u0645\u0627\u062A \u062A\u062D\u0644\u06CC\u0644 \u0632\u0646\u062F\u0647 \u0628\u0627\u0632\u06AF\u0631\u062F\u0627\u0646\u062F\u0647 \u0646\u0634\u062F: ", "Live analysis options could not be restored: "],
+    ["PGN \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A \u0648 \u0642\u0627\u0628\u0644 \u062B\u0628\u062A \u0646\u06CC\u0633\u062A. ", "The PGN is invalid and cannot be imported. "]
+  ];
+  var IMPORTED_MOVES = /^PGN معتبر بود و (\d+) حرکت وارد شد\.$/;
+  function normalizeMessage(text2) {
+    return text2.replace(/\u064a/g, "\u06CC").replace(/\u0643/g, "\u06A9").replace(/[\u200c\u200e\u200f]/g, "").replace(/\s+/g, " ").trim();
+  }
+  var NORMALIZED_EN = new Map(
+    Object.entries(MESSAGE_EN).map(([fa, en]) => [normalizeMessage(fa), en])
+  );
+  var NORMALIZED_PREFIXES = MESSAGE_PREFIX_EN.map(
+    ([fa, en]) => [normalizeMessage(fa), en]
+  );
+  function translateMessage(text2, lang2) {
+    if (lang2 === "fa" || !text2) return text2;
+    const normalized = normalizeMessage(text2);
+    const exact = NORMALIZED_EN.get(normalized);
+    if (exact) return exact;
+    for (const [prefix, english] of NORMALIZED_PREFIXES) {
+      if (normalized.startsWith(prefix)) {
+        return english + translateMessage(normalized.slice(prefix.length).trim(), lang2);
+      }
+    }
+    const imported = IMPORTED_MOVES.exec(normalized);
+    if (imported) return "PGN was valid; ".concat(imported[1], " moves imported.");
+    return text2;
+  }
+
   // web/sessionSnapshot.ts
   var SESSION_STORAGE_KEY = "chessai.session.v1";
   var SESSION_VERSION = 1;
@@ -8025,8 +8144,6 @@
   var sideNavEl = el("side-nav");
   var statusEl = el("status");
   var engineBadge = el("engine-badge");
-  var engineState = el("engine-state");
-  var engineDepth = el("engine-depth");
   var langSwitch = el("lang-switch");
   var btnMenu = el("btn-menu");
   var appMenu = el("app-menu");
@@ -8446,59 +8563,8 @@
     }
     return "".concat(value > 0 ? "+" : "").concat((value / 100).toFixed(2));
   }
-  var MESSAGE_EN = {
-    "\u062E\u0637\u0627\u06CC \u0646\u0627\u0645\u0634\u062E\u0635 \u0633\u0631\u0648\u0631 \u0645\u062D\u0644\u06CC.": "Unknown local server error.",
-    "\u062F\u0631 \u062D\u0627\u0644 \u0628\u0631\u0631\u0633\u06CC\u2026": "Checking\u2026",
-    "\u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647\u200C\u0634\u062F\u0647 \u0628\u0627\u0632 \u0634\u062F. \u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u06CC\u062F \u062D\u0631\u06A9\u0627\u062A \u0631\u0627 \u0628\u0627\u0632\u0628\u06CC\u0646\u06CC \u06A9\u0646\u06CC\u062F.": "Saved game opened. You can review the moves.",
-    "\u0627\u06CC\u0646 \u0628\u0627\u0632\u06CC \u062A\u0645\u0627\u0645 \u0634\u062F\u0647 \u0627\u0633\u062A\u061B \u0642\u0627\u0628\u0644 \u0627\u062F\u0627\u0645\u0647 \u0646\u06CC\u0633\u062A. \u0622\u0646\u0631\u0627 \u0628\u0627\u0632\u0628\u06CC\u0646\u06CC \u06A9\u0646\u06CC\u062F.": "This game is finished and cannot be resumed. Review it instead.",
-    "\u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647\u200C\u0634\u062F\u0647 \u0627\u0632 \u0622\u062E\u0631\u06CC\u0646 position \u0627\u062F\u0627\u0645\u0647 \u0645\u06CC\u200C\u06CC\u0627\u0628\u062F.": "The saved game resumes from its last position.",
-    "\u0647\u06CC\u0686 \u062D\u0631\u06A9\u062A\u06CC \u0628\u0631\u0627\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F.": "There are no moves to save.",
-    "\u0630\u062E\u06CC\u0631\u0647 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.": "Saving the game failed.",
-    "\u062A\u063A\u06CC\u06CC\u0631 \u062C\u062F\u06CC\u062F\u06CC \u0628\u0631\u0627\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F\u061B \u0631\u06A9\u0648\u0631\u062F \u0642\u0628\u0644\u06CC \u062F\u0633\u062A\u200C\u0646\u062E\u0648\u0631\u062F\u0647 \u0645\u0627\u0646\u062F.": "Nothing new to save; the previous record was left unchanged.",
-    "\u0627\u062F\u0627\u0645\u0647\u0654 \u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0648 \u0622\u062E\u0631\u06CC\u0646 \u0648\u0636\u0639\u06CC\u062A \u0628\u0647\u200C\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06CC \u0634\u062F.": "The game was saved and its latest state updated.",
-    "\u0628\u0627\u0632\u06CC \u062D\u0627\u0644\u062A \u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0634\u062F.": "The play-mode game was saved.",
-    "\u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0634\u062F. \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC \u0641\u0639\u0644\u06CC \u062F\u0631 \u062D\u0627\u0641\u0638\u0647 \u0628\u0648\u062F\u061B \u0628\u0631\u0627\u06CC \u067E\u06CC\u0648\u0646\u062F \u0622\u0646 \u0628\u0647 \u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647\u200C\u0634\u062F\u0647\u060C \u0628\u0627\u0632\u06CC \u0631\u0627 \u0628\u0627\u0632 \u06A9\u0646\u06CC\u062F \u0648 \u062F\u0648\u0628\u0627\u0631\u0647 \u062A\u062D\u0644\u06CC\u0644 \u0631\u0627 \u0622\u063A\u0627\u0632 \u06A9\u0646\u06CC\u062F.": "Game saved. The current analysis was only in memory; open the saved game and start the analysis again to link it.",
-    "\u0628\u0627\u0632\u06CC \u0628\u0627 \u0645\u0648\u0641\u0642\u06CC\u062A \u0630\u062E\u06CC\u0631\u0647 \u0634\u062F.": "Game saved successfully.",
-    "\u0628\u0627\u0632\u06CC \u062D\u0630\u0641 \u0634\u062F.": "Game deleted.",
-    "\u0641\u0627\u06CC\u0644 PGN \u0635\u0627\u062F\u0631 \u0634\u062F.": "PGN file exported.",
-    "\u0641\u0627\u06CC\u0644 PGN \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0628\u0632\u0631\u06AF \u0627\u0633\u062A.": "The PGN file is too large.",
-    "\u0648\u0627\u0631\u062F \u06A9\u0631\u062F\u0646 PGN \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.": "PGN import failed.",
-    "\u0646\u0627\u0645 \u0628\u0627\u0632\u06CC \u0628\u0647\u200C\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06CC \u0634\u062F.": "Game name updated.",
-    "\u062A\u063A\u06CC\u06CC\u0631 \u0646\u0627\u0645 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.": "Renaming the game failed.",
-    "\u062A\u062D\u0644\u06CC\u0644 \u06A9\u0627\u0645\u0644 \u0634\u062F\u060C \u0627\u0645\u0627 \u0630\u062E\u06CC\u0631\u0647\u0654 \u0646\u062A\u06CC\u062C\u0647 \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F\u061B \u0646\u062A\u06CC\u062C\u0647 \u0641\u0642\u0637 \u062F\u0631 \u062D\u0627\u0641\u0638\u0647 \u0627\u0633\u062A.": "Analysis finished, but saving the result failed; it exists only in memory.",
-    "\u062A\u062D\u0644\u06CC\u0644 \u0645\u062A\u0648\u0642\u0641 \u0634\u062F \u0648 \u0646\u062A\u06CC\u062C\u0647\u200C\u0627\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0646\u0634\u062F.": "Analysis stopped without saving a result.",
-    "\u0647\u06CC\u0686 \u062D\u0631\u06A9\u062A\u06CC \u0628\u0631\u0627\u06CC \u062A\u062D\u0644\u06CC\u0644 \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F.": "There are no moves to analyze.",
-    "\u0634\u0631\u0648\u0639 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.": "Starting game analysis failed.",
-    "\u062F\u0631 \u062D\u0627\u0644\u062A \u0628\u0627\u0632\u0628\u06CC\u0646\u06CC \u0646\u0645\u06CC\u200C\u062A\u0648\u0627\u0646 \u062D\u0631\u06A9\u062A \u062C\u062F\u06CC\u062F \u0632\u062F. \u0627\u0628\u062A\u062F\u0627 \u0628\u0647 \u0628\u0627\u0632\u06CC \u062C\u062F\u06CC\u062F \u0628\u0627\u0632\u06AF\u0631\u062F\u06CC\u062F.": "You cannot make a new move while reviewing. Return to a new game first.",
-    "\u0634\u0631\u0648\u0639 \u062C\u0633\u062A\u062C\u0648\u06CC \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.": "Starting the game search failed.",
-    "\u062C\u0633\u062A\u062C\u0648 \u0646\u062A\u06CC\u062C\u0647\u200C\u0627\u06CC \u0646\u062F\u0627\u062F.": "The search returned no result.",
-    "\u062D\u0631\u06A9\u062A \u0627\u0646\u062A\u062E\u0627\u0628\u200C\u0634\u062F\u0647 \u0642\u0627\u0646\u0648\u0646\u06CC \u0646\u0628\u0648\u062F \u0648 \u0627\u062C\u0631\u0627 \u0646\u0634\u062F.": "The selected move was not legal and was not played.",
-    "\u062C\u0633\u062A\u062C\u0648 \u062A\u0648\u0633\u0637 \u06A9\u0627\u0631\u0628\u0631 \u0645\u062A\u0648\u0642\u0641 \u0634\u062F.": "The search was stopped by the user.",
-    " \xB7 \u062A\u0648\u0642\u0641 \u0627\u06CC\u0645\u0646\u06CC \u062F\u0633\u062A\u06AF\u0627\u0647\u060C \u0646\u062A\u06CC\u062C\u0647 \u0646\u0627\u067E\u0627\u06CC\u062F\u0627\u0631": " \xB7 device safety stop, unstable result",
-    " \xB7 \u0646\u062A\u06CC\u062C\u0647 \u0646\u0627\u067E\u0627\u06CC\u062F\u0627\u0631": " \xB7 unstable result"
-  };
-  var MESSAGE_PREFIX_EN = [
-    ["\u062E\u0637\u0627 \u062F\u0631 \u0628\u0627\u0631\u06AF\u0630\u0627\u0631\u06CC \u0628\u0627\u0632\u06CC\u200C\u0647\u0627\u06CC \u0630\u062E\u06CC\u0631\u0647\u200C\u0634\u062F\u0647: ", "Error loading saved games: "],
-    ["\u062E\u0637\u0627 \u062F\u0631 \u0628\u0627\u0632\u06A9\u0631\u062F\u0646 \u0628\u0627\u0632\u06CC: ", "Error opening game: "],
-    ["\u062E\u0637\u0627 \u062F\u0631 \u0627\u062F\u0627\u0645\u0647\u0654 \u0628\u0627\u0632\u06CC: ", "Error resuming game: "],
-    ["\u0630\u062E\u06CC\u0631\u0647 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F: ", "Saving the game failed: "],
-    ["\u062E\u0637\u0627 \u062F\u0631 \u062D\u0630\u0641 \u0628\u0627\u0632\u06CC: ", "Error deleting game: "],
-    ["\u062E\u0637\u0627 \u062F\u0631 \u0635\u062F\u0648\u0631 PGN: ", "Error exporting PGN: "],
-    ["\u0648\u0627\u0631\u062F \u06A9\u0631\u062F\u0646 PGN \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F: ", "PGN import failed: "],
-    ["\u062A\u063A\u06CC\u06CC\u0631 \u0646\u0627\u0645 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F: ", "Renaming the game failed: "],
-    ["\u062E\u0637\u0627 \u062F\u0631 \u062F\u0631\u06CC\u0627\u0641\u062A \u067E\u06CC\u0634\u0631\u0641\u062A \u062A\u062D\u0644\u06CC\u0644: ", "Error fetching analysis progress: "],
-    ["\u062E\u0637\u0627 \u062F\u0631 \u062C\u0633\u062A\u062C\u0648\u06CC \u0628\u0627\u0632\u06CC: ", "Game search error: "]
-  ];
   function localizeMessage(text2) {
-    if (lang === "fa" || !text2) return text2;
-    const exact = MESSAGE_EN[text2];
-    if (exact) return exact;
-    for (const [prefix, en] of MESSAGE_PREFIX_EN) {
-      if (text2.startsWith(prefix)) return en + text2.slice(prefix.length);
-    }
-    const imported = /^PGN معتبر بود و (\d+) حرکت وارد شد\.$/.exec(text2);
-    if (imported) return "PGN was valid; ".concat(imported[1], " moves imported.");
-    return text2;
+    return translateMessage(text2, lang);
   }
   function formatSavedDate(iso) {
     try {
@@ -8816,7 +8882,6 @@
   function renderAnalysis(snapshot) {
     var _a;
     renderEval(snapshot);
-    engineDepth.textContent = analysis && analysis.ok ? String(analysis.depth) : "\u2014";
     if (analyzing) {
       analysisBody.innerHTML = '<div class="analyzing"><span class="spinner"></span> '.concat(T2(lang, "\u062F\u0631 \u062D\u0627\u0644 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627 Stockfish\u2026", "Analyzing with Stockfish\u2026"), "</div>");
       return;
@@ -8826,7 +8891,7 @@
       return;
     }
     if (!analysis.ok) {
-      analysisBody.innerHTML = '<div class="engine-error"><strong>'.concat(T2(lang, "\u062E\u0637\u0627\u06CC \u0645\u0648\u062A\u0648\u0631", "Engine error"), "</strong><p>").concat(escapeHtml(analysis.error), "</p></div>");
+      analysisBody.innerHTML = '<div class="engine-error"><strong>'.concat(T2(lang, "\u062E\u0637\u0627\u06CC \u0645\u0648\u062A\u0648\u0631", "Engine error"), "</strong><p>").concat(escapeHtml(localizeMessage(analysis.error)), "</p></div>");
       return;
     }
     if (analysis.lines.length === 0) {
@@ -8843,16 +8908,14 @@
     ];
     const colors = ["green", "blue", "yellow"];
     const targetTurn = sideToMove2 === targetColor;
-    const bestVerdict = focusVerdict(best.score, sideToMove2, targetColor);
     const cards = analysis.lines.slice(0, 3).map((line, index) => {
       var _a2, _b;
       const first = (_b = (_a2 = line.pv[0]) != null ? _a2 : analysis.bestmove) != null ? _b : "\u2014";
       const san = uciToSan(baseFen, line.pv);
       const score = scoreText(line.score, sideToMove2);
-      const verdict = focusVerdict(line.score, sideToMove2, targetColor);
-      return '<button class="suggestion '.concat(colors[index], '" data-pv="').concat(line.pv.join(" "), '">\n        <span class="rank-dot">').concat(index === 0 ? "\u2713" : "", '</span>\n        <span class="suggestion-main">\n          <strong>').concat(labels[index], '</strong>\n          <span class="pv">').concat(san || first, "</span>\n          <small>").concat(T2(lang, "\u0639\u0645\u0642", "Depth"), " ").concat(line.depth, '</small>\n          <small class="focus-line">').concat(T2(lang, "\u062F\u06CC\u062F", "View"), " ").concat(colorText(targetColor), ": ").concat(escapeHtml(focusScoreFor(line.score, sideToMove2, targetColor)), " \xB7 ").concat(escapeHtml(focusAdviceText(verdict)), '</small>\n        </span>\n        <span class="score">').concat(score.white, "</span>\n      </button>");
+      return '<button class="suggestion '.concat(colors[index], '" data-pv="').concat(line.pv.join(" "), '">\n        <span class="rank-dot">').concat(index === 0 ? "\u2713" : "", '</span>\n        <span class="suggestion-main">\n          <span class="pv">').concat(san || first, '</span>\n          <span class="suggestion-meta">').concat(labels[index], " \xB7 ").concat(T2(lang, "\u0639\u0645\u0642", "depth"), " ").concat(line.depth, '</span>\n        </span>\n        <span class="score">').concat(score.white, "</span>\n      </button>");
     }).join("");
-    analysisBody.innerHTML = '\n    <div class="focus-note" data-target="'.concat(targetColor, '">\n      ').concat(T2(lang, "\u0631\u0646\u06AF \u0647\u062F\u0641", "Target color"), ": <strong>").concat(colorText(targetColor), "</strong> \xB7\n      ").concat(targetTurn ? T2(lang, "\u0646\u0648\u0628\u062A \u0631\u0646\u06AF \u0647\u062F\u0641 \u2014 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u0647\u0627 \u0645\u0633\u062A\u0642\u06CC\u0645\u0627\u064B \u0628\u0631\u0627\u06CC \u0631\u0646\u06AF \u0647\u062F\u0641\u200C\u0627\u0646\u062F", "Target color to move \u2014 suggestions are for the target color") : T2(lang, "\u0646\u0648\u0628\u062A \u062D\u0631\u06CC\u0641 \u2014 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u0647\u0627 \u062D\u0631\u06A9\u0627\u062A \u062D\u0631\u06CC\u0641\u200C\u0627\u0646\u062F \u0648 \u062F\u06CC\u062F \u0631\u0646\u06AF \u0647\u062F\u0641 \u062F\u0631 \u0646\u0648\u0627\u0631 \u0646\u0634\u0627\u0646 \u062F\u0627\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F", "Opponent to move \u2014 suggestions are the opponent's moves; the target color's view is shown below"), '\n      <span class="focus-verdict">').concat(escapeHtml(focusAdviceText(bestVerdict)), '</span>\n    </div>\n    <div class="analysis-summary">\n      <div><span class="label">').concat(T2(lang, "\u0627\u0631\u0632\u06CC\u0627\u0628\u06CC", "Evaluation"), "</span><strong>").concat(scoreText(best.score, sideToMove2).white, '</strong></div>\n      <div><span class="label">').concat(T2(lang, "\u0639\u0645\u0642", "Depth"), "</span><strong>").concat(analysis.depth, '</strong></div>\n      <div><span class="label">').concat(T2(lang, "\u062E\u0637\u0648\u0637", "Lines"), "</span><strong>").concat(analysis.lines.length, '</strong></div>\n      <div><span class="label">').concat(T2(lang, "\u0632\u0645\u0627\u0646", "Time"), "</span><strong>").concat(analysis.elapsedMs, 'ms</strong></div>\n    </div>\n    <div class="best-line">').concat(T2(lang, "\u0628\u0647\u062A\u0631\u06CC\u0646", "Best"), ": <strong>").concat(uciToSan(baseFen, best.pv), '</strong></div>\n    <div class="suggestions">').concat(cards, '</div>\n    <div class="engine-path">').concat(analysis.enginePath, "</div>");
+    analysisBody.innerHTML = "\n    ".concat(targetTurn ? "" : '<div class="focus-note" data-target="'.concat(targetColor, '">').concat(T2(lang, "\u0646\u0648\u0628\u062A \u062D\u0631\u06CC\u0641", "Opponent to move"), "</div>"), '\n    <div class="analysis-summary">\n      <div><span class="label">').concat(T2(lang, "\u0627\u0631\u0632\u06CC\u0627\u0628\u06CC", "Evaluation"), "</span><strong>").concat(scoreText(best.score, sideToMove2).white, '</strong></div>\n      <div><span class="label">').concat(T2(lang, "\u0639\u0645\u0642", "Depth"), "</span><strong>").concat(analysis.depth, '</strong></div>\n      <div><span class="label">').concat(T2(lang, "\u062E\u0637\u0648\u0637", "Lines"), "</span><strong>").concat(analysis.lines.length, '</strong></div>\n      <div><span class="label">').concat(T2(lang, "\u0632\u0645\u0627\u0646", "Time"), "</span><strong>").concat(analysis.elapsedMs, 'ms</strong></div>\n    </div>\n    <div class="suggestions">').concat(cards, "</div>");
   }
   function summaryCell(label, value) {
     return '<div class="summary-cell"><span>'.concat(label, "</span><strong>").concat(value, "</strong></div>");
@@ -8991,13 +9054,21 @@
       toolbarEl
     );
   }
+  function playHistoryMoveSound(fromPly, toPly) {
+    if (fromPly === toPly) return;
+    const index = (toPly > fromPly ? toPly : fromPly) - 1;
+    const move = game.getHistory()[index];
+    if (move) playMoveSound(move.isCapture);
+  }
   function reviewNavigate(action) {
     exitPreview();
     clearSelection();
+    const before = game.snapshot().cursor;
     if (action === "first") game.goToPly(0);
     else if (action === "prev") game.undo();
     else if (action === "next") game.redo();
     else game.goToPly(game.getHistory().length);
+    playHistoryMoveSound(before, game.snapshot().cursor);
     renderAll();
     void requestAnalysis();
   }
@@ -9037,10 +9108,11 @@
   }
   function renderTargetFocus() {
     settingTargetColor.value = targetColor;
-    targetFocusBadge.textContent = T2(
+    targetFocusBadge.textContent = "".concat(T2(lang, "\u0631\u0646\u06AF \u0647\u062F\u0641", "Target color"), ": ").concat(colorText(targetColor));
+    targetFocusBadge.title = T2(
       lang,
-      "\u0631\u0646\u06AF \u0647\u062F\u0641: ".concat(colorText(targetColor), " \u2014 \u062A\u062D\u0644\u06CC\u0644 \u0648 \u0627\u0634\u062A\u0628\u0627\u0647\u0627\u062A \u0627\u0632 \u062F\u06CC\u062F ").concat(colorText(targetColor)),
-      "Target color: ".concat(colorText(targetColor), " \u2014 analysis and mistakes from ").concat(colorText(targetColor), "'s view")
+      "\u062A\u062D\u0644\u06CC\u0644 \u0648 \u0627\u0634\u062A\u0628\u0627\u0647\u0627\u062A \u0627\u0632 \u062F\u06CC\u062F \u0627\u06CC\u0646 \u0631\u0646\u06AF",
+      "Analysis and mistakes from this color's view"
     );
     targetFocusBadge.dataset.target = targetColor;
   }
@@ -9069,17 +9141,11 @@
     settingPlayEnabled.checked = playEnabled;
     scheduleSessionSave();
   }
-  function setEngineState(online) {
-    engineState.textContent = online ? T2(lang, "\u0622\u0646\u0644\u0627\u06CC\u0646", "Online") : T2(lang, "\u0622\u0641\u0644\u0627\u06CC\u0646", "Offline");
-    engineState.className = "engine-state ".concat(online ? "online" : "offline");
-  }
   async function checkEngineStatus() {
-    var _a;
     try {
       const response = await api.status();
       const status = await response.json();
       if (status.connected && status.engine) {
-        setEngineState(true);
         engineBadge.textContent = T2(
           lang,
           "Stockfish \u0645\u062A\u0635\u0644 \u2014 ".concat(status.engine.path.split("/").pop()),
@@ -9087,13 +9153,13 @@
         );
         engineBadge.className = "engine-badge ok";
       } else {
-        setEngineState(false);
-        engineBadge.textContent = (_a = status.error) != null ? _a : T2(lang, "Stockfish \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0646\u06CC\u0633\u062A", "Stockfish unavailable");
+        engineBadge.textContent = status.error && localizeMessage(status.error) || T2(lang, "Stockfish \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0646\u06CC\u0633\u062A", "Stockfish unavailable");
         engineBadge.className = "engine-badge error";
       }
     } catch (error) {
-      setEngineState(false);
-      engineBadge.textContent = "".concat(T2(lang, "\u062E\u0637\u0627\u06CC \u0633\u0631\u0648\u0631 \u0645\u062D\u0644\u06CC", "Local server error"), ": ").concat(error instanceof Error ? error.message : error);
+      engineBadge.textContent = "".concat(T2(lang, "\u062E\u0637\u0627\u06CC \u0633\u0631\u0648\u0631 \u0645\u062D\u0644\u06CC", "Local server error"), ": ").concat(localizeMessage(
+        error instanceof Error ? error.message : String(error)
+      ));
       engineBadge.className = "engine-badge error";
     }
   }
@@ -10211,9 +10277,11 @@
     const button = event.target.closest("[data-ply]");
     if (!button) return;
     const ply = Number(button.dataset.ply);
+    const before = game.snapshot().cursor;
     exitPreview();
     clearSelection();
     game.goToPly(ply);
+    playHistoryMoveSound(before, game.snapshot().cursor);
     renderAll();
     void requestAnalysis();
   });
@@ -10228,9 +10296,11 @@
     const button = event.target.closest("[data-analysis-ply]");
     if (!button) return;
     const ply = Number(button.dataset.analysisPly);
+    const before = game.snapshot().cursor;
     exitPreview();
     clearSelection();
     game.goToPly(ply);
+    playHistoryMoveSound(before, game.snapshot().cursor);
     renderAll();
     void requestAnalysis();
   });
