@@ -105,6 +105,14 @@ import {
 import { PIECE_LABELS } from "./pieceLabels";
 import { qualityClass, qualityLabel } from "./quality";
 import { SIDE_PANEL_IDS, type SideTab } from "./sideTabs";
+import {
+  clearSessionSnapshot,
+  readSessionSnapshot,
+  writeSessionSnapshot,
+  type SessionClock,
+  type SessionSnapshot,
+  type SessionStorage,
+} from "./sessionSnapshot";
 import { statusView } from "./statusView";
 import { toolbarView } from "./toolbarView";
 import { boardViewModel, displayBoard, pieceAt } from "./boardViewModel";
@@ -604,6 +612,10 @@ let gameAnalysisTimer: number | null = null;
 let gameAnalysisPolling = false;
 /** Invalidates in-flight cached-analysis fetches when the active game changes. */
 let cachedAnalysisSeq = 0;
+/** Set once startup restore (or its rejection) has completed. */
+let sessionReady = false;
+let sessionSaveTimer: ReturnType<typeof setTimeout> | null = null;
+let lastSessionPayload: string | null = null;
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => {
@@ -1461,6 +1473,7 @@ function renderAll(): void {
   reviewBar.hidden = !activeGameId;
   if (activeGameId) reviewInfo.textContent = reviewText(snapshot);
   settingPlayEnabled.checked = playEnabled;
+  scheduleSessionSave();
 }
 
 function setEngineState(online: boolean): void {
@@ -2267,6 +2280,7 @@ function renderPlayAll(): void {
   btnPlayStop.disabled = !playBusy;
   previewBar.hidden = true;
   reviewBar.hidden = true;
+  scheduleSessionSave();
 }
 
 function stopPlayPolling(): void {
@@ -3178,6 +3192,227 @@ function initDiagnostics(): void {
   window.setInterval(refresh, 500);
 }
 
+/* ---------- active-session persistence across reloads ---------- */
+
+function sessionStore(): SessionStorage | null {
+  try {
+    return localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** Stable shape: while running, the absolute deadline is authoritative. */
+function sessionClock(): SessionClock {
+  const running = clock.running && clock.deadlineAt !== null;
+  return {
+    initialSeconds: clock.initialSeconds,
+    incrementSeconds: clock.incrementSeconds,
+    whiteRemainingMs: clock.whiteRemainingMs,
+    blackRemainingMs: clock.blackRemainingMs,
+    active: clock.active,
+    winner: clock.winner,
+    running,
+    deadlineAt: running ? clock.deadlineAt : null,
+  };
+}
+
+function currentSessionSnapshot(): SessionSnapshot {
+  const mode: SessionSnapshot["mode"] = activeGameId
+    ? "review"
+    : isPlayView()
+      ? "play"
+      : "analysis";
+  const live = mode === "play" ? playGame : game;
+  const snapshot = live?.snapshot();
+  return {
+    version: 1,
+    mode,
+    pgn:
+      mode !== "play" && game.getHistory().length > 0
+        ? game.exportFullPgn()
+        : null,
+    cursor: snapshot?.cursor ?? 0,
+    activeGameId,
+    playGameId,
+    playEnabled,
+    playerColor,
+    savedBoardOrientation,
+    activeSideTab,
+    currentSavedName,
+    whiteName: saveWhite.value,
+    blackName: saveBlack.value,
+    result: saveResult.value,
+    clock: sessionClock(),
+    clockPausedByUser,
+    clockWinner,
+    clockPausedBeforePlay,
+    reviewReturn,
+    play:
+      mode === "play" && playGame
+        ? {
+            pgn: playGame.exportFullPgn(),
+            playGameId,
+            playMode,
+            playHumanColor,
+            playPlayerLevel,
+            playOpponentLevel,
+            resumeClock: playResumeClock,
+            resumeMoveCount: playResumeMoveCount,
+          }
+        : null,
+  };
+}
+
+/** Synchronous flush used by pagehide/visibilitychange. */
+function persistSessionNow(): void {
+  if (!sessionReady) return;
+  if (sessionSaveTimer !== null) {
+    clearTimeout(sessionSaveTimer);
+    sessionSaveTimer = null;
+  }
+  try {
+    const snapshot = currentSessionSnapshot();
+    const payload = JSON.stringify(snapshot);
+    if (payload === lastSessionPayload) return;
+    if (writeSessionSnapshot(sessionStore(), snapshot)) {
+      lastSessionPayload = payload;
+    }
+  } catch {
+    // Persistence is best-effort; it must never break rendering or unloading.
+  }
+}
+
+/** Debounced so selection/rendering churn does not write on every frame. */
+function scheduleSessionSave(): void {
+  if (!sessionReady || sessionSaveTimer !== null) return;
+  sessionSaveTimer = setTimeout(() => {
+    sessionSaveTimer = null;
+    persistSessionNow();
+  }, 150);
+}
+
+function clockFromSession(value: SessionClock | null): ClockState | null {
+  if (!value) return null;
+  const saved = normalizeSavedClock(value);
+  if (!saved) return null;
+  const deadlineAt = value.running ? value.deadlineAt : null;
+  const running = deadlineAt !== null;
+  return {
+    ...saved,
+    running,
+    deadlineAt: running ? deadlineAt : null,
+  };
+}
+
+/**
+ * Restore the last active session. Returns false when there is nothing valid
+ * to restore; a corrupt document is discarded rather than half-applied.
+ */
+function restoreSessionSnapshot(): boolean {
+  const store = sessionStore();
+  const snapshot = readSessionSnapshot(store);
+  if (!snapshot) {
+    sessionReady = true;
+    return false;
+  }
+
+  // Validate PGN before mutating any UI state. The probe is reused for play.
+  let playTarget: ChessGame | null = null;
+  let mainPgn: string | null = null;
+  try {
+    if (snapshot.mode === "play" && snapshot.play) {
+      playTarget = new ChessGame();
+      playTarget.importPgn(snapshot.play.pgn);
+    } else if (snapshot.pgn) {
+      const probe = new ChessGame();
+      probe.importPgn(snapshot.pgn);
+      mainPgn = snapshot.pgn;
+    }
+  } catch {
+    clearSessionSnapshot(store);
+    sessionReady = true;
+    return false;
+  }
+
+  saveWhite.value = snapshot.whiteName || T(lang, "سفید", "White");
+  saveBlack.value = snapshot.blackName || T(lang, "سیاه", "Black");
+  saveResult.value = snapshot.result;
+  currentSavedName = snapshot.currentSavedName;
+  activeSideTab = snapshot.activeSideTab;
+  playerColor = normalizePlayerColor(snapshot.playerColor);
+  savedBoardOrientation = snapshot.savedBoardOrientation;
+  clockPausedByUser = snapshot.clockPausedByUser;
+  clockWinner = snapshot.clockWinner;
+  clockPausedBeforePlay = snapshot.clockPausedBeforePlay;
+  const restoredClock = clockFromSession(snapshot.clock);
+
+  if (snapshot.mode === "play" && snapshot.play && playTarget) {
+    activeGameId = null;
+    playEnabled = true;
+    playGame = playTarget;
+    playGameId = snapshot.play.playGameId;
+    playMode = snapshot.play.playMode;
+    playHumanColor = snapshot.play.playHumanColor;
+    playPlayerLevel = snapshot.play.playPlayerLevel;
+    playOpponentLevel = snapshot.play.playOpponentLevel;
+    playResumeClock = snapshot.play.resumeClock;
+    playResumeMoveCount = snapshot.play.resumeMoveCount;
+    playArrows = [];
+    playMessage = "";
+    playBusy = false;
+    applySession({
+      activeGameId: null,
+      playGameId: snapshot.play.playGameId,
+      playEnabled: true,
+    });
+    savedBoardOrientation = null;
+    activeSideTab = "history";
+    clock =
+      restoredClock ??
+      createClockForSide(
+        preferredClockConfig,
+        playTarget.snapshot().turn,
+        Date.now(),
+      );
+    clockWinner = clock.winner;
+    clockPausedByUser = !clock.running || Boolean(clock.winner);
+  } else {
+    activeGameId = snapshot.activeGameId;
+    playEnabled = false;
+    playGame = null;
+    playGameId = null;
+    if (mainPgn) {
+      game.importPgn(mainPgn);
+      game.goToPly(Math.min(snapshot.cursor, game.getHistory().length));
+    } else {
+      game.newGame();
+    }
+    clock =
+      restoredClock ??
+      createClockForSide(
+        preferredClockConfig,
+        game.snapshot().turn,
+        Date.now(),
+      );
+    clockWinner = snapshot.clockWinner ?? clock.winner;
+    savedBoardOrientation = snapshot.savedBoardOrientation;
+    reviewReturn = snapshot.reviewReturn;
+    applySession({
+      activeGameId: snapshot.activeGameId,
+      playGameId: null,
+      playEnabled: false,
+    });
+  }
+
+  resetGameAnalysis(false);
+  clearSelection();
+  exitPreview();
+  lastSessionPayload = null;
+  sessionReady = true;
+  return true;
+}
+
 function openSaveModal(): void {
   saveName.value = currentSavedName ?? "";
   saveModal.hidden = false;
@@ -3272,6 +3507,9 @@ confirmModal.addEventListener("click", (event) => {
   }
 });
 
+// Recreate the last active game/mode before the first render.
+restoreSessionSnapshot();
+
 updateTimeControlUi();
 applyBoardSkin();
 gameAnalysisModeSelect.value = gameAnalysisMode;
@@ -3285,7 +3523,25 @@ startClockTicker();
 void loadSavedGames();
 void checkEngineStatus();
 void refreshWakeLockStatus();
-void requestAnalysis();
+if (isPlayView()) {
+  // Resuming a live play session: let the engine take its next turn (or show
+  // suggestions); never analyse the separate review/analysis game behind it.
+  const snapshot = playGame?.snapshot();
+  if (snapshot && !snapshot.isGameOver && !clockWinner) {
+    void startPlaySearch(
+      playMode === "ai" && snapshot.turn !== playHumanColor,
+    );
+  }
+} else {
+  void requestAnalysis();
+  if (activeGameId) void loadCachedGameAnalysis(activeGameId);
+}
+
+// Flush the active session on real page exits, not just after the debounce.
+window.addEventListener("pagehide", () => persistSessionNow());
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) persistSessionNow();
+});
 
 // Progressive Web App: register the local service worker for offline UI.
 // Registration failures (unsupported browser, non-secure context) are harmless.
