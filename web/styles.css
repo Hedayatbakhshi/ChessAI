@@ -932,7 +932,8 @@ body[data-skin="wooden"] .square {
   user-select: none;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3));
 }
-.square.drag-origin img { visibility: hidden; }
+.square.drag-origin img,
+.square.drag-landing img { visibility: hidden; }
 .square.drag-legal {
   z-index: 4;
   box-shadow: inset 0 0 0 4px rgba(74, 222, 128, .72);
@@ -952,28 +953,29 @@ body[data-skin="wooden"] .square {
   pointer-events: none;
   object-fit: contain;
   transform: translate(-50%, -50%) scale(1.12);
+  /* Visible from the first frame: the origin piece is already hidden, so a
+     fade-in here makes the piece seem to vanish on a busy main thread. */
+  opacity: 1;
   filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .5)) drop-shadow(0 0 14px rgba(139, 92, 246, .3));
   transition: transform .07s ease-out, filter .12s ease;
-  animation: drag-pickup .1s ease-out;
   will-change: left, top, transform;
 }
-@keyframes drag-pickup {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
+/* Drop: the piece snaps down onto its square (never fades) and the board copy
+   underneath stays hidden until it arrives, so nothing double-draws. */
 .board-drag-ghost.drag-settle {
-  opacity: 0;
   transition:
-    left .16s ease-out,
-    top .16s ease-out,
-    transform .16s ease-out,
-    opacity .1s ease-in .05s;
+    left .12s cubic-bezier(.2, .9, .25, 1),
+    top .12s cubic-bezier(.2, .9, .25, 1),
+    transform .12s cubic-bezier(.2, .9, .25, 1),
+    filter .12s ease-out;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3));
 }
 
 /* Captured piece: it flares, spins slightly and shatters into sparks. */
 .board-capture-ghost {
   position: fixed;
-  z-index: 999;
+  /* Above the drag ghost so a capture still bursts while the mover lands. */
+  z-index: 1001;
   pointer-events: none;
   transform: translate(-50%, -50%);
   animation: capture-piece .5s ease-out forwards;

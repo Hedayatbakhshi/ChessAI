@@ -3954,6 +3954,22 @@
     return result;
   }
 
+  // src/shared/navigation.ts
+  function navigationDisabled(input) {
+    if (input.locked) {
+      return { first: true, prev: true, next: true, last: true };
+    }
+    const atStart = !Number.isFinite(input.cursor) || input.cursor <= 0;
+    const atEnd = !Number.isFinite(input.moveCount) || input.cursor >= input.moveCount;
+    return {
+      first: atStart,
+      // Leaving a preview is always possible, even at the first move.
+      prev: atStart && !input.inPreview,
+      next: atEnd,
+      last: atEnd
+    };
+  }
+
   // src/client/api.ts
   var fetchClient = {
     request(path, init) {
@@ -7655,6 +7671,13 @@
     return rows;
   }
 
+  // web/moveKeys.ts
+  function moveKeyAction(key) {
+    if (key === "ArrowLeft" || key === "ArrowUp") return "prev";
+    if (key === "ArrowRight" || key === "ArrowDown") return "next";
+    return null;
+  }
+
   // web/statusView.ts
   function statusView(input) {
     var _a;
@@ -7695,22 +7718,6 @@
       text = T2(lang2, "\u062A\u0633\u0627\u0648\u06CC", "Draw");
     }
     return { text, className: "status ".concat(input.status) };
-  }
-
-  // src/shared/navigation.ts
-  function navigationDisabled(input) {
-    if (input.locked) {
-      return { first: true, prev: true, next: true, last: true };
-    }
-    const atStart = !Number.isFinite(input.cursor) || input.cursor <= 0;
-    const atEnd = !Number.isFinite(input.moveCount) || input.cursor >= input.moveCount;
-    return {
-      first: atStart,
-      // Leaving a preview is always possible, even at the first move.
-      prev: atStart && !input.inPreview,
-      next: atEnd,
-      last: atEnd
-    };
   }
 
   // web/toolbarView.ts
@@ -9859,16 +9866,21 @@
     });
     boardDrag = null;
   }
-  function settleDragGhost(ghost, target) {
+  function settleDragGhost(ghost, target, landedSquare) {
     if (!ghost) return;
     if (target) {
       const rect = target.getBoundingClientRect();
       ghost.style.left = "".concat(rect.left + rect.width / 2, "px");
       ghost.style.top = "".concat(rect.top + rect.height / 2, "px");
     }
+    const landing = landedSquare ? boardEl.querySelector('[data-square="'.concat(landedSquare, '"]')) : null;
+    landing == null ? void 0 : landing.classList.add("drag-landing");
     ghost.classList.add("drag-settle");
     ghost.style.transform = "translate(-50%, -50%) scale(1) rotate(0deg)";
-    window.setTimeout(() => ghost.remove(), 220);
+    window.setTimeout(() => {
+      ghost.remove();
+      landing == null ? void 0 : landing.classList.remove("drag-landing");
+    }, 140);
   }
   function boardSquareAt(x2, y2) {
     var _a, _b;
@@ -9892,6 +9904,7 @@
       startX: event.clientX,
       startY: event.clientY,
       lastX: event.clientX,
+      offsetY: event.pointerType === "mouse" ? 0 : -18,
       moves,
       ghost: null,
       moved: false,
@@ -9920,7 +9933,7 @@
       drag.ghost.setAttribute("aria-hidden", "true");
       drag.ghost.style.width = "".concat(origin.getBoundingClientRect().width * 0.88, "px");
       drag.ghost.style.height = "".concat(origin.getBoundingClientRect().height * 0.88, "px");
-      drag.ghost.style.transform = "translate(-50%, -50%) scale(1.06)";
+      drag.ghost.style.transform = "translate(-50%, -50%) scale(1.02)";
       document.body.append(drag.ghost);
     }
     event.preventDefault();
@@ -9930,7 +9943,7 @@
       const tilt = Math.max(-16, Math.min(16, dx * 1.7));
       const scale = 1.12 + Math.min(Math.abs(dx) * 4e-3, 0.05);
       drag.ghost.style.left = "".concat(event.clientX, "px");
-      drag.ghost.style.top = "".concat(event.clientY, "px");
+      drag.ghost.style.top = "".concat(event.clientY + drag.offsetY, "px");
       drag.ghost.style.transform = "translate(-50%, -50%) scale(".concat(scale.toFixed(2), ") rotate(").concat(tilt.toFixed(1), "deg)");
       if (drag.tiltTimer) clearTimeout(drag.tiltTimer);
       drag.tiltTimer = setTimeout(() => {
@@ -9981,8 +9994,8 @@
       promotionModal.hidden = false;
       return;
     }
-    settleDragGhost(ghost, toSquare);
     commitMove(legalMove.slice(0, 4));
+    settleDragGhost(ghost, toSquare, destination);
   }
   boardEl.addEventListener("click", (event) => {
     if (suppressBoardClick) {
@@ -9994,6 +10007,27 @@
     const squareEl = event.target.closest("[data-square]");
     if (squareEl == null ? void 0 : squareEl.dataset.square) handleSquareClick(squareEl.dataset.square);
   });
+  function onMoveNavigationKey(event) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const target = event.target;
+    if (target && typeof target.closest === "function" && target.closest("input, textarea, select, [contenteditable='true']")) {
+      return;
+    }
+    if (document.querySelector(".modal:not([hidden])")) return;
+    if (isPlayView()) return;
+    const action = moveKeyAction(event.key);
+    if (!action) return;
+    const snapshot = game.snapshot();
+    const nav = navigationDisabled({
+      cursor: snapshot.cursor,
+      moveCount: snapshot.moves.length,
+      inPreview: Boolean(boardSession.previewFen)
+    });
+    if (action === "prev" && nav.prev || action === "next" && nav.next) return;
+    event.preventDefault();
+    reviewNavigate(action);
+  }
+  document.addEventListener("keydown", onMoveNavigationKey);
   boardEl.addEventListener("pointerdown", onBoardPointerDown);
   window.addEventListener("pointermove", onBoardPointerMove, { passive: false });
   window.addEventListener("pointerup", (event) => finishBoardPointer(event));

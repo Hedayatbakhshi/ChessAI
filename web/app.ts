@@ -24,6 +24,7 @@ import {
   type ClockState,
 } from "../src/shared/clock";
 import { analysisArrowMoves } from "../src/shared/analysisArrows";
+import { navigationDisabled } from "../src/shared/navigation";
 import { api, setApiClient } from "../src/client/api";
 import { tauriBridgeFromWindow } from "../src/client/tauriBridge";
 import { createTauriApiClient } from "../src/client/tauriApi";
@@ -92,6 +93,7 @@ import {
   type EvalView,
 } from "./evalView";
 import { moveListRows } from "./moveListView";
+import { moveKeyAction } from "./moveKeys";
 import {
   applyStaticLanguage,
   persistLang,
@@ -2605,6 +2607,8 @@ type BoardDrag = {
   startX: number;
   startY: number;
   lastX: number;
+  /** Keeps the drag image above a finger so the touch does not hide it. */
+  offsetY: number;
   moves: string[];
   ghost: HTMLImageElement | null;
   moved: boolean;
@@ -2634,17 +2638,31 @@ function clearBoardDrag(keepGhost = false): void {
   boardDrag = null;
 }
 
-/** Fly the released piece onto its square (or back home), then fade it out. */
-function settleDragGhost(ghost: HTMLImageElement | null, target: HTMLElement | null): void {
+/** Land the released piece on its square (or back home) with a crisp snap. */
+function settleDragGhost(
+  ghost: HTMLImageElement | null,
+  target: HTMLElement | null,
+  landedSquare?: string,
+): void {
   if (!ghost) return;
   if (target) {
     const rect = target.getBoundingClientRect();
     ghost.style.left = `${rect.left + rect.width / 2}px`;
     ghost.style.top = `${rect.top + rect.height / 2}px`;
   }
+  // The move has already rendered on the board; keep that copy hidden until the
+  // released piece arrives, so the drop reads as one piece clicking into place
+  // instead of two overlapping copies or a fading ghost.
+  const landing = landedSquare
+    ? boardEl.querySelector<HTMLElement>(`[data-square="${landedSquare}"]`)
+    : null;
+  landing?.classList.add("drag-landing");
   ghost.classList.add("drag-settle");
   ghost.style.transform = "translate(-50%, -50%) scale(1) rotate(0deg)";
-  window.setTimeout(() => ghost.remove(), 220);
+  window.setTimeout(() => {
+    ghost.remove();
+    landing?.classList.remove("drag-landing");
+  }, 140);
 }
 
 function boardSquareAt(x: number, y: number): HTMLElement | null {
@@ -2670,6 +2688,7 @@ function onBoardPointerDown(event: PointerEvent): void {
     startX: event.clientX,
     startY: event.clientY,
     lastX: event.clientX,
+    offsetY: event.pointerType === "mouse" ? 0 : -18,
     moves,
     ghost: null,
     moved: false,
@@ -2699,7 +2718,7 @@ function onBoardPointerMove(event: PointerEvent): void {
     drag.ghost.setAttribute("aria-hidden", "true");
     drag.ghost.style.width = `${origin.getBoundingClientRect().width * 0.88}px`;
     drag.ghost.style.height = `${origin.getBoundingClientRect().height * 0.88}px`;
-    drag.ghost.style.transform = "translate(-50%, -50%) scale(1.06)";
+    drag.ghost.style.transform = "translate(-50%, -50%) scale(1.02)";
     document.body.append(drag.ghost);
   }
 
@@ -2712,7 +2731,7 @@ function onBoardPointerMove(event: PointerEvent): void {
     const tilt = Math.max(-16, Math.min(16, dx * 1.7));
     const scale = 1.12 + Math.min(Math.abs(dx) * 0.004, 0.05);
     drag.ghost.style.left = `${event.clientX}px`;
-    drag.ghost.style.top = `${event.clientY}px`;
+    drag.ghost.style.top = `${event.clientY + drag.offsetY}px`;
     drag.ghost.style.transform =
       `translate(-50%, -50%) scale(${scale.toFixed(2)}) rotate(${tilt.toFixed(1)}deg)`;
     if (drag.tiltTimer) clearTimeout(drag.tiltTimer);
@@ -2772,8 +2791,8 @@ function finishBoardPointer(event: PointerEvent, cancelled = false): void {
     promotionModal.hidden = false;
     return;
   }
-  settleDragGhost(ghost, toSquare);
   commitMove(legalMove.slice(0, 4));
+  settleDragGhost(ghost, toSquare, destination);
 }
 
 boardEl.addEventListener("click", (event) => {
@@ -2786,6 +2805,35 @@ boardEl.addEventListener("click", (event) => {
   const squareEl = (event.target as HTMLElement).closest<HTMLElement>("[data-square]");
   if (squareEl?.dataset.square) handleSquareClick(squareEl.dataset.square);
 });
+/** Arrow keys step through the move history; a modal or text field keeps them. */
+function onMoveNavigationKey(event: KeyboardEvent): void {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const target = event.target as Element | null;
+  if (
+    target &&
+    typeof target.closest === "function" &&
+    target.closest("input, textarea, select, [contenteditable='true']")
+  ) {
+    return;
+  }
+  if (document.querySelector(".modal:not([hidden])")) return;
+  if (isPlayView()) return;
+  const action = moveKeyAction(event.key);
+  if (!action) return;
+
+  const snapshot = game.snapshot();
+  const nav = navigationDisabled({
+    cursor: snapshot.cursor,
+    moveCount: snapshot.moves.length,
+    inPreview: Boolean(boardSession.previewFen),
+  });
+  if ((action === "prev" && nav.prev) || (action === "next" && nav.next)) return;
+
+  event.preventDefault();
+  reviewNavigate(action);
+}
+
+document.addEventListener("keydown", onMoveNavigationKey);
 boardEl.addEventListener("pointerdown", onBoardPointerDown);
 window.addEventListener("pointermove", onBoardPointerMove, { passive: false });
 window.addEventListener("pointerup", (event) => finishBoardPointer(event));
