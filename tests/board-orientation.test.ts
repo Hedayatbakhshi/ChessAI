@@ -105,8 +105,7 @@ test("touch mapping uses real data-square values in both orientations", () => {
 
 test("Stockfish arrow endpoints follow the orientation, PV strings do not", () => {
   const app = readApp();
-  expect(app).toContain("squareCenter(move.slice(0, 2), playerColor)");
-  expect(app).toContain("squareCenter(move.slice(2, 4), playerColor)");
+  expect(app).toContain("arrowGeometry(from, to, playerColor, offset)");
 
   const pv = ["e2e4", "e2e4", "g1f3"];
   expect(squareCenter(pv[0]!.slice(0, 2), "w")).toEqual({ x: 450, y: 650 });

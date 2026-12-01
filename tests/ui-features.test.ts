@@ -34,3 +34,11 @@ test("dragged pieces stay inside the board and never use a native image drag", (
   expect(board).toContain("draggable={false}");
   expect(css).toContain("-webkit-user-drag: none");
 });
+
+test("right-drag draws user arrows and knight arrows are bent", () => {
+  expect(app).toContain('boardEl.addEventListener("contextmenu"');
+  expect(app).toContain("function renderUserArrows");
+  expect(app).toContain('"#f59e0b"');
+  expect(app).toContain("userArrowFen");
+  expect(board).toContain("arrow.via");
+});

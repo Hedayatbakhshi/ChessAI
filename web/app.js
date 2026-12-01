@@ -7078,21 +7078,36 @@
           },
           arrow.marker
         )) }),
-        arrows.map((arrow) => /* @__PURE__ */ u2(
-          "line",
-          {
-            x1: arrow.x1,
-            y1: arrow.y1,
-            x2: arrow.x2,
-            y2: arrow.y2,
-            stroke: arrow.color,
-            "stroke-width": "12",
-            "stroke-linecap": "round",
-            opacity: "0.9",
-            "marker-end": "url(#".concat(arrow.marker, ")")
-          },
-          arrow.marker
-        ))
+        arrows.map(
+          (arrow) => arrow.via ? /* @__PURE__ */ u2(
+            "path",
+            {
+              d: "M".concat(arrow.x1, " ").concat(arrow.y1, " L").concat(arrow.via.x, " ").concat(arrow.via.y, " L").concat(arrow.x2, " ").concat(arrow.y2),
+              fill: "none",
+              stroke: arrow.color,
+              "stroke-width": "12",
+              "stroke-linecap": "round",
+              "stroke-linejoin": "round",
+              opacity: "0.9",
+              "marker-end": "url(#".concat(arrow.marker, ")")
+            },
+            arrow.marker
+          ) : /* @__PURE__ */ u2(
+            "line",
+            {
+              x1: arrow.x1,
+              y1: arrow.y1,
+              x2: arrow.x2,
+              y2: arrow.y2,
+              stroke: arrow.color,
+              "stroke-width": "12",
+              "stroke-linecap": "round",
+              opacity: "0.9",
+              "marker-end": "url(#".concat(arrow.marker, ")")
+            },
+            arrow.marker
+          )
+        )
       ] }) : null
     ] });
   }
@@ -7829,6 +7844,36 @@
       area,
       min: Math.min(...values),
       max: Math.max(...values)
+    };
+  }
+
+  // web/arrowGeometry.ts
+  function isKnightVector(from, to) {
+    var _a, _b;
+    const fileDelta = Math.abs(
+      BOARD_FILES.indexOf((_a = to[0]) != null ? _a : "a") - BOARD_FILES.indexOf((_b = from[0]) != null ? _b : "a")
+    );
+    const rankDelta = Math.abs(Number(to[1]) - Number(from[1]));
+    return fileDelta === 1 && rankDelta === 2 || fileDelta === 2 && rankDelta === 1;
+  }
+  function arrowGeometry(from, to, playerColor2, offset = 0) {
+    const a2 = squareCenter(from, playerColor2);
+    const b2 = squareCenter(to, playerColor2);
+    const dx = b2.x - a2.x;
+    const dy = b2.y - a2.y;
+    const length = Math.hypot(dx, dy) || 1;
+    const ox = -dy / length * offset;
+    const oy = dx / length * offset;
+    let via;
+    if (isKnightVector(from, to)) {
+      via = Math.abs(dy) > Math.abs(dx) ? { x: a2.x, y: b2.y } : { x: b2.x, y: a2.y };
+    }
+    return {
+      x1: a2.x + ox,
+      y1: a2.y + oy,
+      x2: b2.x + ox,
+      y2: b2.y + oy,
+      ...via ? { via: { x: via.x + ox, y: via.y + oy } } : {}
     };
   }
 
@@ -9073,6 +9118,19 @@
     statusEl.className = view.className;
     R(k(StatusLine, { text: view.text }), statusEl);
   }
+  var userArrows = [];
+  var userArrowFen = null;
+  function clearUserArrows() {
+    userArrows = [];
+    userArrowFen = null;
+  }
+  function renderUserArrows(fen) {
+    if (userArrowFen !== null && userArrowFen !== fen) clearUserArrows();
+    if (!showArrows || boardSession.previewFen) return [];
+    return userArrows.map(
+      (arrow, index) => boardArrow(arrow.from, arrow.to, "#f59e0b", "user-arrow-".concat(index))
+    );
+  }
   function renderBoard(snapshot, overlayArrows) {
     var _a, _b;
     const displayGame = playEnabled ? (_a = playReviewGame != null ? playReviewGame : playGame) != null ? _a : game : game;
@@ -9090,10 +9148,20 @@
       k(Board, {
         squares,
         pieceSrc,
-        arrows: overlayArrows != null ? overlayArrows : renderArrows(snapshot)
+        arrows: [
+          ...overlayArrows != null ? overlayArrows : renderArrows(snapshot),
+          ...renderUserArrows(snapshot.fen)
+        ]
       }),
       boardEl
     );
+  }
+  function boardArrow(from, to, color, marker, offset = 0) {
+    return {
+      ...arrowGeometry(from, to, playerColor, offset),
+      color,
+      marker
+    };
   }
   function renderArrows(snapshot) {
     if (!showArrows || boardSession.previewFen || !(analysis == null ? void 0 : analysis.ok)) return [];
@@ -9105,25 +9173,18 @@
     if (moves.length === 0) return [];
     const colors = ["#4ade80", "#facc15", "#60a5fa"];
     const offsets = [0, -12, 12];
-    return moves.map((move, i2) => {
-      var _a;
-      const from = squareCenter(move.slice(0, 2), playerColor);
-      const to = squareCenter(move.slice(2, 4), playerColor);
-      const dx = to.x - from.x;
-      const dy = to.y - from.y;
-      const length = Math.hypot(dx, dy) || 1;
-      const offset = (_a = offsets[i2]) != null ? _a : 0;
-      const ox = -dy / length * offset;
-      const oy = dx / length * offset;
-      return {
-        x1: from.x + ox,
-        y1: from.y + oy,
-        x2: to.x + ox,
-        y2: to.y + oy,
-        color: colors[i2],
-        marker: "arrow-".concat(i2)
-      };
-    });
+    return moves.map(
+      (move, i2) => {
+        var _a;
+        return boardArrow(
+          move.slice(0, 2),
+          move.slice(2, 4),
+          colors[i2],
+          "arrow-".concat(i2),
+          (_a = offsets[i2]) != null ? _a : 0
+        );
+      }
+    );
   }
   function renderMoveList(snapshot) {
     R(
@@ -9339,6 +9400,7 @@
           },
           toggleArrows: () => {
             showArrows = !showArrows;
+            if (!showArrows) clearUserArrows();
             renderAll();
           },
           openAnalysis: () => selectSideTab("analysis", true),
@@ -9811,6 +9873,7 @@
   }
   function startNewGame(config = preferredClockConfig) {
     game.newGame();
+    clearUserArrows();
     activeGameId = null;
     savedBoardOrientation = null;
     reviewReturn = null;
@@ -10131,28 +10194,17 @@
     }
     const colors = ["#4ade80", "#facc15", "#60a5fa"];
     const offsets = [0, -12, 12];
-    const arrows = [];
-    playArrows.slice(0, 3).forEach((uci, i2) => {
+    return playArrows.slice(0, 3).map((uci, i2) => {
       var _a2;
-      if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) return;
-      const from = squareCenter(uci.slice(0, 2), playerColor);
-      const to = squareCenter(uci.slice(2, 4), playerColor);
-      const dx = to.x - from.x;
-      const dy = to.y - from.y;
-      const length = Math.hypot(dx, dy) || 1;
-      const offset = (_a2 = offsets[i2]) != null ? _a2 : 0;
-      const ox = -dy / length * offset;
-      const oy = dx / length * offset;
-      arrows.push({
-        x1: from.x + ox,
-        y1: from.y + oy,
-        x2: to.x + ox,
-        y2: to.y + oy,
-        color: colors[i2],
-        marker: "play-arrow-".concat(i2)
-      });
-    });
-    return arrows;
+      if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) return null;
+      return boardArrow(
+        uci.slice(0, 2),
+        uci.slice(2, 4),
+        colors[i2],
+        "play-arrow-".concat(i2),
+        (_a2 = offsets[i2]) != null ? _a2 : 0
+      );
+    }).filter((arrow) => arrow !== null);
   }
   function playStatusText() {
     if (!playGame) return "";
@@ -10391,6 +10443,7 @@
     playEnabled = true;
     playGame = source;
     playReviewGame = null;
+    clearUserArrows();
     playGameId = gameId;
     playArrows = [];
     playMessage = "";
@@ -10521,6 +10574,7 @@
     }
   }
   var boardDrag = null;
+  var arrowDrag = null;
   var suppressBoardClick = false;
   var suppressBoardClickTimer = null;
   function dragGame() {
@@ -10561,6 +10615,14 @@
     return (_b = (_a = document.elementFromPoint(x2, y2)) == null ? void 0 : _a.closest("[data-square]")) != null ? _b : null;
   }
   function onBoardPointerDown(event) {
+    if (event.button === 2) {
+      const square2 = event.target.closest("[data-square]");
+      const from2 = square2 == null ? void 0 : square2.dataset.square;
+      if (!square2 || !from2) return;
+      event.preventDefault();
+      arrowDrag = { pointerId: event.pointerId, from: from2 };
+      return;
+    }
     if (event.button !== 0 || boardDrag) return;
     const square = event.target.closest("[data-square]");
     const from = square == null ? void 0 : square.dataset.square;
@@ -10686,6 +10748,33 @@
   }
   boardEl.addEventListener("dragstart", (event) => event.preventDefault());
   boardEl.addEventListener("dblclick", (event) => event.preventDefault());
+  boardEl.addEventListener("contextmenu", (event) => event.preventDefault());
+  window.addEventListener("pointerup", (event) => {
+    var _a;
+    const drag = arrowDrag;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    arrowDrag = null;
+    const target = (_a = boardSquareAt(event.clientX, event.clientY)) == null ? void 0 : _a.dataset.square;
+    const active = isPlayView() ? playReviewGame != null ? playReviewGame : playGame : game;
+    if (!target || !active) return;
+    if (!showArrows) showArrows = true;
+    const fen = active.getFen();
+    if (target === drag.from) {
+      clearUserArrows();
+      userArrowFen = fen;
+    } else {
+      const index = userArrows.findIndex(
+        (arrow) => arrow.from === drag.from && arrow.to === target
+      );
+      if (index >= 0) userArrows.splice(index, 1);
+      else userArrows.push({ from: drag.from, to: target });
+      userArrowFen = fen;
+    }
+    renderAll();
+  });
+  window.addEventListener("pointercancel", () => {
+    arrowDrag = null;
+  });
   boardEl.addEventListener("click", (event) => {
     if (event.detail > 1) return;
     if (suppressBoardClick) {
@@ -11378,6 +11467,7 @@
     savedBoardOrientation = null;
     try {
       game.loadFen(fen);
+      clearUserArrows();
     } catch (e2) {
       fail("FEN \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A. \u0634\u0634 \u0641\u06CC\u0644\u062F \u0645\u0639\u062A\u0628\u0631 \u0648\u0627\u0631\u062F \u06A9\u0646\u06CC\u062F.", "Invalid FEN. Enter six valid fields.");
       return;

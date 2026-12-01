@@ -57,7 +57,6 @@ import {
 import {
   boardOrientationFromRecord,
   normalizePlayerColor,
-  squareCenter,
 } from "../src/shared/orientation";
 import type {
   AnalysisMode,
@@ -95,6 +94,7 @@ import {
 } from "./evalView";
 import { moveListRows } from "./moveListView";
 import { buildEvalGraph } from "./evalGraph";
+import { arrowGeometry } from "./arrowGeometry";
 import { detectOpening } from "../src/chess/openings";
 import { moveKeyAction } from "./moveKeys";
 import {
@@ -1103,6 +1103,23 @@ function renderStatus(snapshot: GameSnapshot): void {
   render(h(StatusLine, { text: view.text }), statusEl);
 }
 
+type UserArrow = { from: string; to: string };
+let userArrows: UserArrow[] = [];
+let userArrowFen: string | null = null;
+
+function clearUserArrows(): void {
+  userArrows = [];
+  userArrowFen = null;
+}
+
+function renderUserArrows(fen: string): BoardArrow[] {
+  if (userArrowFen !== null && userArrowFen !== fen) clearUserArrows();
+  if (!showArrows || boardSession.previewFen) return [];
+  return userArrows.map((arrow, index) =>
+    boardArrow(arrow.from, arrow.to, "#f59e0b", `user-arrow-${index}`),
+  );
+}
+
 function renderBoard(snapshot: GameSnapshot, overlayArrows?: BoardArrow[]): void {
   const displayGame = playEnabled ? playReviewGame ?? playGame ?? game : game;
   const squares = boardViewModel({
@@ -1121,10 +1138,27 @@ function renderBoard(snapshot: GameSnapshot, overlayArrows?: BoardArrow[]): void
     h(Board, {
       squares,
       pieceSrc,
-      arrows: overlayArrows ?? renderArrows(snapshot),
+      arrows: [
+        ...(overlayArrows ?? renderArrows(snapshot)),
+        ...renderUserArrows(snapshot.fen),
+      ],
     }),
     boardEl,
   );
+}
+
+function boardArrow(
+  from: string,
+  to: string,
+  color: string,
+  marker: string,
+  offset = 0,
+): BoardArrow {
+  return {
+    ...arrowGeometry(from, to, playerColor, offset),
+    color,
+    marker,
+  };
 }
 
 function renderArrows(snapshot: GameSnapshot): BoardArrow[] {
@@ -1140,24 +1174,15 @@ function renderArrows(snapshot: GameSnapshot): BoardArrow[] {
 
   const colors = ["#4ade80", "#facc15", "#60a5fa"];
   const offsets = [0, -12, 12];
-  return moves.map((move, i) => {
-    const from = squareCenter(move.slice(0, 2), playerColor);
-    const to = squareCenter(move.slice(2, 4), playerColor);
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    const length = Math.hypot(dx, dy) || 1;
-    const offset = offsets[i] ?? 0;
-    const ox = (-dy / length) * offset;
-    const oy = (dx / length) * offset;
-    return {
-      x1: from.x + ox,
-      y1: from.y + oy,
-      x2: to.x + ox,
-      y2: to.y + oy,
-      color: colors[i]!,
-      marker: `arrow-${i}`,
-    };
-  });
+  return moves.map((move, i) =>
+    boardArrow(
+      move.slice(0, 2),
+      move.slice(2, 4),
+      colors[i]!,
+      `arrow-${i}`,
+      offsets[i] ?? 0,
+    ),
+  );
 }
 
 function renderMoveList(snapshot: GameSnapshot): void {
@@ -1472,6 +1497,7 @@ function renderToolbar(snapshot: GameSnapshot): void {
         },
         toggleArrows: () => {
           showArrows = !showArrows;
+          if (!showArrows) clearUserArrows();
           renderAll();
         },
         openAnalysis: () => selectSideTab("analysis", true),
@@ -2058,6 +2084,7 @@ function leaveReview(): void {
 
 function startNewGame(config: ClockConfig = preferredClockConfig): void {
   game.newGame();
+  clearUserArrows();
   activeGameId = null;
   savedBoardOrientation = null;
   reviewReturn = null;
@@ -2439,27 +2466,19 @@ function renderPlayArrows(): BoardArrow[] {
   }
   const colors = ["#4ade80", "#facc15", "#60a5fa"];
   const offsets = [0, -12, 12];
-  const arrows: BoardArrow[] = [];
-  playArrows.slice(0, 3).forEach((uci, i) => {
-    if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) return;
-    const from = squareCenter(uci.slice(0, 2), playerColor);
-    const to = squareCenter(uci.slice(2, 4), playerColor);
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    const length = Math.hypot(dx, dy) || 1;
-    const offset = offsets[i] ?? 0;
-    const ox = (-dy / length) * offset;
-    const oy = (dx / length) * offset;
-    arrows.push({
-      x1: from.x + ox,
-      y1: from.y + oy,
-      x2: to.x + ox,
-      y2: to.y + oy,
-      color: colors[i]!,
-      marker: `play-arrow-${i}`,
-    });
-  });
-  return arrows;
+  return playArrows
+    .slice(0, 3)
+    .map((uci, i) => {
+      if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) return null;
+      return boardArrow(
+        uci.slice(0, 2),
+        uci.slice(2, 4),
+        colors[i]!,
+        `play-arrow-${i}`,
+        offsets[i] ?? 0,
+      );
+    })
+    .filter((arrow): arrow is BoardArrow => arrow !== null);
 }
 
 function playStatusText(): string {
@@ -2756,6 +2775,7 @@ function activatePlayGame(
   playEnabled = true;
   playGame = source;
   playReviewGame = null;
+  clearUserArrows();
   playGameId = gameId;
   playArrows = [];
   playMessage = "";
@@ -2918,6 +2938,7 @@ type BoardDrag = {
 };
 
 let boardDrag: BoardDrag | null = null;
+let arrowDrag: { pointerId: number; from: string } | null = null;
 let suppressBoardClick = false;
 let suppressBoardClickTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -2972,6 +2993,14 @@ function boardSquareAt(x: number, y: number): HTMLElement | null {
 }
 
 function onBoardPointerDown(event: PointerEvent): void {
+  if (event.button === 2) {
+    const square = (event.target as HTMLElement).closest<HTMLElement>("[data-square]");
+    const from = square?.dataset.square;
+    if (!square || !from) return;
+    event.preventDefault();
+    arrowDrag = { pointerId: event.pointerId, from };
+    return;
+  }
   if (event.button !== 0 || boardDrag) return;
   const square = (event.target as HTMLElement).closest<HTMLElement>("[data-square]");
   const from = square?.dataset.square;
@@ -3115,6 +3144,34 @@ function finishBoardPointer(event: PointerEvent, cancelled = false): void {
 // Never let the browser start its own image drag or text selection on a piece.
 boardEl.addEventListener("dragstart", (event) => event.preventDefault());
 boardEl.addEventListener("dblclick", (event) => event.preventDefault());
+
+// Right-drag draws a temporary annotation arrow from source to destination.
+boardEl.addEventListener("contextmenu", (event) => event.preventDefault());
+window.addEventListener("pointerup", (event) => {
+  const drag = arrowDrag;
+  if (!drag || drag.pointerId !== event.pointerId) return;
+  arrowDrag = null;
+  const target = boardSquareAt(event.clientX, event.clientY)?.dataset.square;
+  const active = isPlayView() ? playReviewGame ?? playGame : game;
+  if (!target || !active) return;
+  if (!showArrows) showArrows = true;
+  const fen = active.getFen();
+  if (target === drag.from) {
+    clearUserArrows();
+    userArrowFen = fen;
+  } else {
+    const index = userArrows.findIndex(
+      (arrow) => arrow.from === drag.from && arrow.to === target,
+    );
+    if (index >= 0) userArrows.splice(index, 1);
+    else userArrows.push({ from: drag.from, to: target });
+    userArrowFen = fen;
+  }
+  renderAll();
+});
+window.addEventListener("pointercancel", () => {
+  arrowDrag = null;
+});
 
 boardEl.addEventListener("click", (event) => {
   if (event.detail > 1) return;
@@ -3883,6 +3940,7 @@ async function loadFenFromDialog(): Promise<void> {
 
   try {
     game.loadFen(fen);
+    clearUserArrows();
   } catch {
     fail("FEN نامعتبر است. شش فیلد معتبر وارد کنید.", "Invalid FEN. Enter six valid fields.");
     return;
