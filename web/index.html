@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b0d10">
   <meta name="color-scheme" content="dark">
-  <title>Chess AI Analyzer</title>
+  <title>ChessCraftix</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
@@ -17,7 +17,7 @@
       <div class="brand side-brand">
         <span class="brand-mark" aria-hidden="true">♞</span>
         <div>
-          <h1>Chess AI Analyzer</h1>
+          <h1>ChessCraftix</h1>
           <p>تحلیل آفلاین شطرنج</p>
         </div>
       </div>
@@ -35,7 +35,7 @@
             <div class="topbar-brand">
               <span class="topbar-mark" aria-hidden="true">♞</span>
               <div>
-                <span class="topbar-title">Chess AI Analyzer</span>
+                <span class="topbar-title">ChessCraftix</span>
                 <span class="topbar-subtitle">تحلیل آفلاین</span>
               </div>
             </div>
@@ -202,6 +202,7 @@
           <input id="pgn-file" type="file" accept=".pgn,.txt,text/plain" hidden>
         </div>
         <div id="saved-message" class="saved-message" hidden></div>
+        <div id="saved-stats" class="saved-stats"></div>
         <div id="saved-list" class="saved-list"></div>
       </section>
 
@@ -243,6 +244,9 @@
             </label>
             <div id="board-skin-preview" class="board-skin-preview" aria-label="پیشنمایش پوستهٔ تخته"></div>
             <button id="btn-set-fen" class="sound-test-button" type="button">بارگذاری موقعیت (FEN)</button>
+            <label class="checkbox-field"><input id="setting-coordinates" type="checkbox" checked><span>مختصات خانه‌ها</span></label>
+            <label class="checkbox-field"><input id="setting-last-move" type="checkbox" checked><span>برجسته‌کردن آخرین حرکت</span></label>
+            <label class="checkbox-field"><input id="setting-piece-animations" type="checkbox" checked><span>انیمیشن حرکت مهره‌ها</span></label>
           </div>
           <div class="settings-group">
             <h3>سیستم</h3>

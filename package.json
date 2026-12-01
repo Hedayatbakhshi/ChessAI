@@ -1,5 +1,5 @@
 {
-  "name": "chess-ai-analyzer",
+  "name": "chesscraftix",
   "private": true,
   "type": "module",
   "description": "Offline chess analysis and play with a local Stockfish engine, Bun server, PWA, and Tauri app",

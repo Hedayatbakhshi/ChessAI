@@ -207,6 +207,16 @@ const settingPlayerColor = el<HTMLSelectElement>("setting-player-color");
 const settingTargetColor = el<HTMLSelectElement>("setting-target-color");
 const settingBoardSkin = el<HTMLSelectElement>("setting-board-skin");
 const boardSkinPreview = el<HTMLDivElement>("board-skin-preview");
+const settingCoordinates = document.getElementById(
+  "setting-coordinates",
+) as HTMLInputElement | null;
+const settingLastMove = document.getElementById(
+  "setting-last-move",
+) as HTMLInputElement | null;
+const settingPieceAnimations = document.getElementById(
+  "setting-piece-animations",
+) as HTMLInputElement | null;
+const savedStats = document.getElementById("saved-stats") as HTMLDivElement | null;
 const layoutSelect = document.getElementById("layout-select") as HTMLSelectElement | null;
 const settingLayoutMode = document.getElementById(
   "setting-layout-mode",
@@ -399,6 +409,44 @@ function storedBoardSkin(): BoardSkin {
 }
 let boardSkin: BoardSkin = storedBoardSkin();
 
+const COORDINATES_KEY = "chessai.showCoordinates";
+const LAST_MOVE_KEY = "chessai.highlightLastMove";
+const ANIMATIONS_KEY = "chessai.pieceAnimations";
+
+function storedFlag(key: string, fallback = true): boolean {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw === null ? fallback : raw === "1";
+  } catch {
+    return fallback;
+  }
+}
+
+let showCoordinates = storedFlag(COORDINATES_KEY);
+let highlightLastMove = storedFlag(LAST_MOVE_KEY);
+let pieceAnimations = storedFlag(ANIMATIONS_KEY);
+
+function persistFlag(key: string, value: boolean): void {
+  try {
+    localStorage.setItem(key, value ? "1" : "0");
+  } catch {
+    // Optional preference.
+  }
+}
+
+function applyBoardDisplay(): void {
+  try {
+    document.body.dataset.coordinates = showCoordinates ? "on" : "off";
+    document.body.dataset.lastMove = highlightLastMove ? "on" : "off";
+    document.body.dataset.pieceAnimations = pieceAnimations ? "on" : "off";
+  } catch {
+    // Non-DOM harness.
+  }
+  if (settingCoordinates) settingCoordinates.checked = showCoordinates;
+  if (settingLastMove) settingLastMove.checked = highlightLastMove;
+  if (settingPieceAnimations) settingPieceAnimations.checked = pieceAnimations;
+}
+
 const LAYOUT_KEY = "chessai.layoutMode";
 type LayoutMode = "standard" | "compact" | "theater";
 const LAYOUT_MODES: readonly LayoutMode[] = ["standard", "compact", "theater"];
@@ -559,18 +607,34 @@ function persistPlayEnabled(enabled: boolean): void {
   }
 }
 
+function playLevelTier(level: PlayLevel): string {
+  if (level === "max") {
+    return T(lang, "حداکثر قدرت Stockfish", "Maximum Stockfish strength");
+  }
+  if (level < 800) return T(lang, "مبتدی", "Beginner");
+  if (level < 1200) return T(lang, "نوآموز", "Novice");
+  if (level < 1600) return T(lang, "باشگاهی", "Club");
+  if (level < 2000) return T(lang, "متوسط", "Intermediate");
+  if (level < 2400) return T(lang, "پیشرفته", "Advanced");
+  return T(lang, "استاد", "Master");
+}
+
+function playLevelOption(level: PlayLevel): string {
+  if (level === "max") {
+    return `<option value="max">${playLevelTier(level)}</option>`;
+  }
+  return `<option value="${level}">${playLevelTier(level)} · ${westernDigits(level)}</option>`;
+}
+
 function fillPlayLevelSelect(select: HTMLSelectElement, value: PlayLevel): void {
-  select.innerHTML =
-    [...PLAY_LEVELS].map((level) => `<option value="${level}">${westernDigits(level)}</option>`).join("") +
-    `<option value="max">${T(lang, "حداکثر قدرت Stockfish", "Maximum Stockfish strength")}</option>`;
+  select.innerHTML = [...PLAY_LEVELS].map(playLevelOption).join("");
   select.value = String(value);
 }
 
 function fillNewGameLevelSelect(select: HTMLSelectElement): void {
   select.innerHTML =
     `<option value="current">${T(lang, "حفظ تنظیم فعلی", "Keep current setting")}</option>` +
-    [...PLAY_LEVELS].map((level) => `<option value="${level}">${westernDigits(level)}</option>`).join("") +
-    `<option value="max">${T(lang, "حداکثر قدرت Stockfish", "Maximum Stockfish strength")}</option>`;
+    [...PLAY_LEVELS].map(playLevelOption).join("");
   select.value = "current";
 }
 
@@ -1525,6 +1589,35 @@ function renderSavedList(): void {
     `${westernDigits(savedGames.length)} بازی`,
     `${westernDigits(savedGames.length)} games`,
   );
+  if (savedStats) {
+    let wins = 0;
+    let draws = 0;
+    let losses = 0;
+    for (const game of savedGames) {
+      if (!["1-0", "0-1", "1/2-1/2"].includes(game.result)) continue;
+      if (game.result === "1/2-1/2") {
+        draws += 1;
+      } else {
+        const color = game.playerColor === "b" ? "b" : "w";
+        if ((game.result === "1-0" && color === "w") || (game.result === "0-1" && color === "b")) {
+          wins += 1;
+        } else {
+          losses += 1;
+        }
+      }
+    }
+    savedStats.innerHTML = [
+      [T(lang, "بازی", "Games"), savedGames.length],
+      [T(lang, "برد", "Wins"), wins],
+      [T(lang, "تساوی", "Draws"), draws],
+      [T(lang, "باخت", "Losses"), losses],
+    ]
+      .map(
+        ([label, value]) =>
+          `<div class="saved-stat"><span>${label}</span><strong>${westernDigits(value)}</strong></div>`,
+      )
+      .join("");
+  }
   if (savedGames.length === 0) {
     savedList.innerHTML = `<div class="saved-empty">${T(lang, "هنوز بازی‌ای ذخیره نشده است.", "No games saved yet.")}</div>`;
     return;
@@ -2484,10 +2577,15 @@ async function startPlaySearch(autoApply: boolean): Promise<void> {
   renderPlayAll();
   try {
     const snapshot = playGame.snapshot();
+    const view = clockView(clock, Date.now());
+    const remaining = snapshot.turn === "w" ? view.whiteMs : view.blackMs;
+    // Spend less time when the clock is short; cap long searches on a phone.
+    const safetyMs = Math.max(500, Math.min(10_000, Math.round(remaining / 25)));
     const response = await api.playStart({
       fen: snapshot.startFen,
       moves: playGame.getHistory().map((move) => move.uci),
       level: playLevelForTurn(),
+      safetyMs,
     });
     const data = (await response.json()) as { ok: boolean; error?: string };
     if (seq !== playSeq) return;
@@ -3342,6 +3440,21 @@ btnPlayStop.addEventListener("click", () => {
     if (playEnabled) renderPlayAll();
   }).catch(() => undefined);
 });
+settingCoordinates?.addEventListener("change", () => {
+  showCoordinates = Boolean(settingCoordinates.checked);
+  persistFlag(COORDINATES_KEY, showCoordinates);
+  applyBoardDisplay();
+});
+settingLastMove?.addEventListener("change", () => {
+  highlightLastMove = Boolean(settingLastMove.checked);
+  persistFlag(LAST_MOVE_KEY, highlightLastMove);
+  applyBoardDisplay();
+});
+settingPieceAnimations?.addEventListener("change", () => {
+  pieceAnimations = Boolean(settingPieceAnimations.checked);
+  persistFlag(ANIMATIONS_KEY, pieceAnimations);
+  applyBoardDisplay();
+});
 settingBoardSkin.addEventListener("change", () => {
   const value = settingBoardSkin.value;
   boardSkin = BOARD_SKINS.includes(value as BoardSkin) ? (value as BoardSkin) : "classic";
@@ -3907,6 +4020,7 @@ restoreSessionSnapshot();
 
 updateTimeControlUi();
 applyBoardSkin();
+applyBoardDisplay();
 applyLayoutMode(layoutMode, false);
 gameAnalysisModeSelect.value = gameAnalysisMode;
 applyStaticLanguage(lang);

@@ -16,7 +16,7 @@ async function installedPackageVersion(): Promise<string> {
   }
 }
 
-console.log("=== ChessAI environment check ===");
+console.log("=== ChessCraftix environment check ===");
 console.log(`platform      : ${process.platform} / ${process.arch}`);
 console.log(`bun           : ${Bun.version}`);
 console.log(`home          : ${process.env.HOME ?? "(unset)"}`);

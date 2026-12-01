@@ -1,11 +1,11 @@
 /*
- * Local-only service worker for Chess AI Analyzer (phase 5).
+ * Local-only service worker for ChessCraftix (phase 5).
  * Static assets use network-first with an offline cache fallback, so a fresh
  * bundle is served immediately while the UI still works without a connection.
  * /api/* is never cached: Stockfish stays local and live through the Bun server.
  */
 // Cache name is a cache-busting token, intentionally independent of package.json.
-const CACHE = "chessai-v0.5.14";
+const CACHE = "chessai-v0.5.15";
 const SHELL = [
   "/",
   "/index.html",

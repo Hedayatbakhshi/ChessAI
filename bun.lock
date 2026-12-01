@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "chess-ai-analyzer",
+      "name": "chesscraftix",
       "dependencies": {
         "chess.js": "1.4.0",
         "preact": "10.29.8",

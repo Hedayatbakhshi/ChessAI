@@ -5616,7 +5616,7 @@
     const original = game2.getHeaders();
     const date = clean(overrides.date) || original.Date || todayAsPgnDate();
     const fields = {
-      Event: clean(overrides.event) || original.Event || "ChessAI",
+      Event: clean(overrides.event) || original.Event || "ChessCraftix",
       Site: clean(overrides.site) || original.Site || "Offline",
       Date: date === "????.??.??" ? todayAsPgnDate() : date,
       White: clean(overrides.white) || original.White || "?",
@@ -6160,6 +6160,7 @@
       return { ...this.status };
     }
     async start(input) {
+      var _a;
       if (!isPlayLevel(input.level)) {
         return { ok: false, error: "\u0633\u0637\u062D \u0642\u062F\u0631\u062A \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A." };
       }
@@ -6192,15 +6193,15 @@
         positionCommand: position.command,
         fen: position.currentFen,
         multipv,
-        safetyMs: this.safetyMs,
+        safetyMs: (_a = input.safetyMs) != null ? _a : this.safetyMs,
         onCompleteBatch: (batch) => {
           if (this.jobId !== jobId || this.cancelled) return false;
           this.status = { ...this.status, processed: this.status.processed + 1 };
           const top = [...batch].sort(
             (a2, b2) => this.scoreNumber(b2, position.sideToMove) - this.scoreNumber(a2, position.sideToMove) || b2.depth - a2.depth
           ).slice(0, 3).map((item) => {
-            var _a;
-            return (_a = item.pv[0]) != null ? _a : "";
+            var _a2;
+            return (_a2 = item.pv[0]) != null ? _a2 : "";
           });
           if (top.length === 3 && top.every((uci, index) => uci === this.lastTop[index])) {
             this.stableStreak++;
@@ -7201,6 +7202,13 @@
       "\u062A\u0648\u0631\u0646\u0645\u0646\u062A (\u0633\u06CC\u0627\u0647 \u0648 \u06A9\u0631\u0645)": "Tournament (black & cream)",
       "\u0627\u0642\u06CC\u0627\u0646\u0648\u0633 (\u0622\u0628\u06CC \u0648 \u06A9\u0631\u0645)": "Ocean (blue & cream)",
       "\u0633\u06CC\u0633\u062A\u0645": "System",
+      "\u0645\u062E\u062A\u0635\u0627\u062A \u062E\u0627\u0646\u0647\u200C\u0647\u0627": "Board coordinates",
+      "\u0628\u0631\u062C\u0633\u062A\u0647\u200C\u06A9\u0631\u062F\u0646 \u0622\u062E\u0631\u06CC\u0646 \u062D\u0631\u06A9\u062A": "Highlight last move",
+      "\u0627\u0646\u06CC\u0645\u06CC\u0634\u0646 \u062D\u0631\u06A9\u062A \u0645\u0647\u0631\u0647\u200C\u0647\u0627": "Piece animations",
+      "\u0628\u0631\u062F": "Wins",
+      "\u0628\u0627\u062E\u062A": "Losses",
+      "\u062A\u0633\u0627\u0648\u06CC": "Draws",
+      "\u0628\u0627\u0632\u06CC": "Games",
       "\u0631\u0648\u0634\u0646 \u0645\u0627\u0646\u062F\u0646 \u0635\u0641\u062D\u0647 \u0647\u0646\u06AF\u0627\u0645 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC": "Keep the screen awake during game analysis",
       "\u0635\u062F\u0627\u06CC \u062D\u0631\u06A9\u062A \u0645\u0647\u0631\u0647\u200C\u0647\u0627": "Piece move sounds",
       "\u0622\u0632\u0645\u0627\u06CC\u0634 \u0635\u062F\u0627": "Test sound",
@@ -8337,6 +8345,16 @@
   var settingTargetColor = el("setting-target-color");
   var settingBoardSkin = el("setting-board-skin");
   var boardSkinPreview = el("board-skin-preview");
+  var settingCoordinates = document.getElementById(
+    "setting-coordinates"
+  );
+  var settingLastMove = document.getElementById(
+    "setting-last-move"
+  );
+  var settingPieceAnimations = document.getElementById(
+    "setting-piece-animations"
+  );
+  var savedStats = document.getElementById("saved-stats");
   var layoutSelect = document.getElementById("layout-select");
   var settingLayoutMode = document.getElementById(
     "setting-layout-mode"
@@ -8497,6 +8515,37 @@
     }
   }
   var boardSkin = storedBoardSkin();
+  var COORDINATES_KEY = "chessai.showCoordinates";
+  var LAST_MOVE_KEY = "chessai.highlightLastMove";
+  var ANIMATIONS_KEY = "chessai.pieceAnimations";
+  function storedFlag(key, fallback = true) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw === null ? fallback : raw === "1";
+    } catch (e2) {
+      return fallback;
+    }
+  }
+  var showCoordinates = storedFlag(COORDINATES_KEY);
+  var highlightLastMove = storedFlag(LAST_MOVE_KEY);
+  var pieceAnimations = storedFlag(ANIMATIONS_KEY);
+  function persistFlag(key, value) {
+    try {
+      localStorage.setItem(key, value ? "1" : "0");
+    } catch (e2) {
+    }
+  }
+  function applyBoardDisplay() {
+    try {
+      document.body.dataset.coordinates = showCoordinates ? "on" : "off";
+      document.body.dataset.lastMove = highlightLastMove ? "on" : "off";
+      document.body.dataset.pieceAnimations = pieceAnimations ? "on" : "off";
+    } catch (e2) {
+    }
+    if (settingCoordinates) settingCoordinates.checked = showCoordinates;
+    if (settingLastMove) settingLastMove.checked = highlightLastMove;
+    if (settingPieceAnimations) settingPieceAnimations.checked = pieceAnimations;
+  }
   var LAYOUT_KEY = "chessai.layoutMode";
   var LAYOUT_MODES = ["standard", "compact", "theater"];
   function storedLayoutMode() {
@@ -8613,12 +8662,29 @@
     } catch (e2) {
     }
   }
+  function playLevelTier(level) {
+    if (level === "max") {
+      return T2(lang, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u0642\u062F\u0631\u062A Stockfish", "Maximum Stockfish strength");
+    }
+    if (level < 800) return T2(lang, "\u0645\u0628\u062A\u062F\u06CC", "Beginner");
+    if (level < 1200) return T2(lang, "\u0646\u0648\u0622\u0645\u0648\u0632", "Novice");
+    if (level < 1600) return T2(lang, "\u0628\u0627\u0634\u06AF\u0627\u0647\u06CC", "Club");
+    if (level < 2e3) return T2(lang, "\u0645\u062A\u0648\u0633\u0637", "Intermediate");
+    if (level < 2400) return T2(lang, "\u067E\u06CC\u0634\u0631\u0641\u062A\u0647", "Advanced");
+    return T2(lang, "\u0627\u0633\u062A\u0627\u062F", "Master");
+  }
+  function playLevelOption(level) {
+    if (level === "max") {
+      return '<option value="max">'.concat(playLevelTier(level), "</option>");
+    }
+    return '<option value="'.concat(level, '">').concat(playLevelTier(level), " \xB7 ").concat(westernDigits(level), "</option>");
+  }
   function fillPlayLevelSelect(select, value) {
-    select.innerHTML = [...PLAY_LEVELS].map((level) => '<option value="'.concat(level, '">').concat(westernDigits(level), "</option>")).join("") + '<option value="max">'.concat(T2(lang, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u0642\u062F\u0631\u062A Stockfish", "Maximum Stockfish strength"), "</option>");
+    select.innerHTML = [...PLAY_LEVELS].map(playLevelOption).join("");
     select.value = String(value);
   }
   function fillNewGameLevelSelect(select) {
-    select.innerHTML = '<option value="current">'.concat(T2(lang, "\u062D\u0641\u0638 \u062A\u0646\u0638\u06CC\u0645 \u0641\u0639\u0644\u06CC", "Keep current setting"), "</option>") + [...PLAY_LEVELS].map((level) => '<option value="'.concat(level, '">').concat(westernDigits(level), "</option>")).join("") + '<option value="max">'.concat(T2(lang, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u0642\u062F\u0631\u062A Stockfish", "Maximum Stockfish strength"), "</option>");
+    select.innerHTML = '<option value="current">'.concat(T2(lang, "\u062D\u0641\u0638 \u062A\u0646\u0638\u06CC\u0645 \u0641\u0639\u0644\u06CC", "Keep current setting"), "</option>") + [...PLAY_LEVELS].map(playLevelOption).join("");
     select.value = "current";
   }
   function applyNewGameStrengths(humanColor) {
@@ -9363,6 +9429,32 @@
       "".concat(westernDigits(savedGames.length), " \u0628\u0627\u0632\u06CC"),
       "".concat(westernDigits(savedGames.length), " games")
     );
+    if (savedStats) {
+      let wins = 0;
+      let draws = 0;
+      let losses = 0;
+      for (const game2 of savedGames) {
+        if (!["1-0", "0-1", "1/2-1/2"].includes(game2.result)) continue;
+        if (game2.result === "1/2-1/2") {
+          draws += 1;
+        } else {
+          const color = game2.playerColor === "b" ? "b" : "w";
+          if (game2.result === "1-0" && color === "w" || game2.result === "0-1" && color === "b") {
+            wins += 1;
+          } else {
+            losses += 1;
+          }
+        }
+      }
+      savedStats.innerHTML = [
+        [T2(lang, "\u0628\u0627\u0632\u06CC", "Games"), savedGames.length],
+        [T2(lang, "\u0628\u0631\u062F", "Wins"), wins],
+        [T2(lang, "\u062A\u0633\u0627\u0648\u06CC", "Draws"), draws],
+        [T2(lang, "\u0628\u0627\u062E\u062A", "Losses"), losses]
+      ].map(
+        ([label, value]) => '<div class="saved-stat"><span>'.concat(label, "</span><strong>").concat(westernDigits(value), "</strong></div>")
+      ).join("");
+    }
     if (savedGames.length === 0) {
       savedList.innerHTML = '<div class="saved-empty">'.concat(T2(lang, "\u0647\u0646\u0648\u0632 \u0628\u0627\u0632\u06CC\u200C\u0627\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0646\u0634\u062F\u0647 \u0627\u0633\u062A.", "No games saved yet."), "</div>");
       return;
@@ -10165,10 +10257,14 @@
     renderPlayAll();
     try {
       const snapshot = playGame.snapshot();
+      const view = clockView(clock, Date.now());
+      const remaining = snapshot.turn === "w" ? view.whiteMs : view.blackMs;
+      const safetyMs = Math.max(500, Math.min(1e4, Math.round(remaining / 25)));
       const response = await api.playStart({
         fen: snapshot.startFen,
         moves: playGame.getHistory().map((move) => move.uci),
-        level: playLevelForTurn()
+        level: playLevelForTurn(),
+        safetyMs
       });
       const data = await response.json();
       if (seq !== playSeq) return;
@@ -10880,6 +10976,21 @@
       if (playEnabled) renderPlayAll();
     }).catch(() => void 0);
   });
+  settingCoordinates == null ? void 0 : settingCoordinates.addEventListener("change", () => {
+    showCoordinates = Boolean(settingCoordinates.checked);
+    persistFlag(COORDINATES_KEY, showCoordinates);
+    applyBoardDisplay();
+  });
+  settingLastMove == null ? void 0 : settingLastMove.addEventListener("change", () => {
+    highlightLastMove = Boolean(settingLastMove.checked);
+    persistFlag(LAST_MOVE_KEY, highlightLastMove);
+    applyBoardDisplay();
+  });
+  settingPieceAnimations == null ? void 0 : settingPieceAnimations.addEventListener("change", () => {
+    pieceAnimations = Boolean(settingPieceAnimations.checked);
+    persistFlag(ANIMATIONS_KEY, pieceAnimations);
+    applyBoardDisplay();
+  });
   settingBoardSkin.addEventListener("change", () => {
     const value = settingBoardSkin.value;
     boardSkin = BOARD_SKINS.includes(value) ? value : "classic";
@@ -11390,6 +11501,7 @@
   restoreSessionSnapshot();
   updateTimeControlUi();
   applyBoardSkin();
+  applyBoardDisplay();
   applyLayoutMode(layoutMode, false);
   gameAnalysisModeSelect.value = gameAnalysisMode;
   applyStaticLanguage(lang);

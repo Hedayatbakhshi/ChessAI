@@ -1,6 +1,6 @@
 {
-  "name": "Chess AI Analyzer",
-  "short_name": "ChessAI",
+  "name": "ChessCraftix",
+  "short_name": "ChessCraftix",
   "description": "تحلیلگر آفلاین شطرنج با Stockfish محلی؛ قابل نصب از Chrome.",
   "lang": "en",
   "dir": "ltr",

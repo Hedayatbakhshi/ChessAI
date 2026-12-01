@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="../docs/images/Chess%20Analyzer%20AI%20-%20Offline.png" alt="Chess AI Analyzer" width="180">
+  <img src="../docs/images/Chess%20Analyzer%20AI%20-%20Offline.png" alt="ChessCraftix" width="180">
 </p>
 
-# Chess AI Analyzer
+# ChessCraftix
 
 **تحلیل و بازی شطرنج آفلاین با موتور واقعی Stockfish.**
 

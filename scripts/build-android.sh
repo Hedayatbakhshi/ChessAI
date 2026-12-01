@@ -98,5 +98,5 @@ if [[ -z "$APK" ]]; then
   exit 1
 fi
 mkdir -p "$ROOT/dist"
-cp "$APK" "$ROOT/dist/ChessAIAnalyzer-android-debug.apk"
-echo "APK: $ROOT/dist/ChessAIAnalyzer-android-debug.apk"
+cp "$APK" "$ROOT/dist/ChessCraftix-android-debug.apk"
+echo "APK: $ROOT/dist/ChessCraftix-android-debug.apk"

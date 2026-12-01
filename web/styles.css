@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Chess AI Analyzer — visual system
+   ChessCraftix — visual system
    Dark walnut + warm brass. Everything is local: no fonts, images or CDNs.
    ========================================================================== */
 
@@ -2838,3 +2838,36 @@ body[data-layout="theater"] .board-column:not(.play-view) #player-black {
   color: var(--red);
 }
 .eval-dot { fill: var(--accent-strong); opacity: .9; }
+
+/* Board & pieces display toggles */
+body[data-coordinates="off"] .coord { display: none; }
+body[data-last-move="off"] .square.last-move::before { display: none; }
+body[data-piece-animations="off"] .square img.piece-slide { animation: none; }
+body[data-piece-animations="off"] .board-capture-ghost { display: none; }
+
+/* Local saved-game statistics */
+.saved-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px 10px 7px;
+}
+.saved-stat {
+  padding: 6px 4px;
+  text-align: center;
+  background: rgba(255, 255, 255, .03);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.saved-stat span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted-2);
+}
+.saved-stat strong {
+  display: block;
+  margin-top: 1px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}

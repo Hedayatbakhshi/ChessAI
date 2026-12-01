@@ -89,7 +89,7 @@ export function payloadFromGame(
   const original = game.getHeaders();
   const date = clean(overrides.date) || original.Date || todayAsPgnDate();
   const fields = {
-    Event: clean(overrides.event) || original.Event || "ChessAI",
+    Event: clean(overrides.event) || original.Event || "ChessCraftix",
     Site: clean(overrides.site) || original.Site || "Offline",
     Date: date === "????.??.??" ? todayAsPgnDate() : date,
     White: clean(overrides.white) || original.White || "?",
