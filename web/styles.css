@@ -2658,3 +2658,103 @@ body[data-skin="ocean"] .preview-square.dark { background: #3f6f9e; }
   .side-tab { font-size: 11px; }
   .player-time { min-width: 66px; padding: 6px 8px; }
 }
+
+/* --------------------------------------------------------------------------
+   Layout modes: standard, compact, theater
+   -------------------------------------------------------------------------- */
+
+.layout-select {
+  flex: none;
+  height: 38px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.layout-select:hover { color: var(--text); border-color: var(--line-strong); }
+
+.focus-exit {
+  display: none;
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  z-index: 120;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  background: rgba(12, 15, 26, .86);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(8px);
+}
+body[data-layout="theater"] .focus-exit { display: inline-flex; }
+.focus-exit:hover { color: var(--text); border-color: rgba(167, 139, 250, .45); }
+
+/* Compact: no navigation rail and no side panel, more room for the board. */
+body[data-layout="compact"] .app-shell,
+body[data-layout="compact"] .layout { grid-template-columns: minmax(0, 1fr); }
+body[data-layout="compact"] .app-sidebar,
+body[data-layout="compact"] .side-column,
+body[data-layout="compact"] .status { display: none; }
+/* Compact still has to fit the window height, including on tablets where the
+   single-column layout would otherwise let the square board overflow. */
+body[data-layout="compact"] .board-column {
+  max-width: 100%;
+  max-width: min(calc(100vh - 250px), 100%);
+}
+body[data-layout="compact"] .board-column.play-view {
+  max-width: 100%;
+  max-width: min(calc(100vh - 334px), 100%);
+}
+@media (min-width: 961px) {
+  body[data-layout="compact"] .app-main { max-width: none; }
+}
+
+/* Theater: board + player clocks only, with a floating way back out. */
+body[data-layout="theater"] .app-sidebar,
+body[data-layout="theater"] .topbar,
+body[data-layout="theater"] .side-column,
+body[data-layout="theater"] .toolbar,
+body[data-layout="theater"] .status,
+body[data-layout="theater"] .review-bar { display: none !important; }
+body[data-layout="theater"] .app-shell {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+body[data-layout="theater"] { padding: 0; }
+body[data-layout="theater"] .app-main {
+  max-width: none;
+  min-height: 100vh;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+body[data-layout="theater"] .layout { display: block; width: 100%; }
+body[data-layout="theater"] .board-column,
+body[data-layout="theater"] .board-column.play-view {
+  width: 100%;
+  max-width: calc(100vh - 160px);
+  max-width: min(calc(100vh - 160px), calc(100vw - 24px), 1000px);
+  margin-inline: auto;
+}
+body[data-layout="theater"] .board-column > * + * { margin-top: 6px; }
+body[data-layout="theater"] .board-column:not(.play-view) #player-black {
+  display: flex;
+}
+
+@media (max-width: 640px) {
+  .layout-select { height: 40px; max-width: 88px; padding: 0 6px; font-size: 11px; }
+}
+@media (max-width: 480px) {
+  .layout-select { max-width: 76px; }
+  .focus-exit { padding: 7px 10px; font-size: 11px; }
+}

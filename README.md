@@ -33,6 +33,9 @@ browser or in an Android WebView.
 - **Reload-safe session.** The active position, move cursor, clock and
   analysis/play/review mode are restored after a reload; a running clock
   continues from its stored deadline.
+- **Focus layouts.** Standard, compact and theater modes: compact removes the
+  rail and side panel, while theater keeps only the board, both clocks and a
+  floating exit (`F` toggles, `Escape` leaves).
 - **Made for small screens.** RTL Persian and LTR English UI, five board
   themes (classic, walnut, tournament, ocean, legacy), 12 locally generated SVG
   pieces, tabbed workspace, touch/drag input, and an installable offline PWA.

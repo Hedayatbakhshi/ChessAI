@@ -41,6 +41,11 @@
             </div>
           </div>
           <div class="topbar-tools">
+            <select id="layout-select" class="layout-select" aria-label="حالت نمایش" title="حالت نمایش">
+              <option value="standard">استاندارد</option>
+              <option value="compact">فشرده</option>
+              <option value="theater">تئاتر</option>
+            </select>
             <button id="btn-save-board" class="topbar-action" type="button" title="ذخیره بازی فعلی" aria-label="ذخیره بازی فعلی">
               <span class="save-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></svg></span>
               <span class="topbar-action-label">ذخیره</span>
@@ -204,8 +209,15 @@
           <span class="panel-sub">جهت صفحه</span>
         </div>
         <div class="settings-body">
-          <div class="settings-group">
+            <div class="settings-group">
             <h3>نمایش تخته</h3>
+            <label class="field"><span>حالت نمایش</span>
+              <select id="setting-layout-mode">
+                <option value="standard">استاندارد</option>
+                <option value="compact">فشرده</option>
+                <option value="theater">تئاتر (تمرکز)</option>
+              </select>
+            </label>
             <label class="field"><span>رنگ بازیکن (مهره پایین صفحه)</span>
               <select id="setting-player-color">
                 <option value="w">سفید در پایین</option>
@@ -266,6 +278,8 @@
       </main>
     </div>
   </div>
+
+  <button id="btn-exit-focus" class="focus-exit" type="button" title="خروج از حالت تمرکز" aria-label="خروج از حالت تمرکز">⤡ <span>خروج از تمرکز</span></button>
 
   <div id="new-game-modal" class="modal" hidden>
     <div class="modal-card wide">

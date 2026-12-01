@@ -197,6 +197,11 @@ const settingPlayerColor = el<HTMLSelectElement>("setting-player-color");
 const settingTargetColor = el<HTMLSelectElement>("setting-target-color");
 const settingBoardSkin = el<HTMLSelectElement>("setting-board-skin");
 const boardSkinPreview = el<HTMLDivElement>("board-skin-preview");
+const layoutSelect = document.getElementById("layout-select") as HTMLSelectElement | null;
+const settingLayoutMode = document.getElementById(
+  "setting-layout-mode",
+) as HTMLSelectElement | null;
+const btnExitFocus = document.getElementById("btn-exit-focus") as HTMLButtonElement | null;
 const targetFocusBadge = el<HTMLDivElement>("target-focus-badge");
 const newGameTime = el<HTMLSelectElement>("new-game-time");
 const newGameCustom = el<HTMLInputElement>("new-game-custom");
@@ -377,6 +382,46 @@ function storedBoardSkin(): BoardSkin {
   }
 }
 let boardSkin: BoardSkin = storedBoardSkin();
+
+const LAYOUT_KEY = "chessai.layoutMode";
+type LayoutMode = "standard" | "compact" | "theater";
+const LAYOUT_MODES: readonly LayoutMode[] = ["standard", "compact", "theater"];
+
+function storedLayoutMode(): LayoutMode {
+  try {
+    const raw = localStorage.getItem(LAYOUT_KEY);
+    return LAYOUT_MODES.includes(raw as LayoutMode) ? (raw as LayoutMode) : "standard";
+  } catch {
+    return "standard";
+  }
+}
+
+let layoutMode: LayoutMode = storedLayoutMode();
+/** Mode restored by the floating exit button / Escape. */
+let layoutBeforeTheater: Exclude<LayoutMode, "theater"> =
+  layoutMode === "compact" ? "compact" : "standard";
+
+function applyLayoutMode(mode: LayoutMode, persist = true): void {
+  if (mode === "theater" && layoutMode !== "theater") {
+    layoutBeforeTheater = layoutMode === "compact" ? "compact" : "standard";
+  }
+  if (mode !== "theater") layoutBeforeTheater = mode;
+  layoutMode = mode;
+  try {
+    document.body.dataset.layout = mode;
+  } catch {
+    // Non-DOM harness.
+  }
+  if (layoutSelect) layoutSelect.value = mode;
+  if (settingLayoutMode) settingLayoutMode.value = mode;
+  if (persist) {
+    try {
+      localStorage.setItem(LAYOUT_KEY, mode);
+    } catch {
+      // Optional preference; the in-memory mode still works.
+    }
+  }
+}
 
 function pieceSrc(color: Side, type: string): string {
   // The colour-only themes reuse the classic Staunton pieces.
@@ -2966,7 +3011,29 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") setMenuOpen(false);
+  if (event.key === "Escape") {
+    setMenuOpen(false);
+    if (
+      layoutMode === "theater" &&
+      !document.querySelector(".modal:not([hidden])")
+    ) {
+      applyLayoutMode(layoutBeforeTheater);
+    }
+    return;
+  }
+  if (event.key.toLowerCase() !== "f") return;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const target = event.target as Element | null;
+  if (
+    target &&
+    typeof target.closest === "function" &&
+    target.closest("input, textarea, select, [contenteditable='true']")
+  ) {
+    return;
+  }
+  if (document.querySelector(".modal:not([hidden])")) return;
+  event.preventDefault();
+  applyLayoutMode(layoutMode === "theater" ? layoutBeforeTheater : "theater");
 });
 
 langSwitch.addEventListener("click", (event) => {
@@ -3075,6 +3142,20 @@ settingBoardSkin.addEventListener("change", () => {
   }
   applyBoardSkin();
   renderAll();
+});
+const changeLayout = (value: string): void => {
+  if (LAYOUT_MODES.includes(value as LayoutMode)) {
+    applyLayoutMode(value as LayoutMode);
+  }
+};
+settingLayoutMode?.addEventListener("change", () => {
+  changeLayout(settingLayoutMode.value);
+});
+layoutSelect?.addEventListener("change", () => {
+  changeLayout(layoutSelect.value);
+});
+btnExitFocus?.addEventListener("click", () => {
+  applyLayoutMode(layoutBeforeTheater);
 });
 settingTargetColor.addEventListener("change", () => {
   const color: Side = settingTargetColor.value === "b" ? "b" : "w";
@@ -3515,6 +3596,7 @@ restoreSessionSnapshot();
 
 updateTimeControlUi();
 applyBoardSkin();
+applyLayoutMode(layoutMode, false);
 gameAnalysisModeSelect.value = gameAnalysisMode;
 applyStaticLanguage(lang);
 syncDefaultNames();

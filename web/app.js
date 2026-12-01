@@ -7086,6 +7086,12 @@
       "\u0648\u0627\u0631\u062F \u06A9\u0631\u062F\u0646 PGN": "Import PGN",
       "\u062C\u0647\u062A \u0635\u0641\u062D\u0647": "Board orientation",
       "\u0646\u0645\u0627\u06CC\u0634 \u062A\u062E\u062A\u0647": "Board display",
+      "\u062D\u0627\u0644\u062A \u0646\u0645\u0627\u06CC\u0634": "Layout",
+      "\u0627\u0633\u062A\u0627\u0646\u062F\u0627\u0631\u062F": "Standard",
+      "\u0641\u0634\u0631\u062F\u0647": "Compact",
+      "\u062A\u0626\u0627\u062A\u0631 (\u062A\u0645\u0631\u06A9\u0632)": "Theater (focus)",
+      "\u062A\u0626\u0627\u062A\u0631": "Theater",
+      "\u062E\u0631\u0648\u062C \u0627\u0632 \u062A\u0645\u0631\u06A9\u0632": "Exit focus",
       "\u0631\u0646\u06AF \u0628\u0627\u0632\u06CC\u06A9\u0646 (\u0645\u0647\u0631\u0647 \u067E\u0627\u06CC\u06CC\u0646 \u0635\u0641\u062D\u0647)": "Player color (side at the bottom)",
       "\u0633\u0641\u06CC\u062F \u062F\u0631 \u067E\u0627\u06CC\u06CC\u0646": "White at the bottom",
       "\u0633\u06CC\u0627\u0647 \u062F\u0631 \u067E\u0627\u06CC\u06CC\u0646": "Black at the bottom",
@@ -7156,6 +7162,8 @@
       "\u0645\u0646\u0648": "Menu",
       "\u0645\u0646\u0648\u06CC \u0627\u0635\u0644\u06CC": "Main menu",
       "\u062A\u0646\u0638\u06CC\u0645\u0627\u062A": "Settings",
+      "\u062D\u0627\u0644\u062A \u0646\u0645\u0627\u06CC\u0634": "Layout",
+      "\u062E\u0631\u0648\u062C \u0627\u0632 \u062D\u0627\u0644\u062A \u062A\u0645\u0631\u06A9\u0632": "Exit focus mode",
       "\u0630\u062E\u06CC\u0631\u0647 \u0628\u0627\u0632\u06CC \u0641\u0639\u0644\u06CC": "Save current game",
       "\u0627\u0648\u0644\u06CC\u0646 \u062D\u0631\u06A9\u062A": "First move",
       "\u062D\u0631\u06A9\u062A \u0642\u0628\u0644\u06CC": "Previous move",
@@ -8185,6 +8193,11 @@
   var settingTargetColor = el("setting-target-color");
   var settingBoardSkin = el("setting-board-skin");
   var boardSkinPreview = el("board-skin-preview");
+  var layoutSelect = document.getElementById("layout-select");
+  var settingLayoutMode = document.getElementById(
+    "setting-layout-mode"
+  );
+  var btnExitFocus = document.getElementById("btn-exit-focus");
   var targetFocusBadge = el("target-focus-badge");
   var newGameTime = el("new-game-time");
   var newGameCustom = el("new-game-custom");
@@ -8334,6 +8347,37 @@
     }
   }
   var boardSkin = storedBoardSkin();
+  var LAYOUT_KEY = "chessai.layoutMode";
+  var LAYOUT_MODES = ["standard", "compact", "theater"];
+  function storedLayoutMode() {
+    try {
+      const raw = localStorage.getItem(LAYOUT_KEY);
+      return LAYOUT_MODES.includes(raw) ? raw : "standard";
+    } catch (e2) {
+      return "standard";
+    }
+  }
+  var layoutMode = storedLayoutMode();
+  var layoutBeforeTheater = layoutMode === "compact" ? "compact" : "standard";
+  function applyLayoutMode(mode, persist = true) {
+    if (mode === "theater" && layoutMode !== "theater") {
+      layoutBeforeTheater = layoutMode === "compact" ? "compact" : "standard";
+    }
+    if (mode !== "theater") layoutBeforeTheater = mode;
+    layoutMode = mode;
+    try {
+      document.body.dataset.layout = mode;
+    } catch (e2) {
+    }
+    if (layoutSelect) layoutSelect.value = mode;
+    if (settingLayoutMode) settingLayoutMode.value = mode;
+    if (persist) {
+      try {
+        localStorage.setItem(LAYOUT_KEY, mode);
+      } catch (e2) {
+      }
+    }
+  }
   function pieceSrc(color, type) {
     const folder = boardSkin === "legacy" ? "pieces" : boardSkin === "tournament" || boardSkin === "ocean" ? "skins/classic" : "skins/".concat(boardSkin);
     return "/assets/".concat(folder, "/").concat(color).concat(type, ".svg");
@@ -10429,7 +10473,22 @@
     if (!event.target.closest(".topbar")) setMenuOpen(false);
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") setMenuOpen(false);
+    if (event.key === "Escape") {
+      setMenuOpen(false);
+      if (layoutMode === "theater" && !document.querySelector(".modal:not([hidden])")) {
+        applyLayoutMode(layoutBeforeTheater);
+      }
+      return;
+    }
+    if (event.key.toLowerCase() !== "f") return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const target = event.target;
+    if (target && typeof target.closest === "function" && target.closest("input, textarea, select, [contenteditable='true']")) {
+      return;
+    }
+    if (document.querySelector(".modal:not([hidden])")) return;
+    event.preventDefault();
+    applyLayoutMode(layoutMode === "theater" ? layoutBeforeTheater : "theater");
   });
   langSwitch.addEventListener("click", (event) => {
     const button = event.target.closest("[data-lang]");
@@ -10531,6 +10590,20 @@
     }
     applyBoardSkin();
     renderAll();
+  });
+  var changeLayout = (value) => {
+    if (LAYOUT_MODES.includes(value)) {
+      applyLayoutMode(value);
+    }
+  };
+  settingLayoutMode == null ? void 0 : settingLayoutMode.addEventListener("change", () => {
+    changeLayout(settingLayoutMode.value);
+  });
+  layoutSelect == null ? void 0 : layoutSelect.addEventListener("change", () => {
+    changeLayout(layoutSelect.value);
+  });
+  btnExitFocus == null ? void 0 : btnExitFocus.addEventListener("click", () => {
+    applyLayoutMode(layoutBeforeTheater);
   });
   settingTargetColor.addEventListener("change", () => {
     const color = settingTargetColor.value === "b" ? "b" : "w";
@@ -10929,6 +11002,7 @@
   restoreSessionSnapshot();
   updateTimeControlUi();
   applyBoardSkin();
+  applyLayoutMode(layoutMode, false);
   gameAnalysisModeSelect.value = gameAnalysisMode;
   applyStaticLanguage(lang);
   syncDefaultNames();
