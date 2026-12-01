@@ -28,7 +28,7 @@ test("FEN setup validates and loads a position into analysis", () => {
 
 test("dragged pieces stay inside the board and never use a native image drag", () => {
   expect(app).toContain("const boardRect = boardEl.getBoundingClientRect()");
-  expect(app).toContain("Math.min(boardRect.right - halfW, event.clientX)");
+  expect(app).toContain("Math.min(boardRect.right - marginW, event.clientX)");
   expect(app).toContain('boardEl.addEventListener("dragstart"');
   expect(app).toContain("if (event.detail > 1) return;");
   expect(board).toContain("draggable={false}");

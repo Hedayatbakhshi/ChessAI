@@ -2837,3 +2837,4 @@ body[data-layout="theater"] .board-column:not(.play-view) #player-black {
   font-size: 12px;
   color: var(--red);
 }
+.eval-dot { fill: var(--accent-strong); opacity: .9; }

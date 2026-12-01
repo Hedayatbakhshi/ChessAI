@@ -9188,7 +9188,9 @@
         const step = 100 / result.moves.length;
         const cursor = (_b = graph.points.find((point) => point.ply === snapshot.cursor)) != null ? _b : graph.points[0];
         const finalScore = result.moves[result.moves.length - 1].afterWhite;
-        gameAnalysisGraph.innerHTML = '\n        <div class="eval-graph-head">\n          <span>'.concat(T2(lang, "\u0646\u0645\u0648\u062F\u0627\u0631 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC", "Evaluation graph"), '</span>\n          <strong dir="ltr">').concat(whiteScoreText(finalScore), '</strong>\n        </div>\n        <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img"\n          aria-label="').concat(T2(lang, "\u0646\u0645\u0648\u062F\u0627\u0631 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0628\u0627\u0632\u06CC", "Game evaluation graph"), '">\n          <line class="eval-zero" x1="0" y1="50" x2="100" y2="50"/>\n          <path class="eval-area" d="').concat(graph.area, '"/>\n          <polyline class="eval-line" points="').concat(graph.polyline, '"/>\n          <line class="eval-cursor" x1="').concat(cursor.x, '" y1="0" x2="').concat(cursor.x, '" y2="100"/>\n          ').concat(graph.points.slice(1).map((point) => {
+        gameAnalysisGraph.innerHTML = '\n        <div class="eval-graph-head">\n          <span>'.concat(T2(lang, "\u0646\u0645\u0648\u062F\u0627\u0631 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC", "Evaluation graph"), '</span>\n          <strong dir="ltr">').concat(whiteScoreText(finalScore), '</strong>\n        </div>\n        <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img"\n          aria-label="').concat(T2(lang, "\u0646\u0645\u0648\u062F\u0627\u0631 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0628\u0627\u0632\u06CC", "Game evaluation graph"), '">\n          <line class="eval-zero" x1="0" y1="50" x2="100" y2="50"/>\n          <path class="eval-area" d="').concat(graph.area, '"/>\n          <polyline class="eval-line" points="').concat(graph.polyline, '"/>\n          <line class="eval-cursor" x1="').concat(cursor.x, '" y1="0" x2="').concat(cursor.x, '" y2="100"/>\n          ').concat(graph.points.slice(1).map(
+          (point) => '<circle class="eval-dot" cx="'.concat(point.x, '" cy="').concat(point.y, '" r="0.9"/>')
+        ).join(""), "\n          ").concat(graph.points.slice(1).map((point) => {
           const x2 = Math.max(0, point.x - step / 2);
           return '<rect class="eval-hit" data-graph-ply="'.concat(point.ply, '" x="').concat(x2, '" y="0" width="').concat(step, '" height="100"/>');
         }).join(""), "\n        </svg>");
@@ -10521,15 +10523,15 @@
       const boardRect = boardEl.getBoundingClientRect();
       const pieceW = parseFloat(drag.ghost.style.width) || 0;
       const pieceH = parseFloat(drag.ghost.style.height) || 0;
-      const halfW = pieceW / 2;
-      const halfH = pieceH / 2;
+      const marginW = pieceW / 2 * 1.45;
+      const marginH = pieceH / 2 * 1.45;
       const x2 = Math.max(
-        boardRect.left + halfW,
-        Math.min(boardRect.right - halfW, event.clientX)
+        boardRect.left + marginW,
+        Math.min(boardRect.right - marginW, event.clientX)
       );
       const y2 = Math.max(
-        boardRect.top + halfH,
-        Math.min(boardRect.bottom - halfH, event.clientY + drag.offsetY)
+        boardRect.top + marginH,
+        Math.min(boardRect.bottom - marginH, event.clientY + drag.offsetY)
       );
       drag.ghost.style.left = "".concat(x2, "px");
       drag.ghost.style.top = "".concat(y2, "px");

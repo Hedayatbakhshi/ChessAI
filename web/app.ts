@@ -1279,6 +1279,13 @@ function renderGameAnalysis(snapshot: GameSnapshot): void {
           <line class="eval-cursor" x1="${cursor.x}" y1="0" x2="${cursor.x}" y2="100"/>
           ${graph.points
             .slice(1)
+            .map(
+              (point) =>
+                `<circle class="eval-dot" cx="${point.x}" cy="${point.y}" r="0.9"/>`,
+            )
+            .join("")}
+          ${graph.points
+            .slice(1)
             .map((point) => {
               const x = Math.max(0, point.x - step / 2);
               return `<rect class="eval-hit" data-graph-ply="${point.ply}" x="${x}" y="0" width="${step}" height="100"/>`;
@@ -2931,15 +2938,16 @@ function onBoardPointerMove(event: PointerEvent): void {
     const boardRect = boardEl.getBoundingClientRect();
     const pieceW = parseFloat(drag.ghost.style.width) || 0;
     const pieceH = parseFloat(drag.ghost.style.height) || 0;
-    const halfW = pieceW / 2;
-    const halfH = pieceH / 2;
+    // Include the 1.12 scale and the ±16° tilt in the collision margin.
+    const marginW = (pieceW / 2) * 1.45;
+    const marginH = (pieceH / 2) * 1.45;
     const x = Math.max(
-      boardRect.left + halfW,
-      Math.min(boardRect.right - halfW, event.clientX),
+      boardRect.left + marginW,
+      Math.min(boardRect.right - marginW, event.clientX),
     );
     const y = Math.max(
-      boardRect.top + halfH,
-      Math.min(boardRect.bottom - halfH, event.clientY + drag.offsetY),
+      boardRect.top + marginH,
+      Math.min(boardRect.bottom - marginH, event.clientY + drag.offsetY),
     );
     drag.ghost.style.left = `${x}px`;
     drag.ghost.style.top = `${y}px`;
