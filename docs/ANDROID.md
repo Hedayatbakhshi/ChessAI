@@ -48,7 +48,7 @@ bun run build:android
 
 The script builds the web bundle, embeds Stockfish 19 and its NNUE network in an
 ARM64 Android executable, generates the Gradle project, and creates
-`dist/ChessAIAnalyzer-android-debug.apk`. It uses `libstockfish.so` from
+`dist/ChessCraftix-android-debug.apk`. It uses `libstockfish.so` from
 `nativeLibraryDir`; the executable is never copied to writable app storage.
 
 ### Current gate

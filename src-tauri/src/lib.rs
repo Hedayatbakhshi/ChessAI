@@ -19,5 +19,5 @@ pub fn run() {
             commands::storage::storage_root,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running Chess AI Analyzer");
+        .expect("error while running ChessCraftix");
 }

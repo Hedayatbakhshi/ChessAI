@@ -1,5 +1,5 @@
 [package]
-name = "chess-ai-analyzer"
+name = "chesscraftix"
 version = "0.5.0"
 description = "Offline chess analysis with a native Stockfish engine"
 edition = "2021"

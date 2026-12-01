@@ -1,6 +1,7 @@
 import {
   Chess,
   ChessGame,
+  STANDARD_FEN,
   uciToDescriptor,
 } from "../src/chess/browser";
 import type { GameSnapshot, MoveRecord, Side } from "../src/chess/browser";
@@ -56,7 +57,6 @@ import {
 import {
   boardOrientationFromRecord,
   normalizePlayerColor,
-  squareCenter,
 } from "../src/shared/orientation";
 import type {
   AnalysisMode,
@@ -93,6 +93,9 @@ import {
   type EvalView,
 } from "./evalView";
 import { moveListRows } from "./moveListView";
+import { buildEvalGraph } from "./evalGraph";
+import { arrowGeometry } from "./arrowGeometry";
+import { detectOpening } from "../src/chess/openings";
 import { moveKeyAction } from "./moveKeys";
 import {
   applyStaticLanguage,
@@ -172,6 +175,7 @@ const previewText = el<HTMLSpanElement>("preview-text");
 const promotionModal = el<HTMLDivElement>("promotion-modal");
 const reviewBar = el<HTMLDivElement>("review-bar");
 const reviewInfo = el<HTMLSpanElement>("review-info");
+const btnReviewNew = el<HTMLButtonElement>("btn-review-new");
 const reviewFirst = el<HTMLButtonElement>("review-first");
 const reviewPrev = el<HTMLButtonElement>("review-prev");
 const reviewNext = el<HTMLButtonElement>("review-next");
@@ -193,10 +197,31 @@ const confirmModal = el<HTMLDivElement>("confirm-modal");
 const confirmText = el<HTMLParagraphElement>("confirm-text");
 const pgnFile = el<HTMLInputElement>("pgn-file");
 const newGameModal = el<HTMLDivElement>("new-game-modal");
+const btnSetFen = document.getElementById("btn-set-fen") as HTMLButtonElement | null;
+const fenModal = document.getElementById("fen-modal") as HTMLDivElement | null;
+const fenInput = document.getElementById("fen-input") as HTMLTextAreaElement | null;
+const fenError = document.getElementById("fen-error") as HTMLDivElement | null;
+const btnFenLoad = document.getElementById("btn-fen-load") as HTMLButtonElement | null;
+const btnFenCancel = document.getElementById("btn-fen-cancel") as HTMLButtonElement | null;
 const settingPlayerColor = el<HTMLSelectElement>("setting-player-color");
 const settingTargetColor = el<HTMLSelectElement>("setting-target-color");
 const settingBoardSkin = el<HTMLSelectElement>("setting-board-skin");
 const boardSkinPreview = el<HTMLDivElement>("board-skin-preview");
+const settingCoordinates = document.getElementById(
+  "setting-coordinates",
+) as HTMLInputElement | null;
+const settingLastMove = document.getElementById(
+  "setting-last-move",
+) as HTMLInputElement | null;
+const settingPieceAnimations = document.getElementById(
+  "setting-piece-animations",
+) as HTMLInputElement | null;
+const savedStats = document.getElementById("saved-stats") as HTMLDivElement | null;
+const layoutSelect = document.getElementById("layout-select") as HTMLSelectElement | null;
+const settingLayoutMode = document.getElementById(
+  "setting-layout-mode",
+) as HTMLSelectElement | null;
+const btnExitFocus = document.getElementById("btn-exit-focus") as HTMLButtonElement | null;
 const targetFocusBadge = el<HTMLDivElement>("target-focus-badge");
 const newGameTime = el<HTMLSelectElement>("new-game-time");
 const newGameCustom = el<HTMLInputElement>("new-game-custom");
@@ -228,6 +253,12 @@ const gameAnalysisProgressBar = el<HTMLDivElement>("game-analysis-progress-bar")
 const gameAnalysisProgressText = el<HTMLSpanElement>("game-analysis-progress-text");
 const gameAnalysisMessage = el<HTMLDivElement>("game-analysis-message");
 const gameAnalysisSummary = el<HTMLDivElement>("game-analysis-summary");
+const gameAnalysisOpening = document.getElementById(
+  "game-analysis-opening",
+) as HTMLDivElement | null;
+const gameAnalysisGraph = document.getElementById(
+  "game-analysis-graph",
+) as HTMLDivElement | null;
 const gameAnalysisCurrent = el<HTMLDivElement>("game-analysis-current");
 const gameAnalysisMoves = el<HTMLDivElement>("game-analysis-moves");
 
@@ -378,6 +409,84 @@ function storedBoardSkin(): BoardSkin {
 }
 let boardSkin: BoardSkin = storedBoardSkin();
 
+const COORDINATES_KEY = "chessai.showCoordinates";
+const LAST_MOVE_KEY = "chessai.highlightLastMove";
+const ANIMATIONS_KEY = "chessai.pieceAnimations";
+
+function storedFlag(key: string, fallback = true): boolean {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw === null ? fallback : raw === "1";
+  } catch {
+    return fallback;
+  }
+}
+
+let showCoordinates = storedFlag(COORDINATES_KEY);
+let highlightLastMove = storedFlag(LAST_MOVE_KEY);
+let pieceAnimations = storedFlag(ANIMATIONS_KEY);
+
+function persistFlag(key: string, value: boolean): void {
+  try {
+    localStorage.setItem(key, value ? "1" : "0");
+  } catch {
+    // Optional preference.
+  }
+}
+
+function applyBoardDisplay(): void {
+  try {
+    document.body.dataset.coordinates = showCoordinates ? "on" : "off";
+    document.body.dataset.lastMove = highlightLastMove ? "on" : "off";
+    document.body.dataset.pieceAnimations = pieceAnimations ? "on" : "off";
+  } catch {
+    // Non-DOM harness.
+  }
+  if (settingCoordinates) settingCoordinates.checked = showCoordinates;
+  if (settingLastMove) settingLastMove.checked = highlightLastMove;
+  if (settingPieceAnimations) settingPieceAnimations.checked = pieceAnimations;
+}
+
+const LAYOUT_KEY = "chessai.layoutMode";
+type LayoutMode = "standard" | "compact" | "theater";
+const LAYOUT_MODES: readonly LayoutMode[] = ["standard", "compact", "theater"];
+
+function storedLayoutMode(): LayoutMode {
+  try {
+    const raw = localStorage.getItem(LAYOUT_KEY);
+    return LAYOUT_MODES.includes(raw as LayoutMode) ? (raw as LayoutMode) : "standard";
+  } catch {
+    return "standard";
+  }
+}
+
+let layoutMode: LayoutMode = storedLayoutMode();
+/** Mode restored by the floating exit button / Escape. */
+let layoutBeforeTheater: Exclude<LayoutMode, "theater"> =
+  layoutMode === "compact" ? "compact" : "standard";
+
+function applyLayoutMode(mode: LayoutMode, persist = true): void {
+  if (mode === "theater" && layoutMode !== "theater") {
+    layoutBeforeTheater = layoutMode === "compact" ? "compact" : "standard";
+  }
+  if (mode !== "theater") layoutBeforeTheater = mode;
+  layoutMode = mode;
+  try {
+    document.body.dataset.layout = mode;
+  } catch {
+    // Non-DOM harness.
+  }
+  if (layoutSelect) layoutSelect.value = mode;
+  if (settingLayoutMode) settingLayoutMode.value = mode;
+  if (persist) {
+    try {
+      localStorage.setItem(LAYOUT_KEY, mode);
+    } catch {
+      // Optional preference; the in-memory mode still works.
+    }
+  }
+}
+
 function pieceSrc(color: Side, type: string): string {
   // The colour-only themes reuse the classic Staunton pieces.
   const folder =
@@ -407,6 +516,8 @@ function storedPlayLevel(key: string, fallback: PlayLevel): PlayLevel {
 
 let playEnabled = false;
 let playGame: ChessGame | null = null;
+/** Read-only clone used when browsing a live play game's history. */
+let playReviewGame: ChessGame | null = null;
 /** Saved-game id when the active play session was resumed; used for PUT updates. */
 let playGameId: string | null = null;
 
@@ -496,18 +607,34 @@ function persistPlayEnabled(enabled: boolean): void {
   }
 }
 
+function playLevelTier(level: PlayLevel): string {
+  if (level === "max") {
+    return T(lang, "حداکثر قدرت Stockfish", "Maximum Stockfish strength");
+  }
+  if (level < 800) return T(lang, "مبتدی", "Beginner");
+  if (level < 1200) return T(lang, "نوآموز", "Novice");
+  if (level < 1600) return T(lang, "باشگاهی", "Club");
+  if (level < 2000) return T(lang, "متوسط", "Intermediate");
+  if (level < 2400) return T(lang, "پیشرفته", "Advanced");
+  return T(lang, "استاد", "Master");
+}
+
+function playLevelOption(level: PlayLevel): string {
+  if (level === "max") {
+    return `<option value="max">${playLevelTier(level)}</option>`;
+  }
+  return `<option value="${level}">${playLevelTier(level)} · ${westernDigits(level)}</option>`;
+}
+
 function fillPlayLevelSelect(select: HTMLSelectElement, value: PlayLevel): void {
-  select.innerHTML =
-    [...PLAY_LEVELS].map((level) => `<option value="${level}">${westernDigits(level)}</option>`).join("") +
-    `<option value="max">${T(lang, "حداکثر قدرت Stockfish", "Maximum Stockfish strength")}</option>`;
+  select.innerHTML = [...PLAY_LEVELS].map(playLevelOption).join("");
   select.value = String(value);
 }
 
 function fillNewGameLevelSelect(select: HTMLSelectElement): void {
   select.innerHTML =
     `<option value="current">${T(lang, "حفظ تنظیم فعلی", "Keep current setting")}</option>` +
-    [...PLAY_LEVELS].map((level) => `<option value="${level}">${westernDigits(level)}</option>`).join("") +
-    `<option value="max">${T(lang, "حداکثر قدرت Stockfish", "Maximum Stockfish strength")}</option>`;
+    [...PLAY_LEVELS].map(playLevelOption).join("");
   select.value = "current";
 }
 
@@ -976,9 +1103,27 @@ function renderStatus(snapshot: GameSnapshot): void {
   render(h(StatusLine, { text: view.text }), statusEl);
 }
 
+type UserArrow = { from: string; to: string };
+let userArrows: UserArrow[] = [];
+let userArrowFen: string | null = null;
+
+function clearUserArrows(): void {
+  userArrows = [];
+  userArrowFen = null;
+}
+
+function renderUserArrows(fen: string): BoardArrow[] {
+  if (userArrowFen !== null && userArrowFen !== fen) clearUserArrows();
+  if (!showArrows || boardSession.previewFen) return [];
+  return userArrows.map((arrow, index) =>
+    boardArrow(arrow.from, arrow.to, "#f59e0b", `user-arrow-${index}`),
+  );
+}
+
 function renderBoard(snapshot: GameSnapshot, overlayArrows?: BoardArrow[]): void {
+  const displayGame = playEnabled ? playReviewGame ?? playGame ?? game : game;
   const squares = boardViewModel({
-    board: displayBoard(playEnabled && playGame ? playGame : game, boardSession.previewFen),
+    board: displayBoard(displayGame, boardSession.previewFen),
     playerColor,
     selected: boardSession.selected,
     targets: boardSession.targets,
@@ -993,10 +1138,27 @@ function renderBoard(snapshot: GameSnapshot, overlayArrows?: BoardArrow[]): void
     h(Board, {
       squares,
       pieceSrc,
-      arrows: overlayArrows ?? renderArrows(snapshot),
+      arrows: [
+        ...(overlayArrows ?? renderArrows(snapshot)),
+        ...renderUserArrows(snapshot.fen),
+      ],
     }),
     boardEl,
   );
+}
+
+function boardArrow(
+  from: string,
+  to: string,
+  color: string,
+  marker: string,
+  offset = 0,
+): BoardArrow {
+  return {
+    ...arrowGeometry(from, to, playerColor, offset),
+    color,
+    marker,
+  };
 }
 
 function renderArrows(snapshot: GameSnapshot): BoardArrow[] {
@@ -1012,24 +1174,15 @@ function renderArrows(snapshot: GameSnapshot): BoardArrow[] {
 
   const colors = ["#4ade80", "#facc15", "#60a5fa"];
   const offsets = [0, -12, 12];
-  return moves.map((move, i) => {
-    const from = squareCenter(move.slice(0, 2), playerColor);
-    const to = squareCenter(move.slice(2, 4), playerColor);
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    const length = Math.hypot(dx, dy) || 1;
-    const offset = offsets[i] ?? 0;
-    const ox = (-dy / length) * offset;
-    const oy = (dx / length) * offset;
-    return {
-      x1: from.x + ox,
-      y1: from.y + oy,
-      x2: to.x + ox,
-      y2: to.y + oy,
-      color: colors[i]!,
-      marker: `arrow-${i}`,
-    };
-  });
+  return moves.map((move, i) =>
+    boardArrow(
+      move.slice(0, 2),
+      move.slice(2, 4),
+      colors[i]!,
+      `arrow-${i}`,
+      offsets[i] ?? 0,
+    ),
+  );
 }
 
 function renderMoveList(snapshot: GameSnapshot): void {
@@ -1112,7 +1265,9 @@ function renderAnalysis(snapshot: GameSnapshot): void {
     })
     .join("");
 
+  const liveOpening = detectOpening(game.getHistory());
   analysisBody.innerHTML = `
+    ${liveOpening ? `<div class="opening-line">${T(lang, "افتتاحیه", "Opening")}: ${escapeHtml(liveOpening.name)} (${liveOpening.eco})</div>` : ""}
     ${targetTurn ? "" : `<div class="focus-note" data-target="${targetColor}">${T(lang, "نوبت حریف", "Opponent to move")}</div>`}
     <div class="analysis-summary">
       <div><span class="label">${T(lang, "ارزیابی", "Evaluation")}</span><strong>${scoreText(best.score, sideToMove).white}</strong></div>
@@ -1164,6 +1319,8 @@ function renderGameAnalysis(snapshot: GameSnapshot): void {
   const result = gameAnalysisResult;
   if (!result) {
     gameAnalysisSummary.innerHTML = `<div class="saved-empty">${T(lang, "هنوز تحلیلی برای این بازی وجود ندارد.", "This game has not been analyzed yet.")}</div>`;
+    if (gameAnalysisOpening) gameAnalysisOpening.textContent = "";
+    if (gameAnalysisGraph) gameAnalysisGraph.innerHTML = "";
     gameAnalysisCurrent.innerHTML = "";
     gameAnalysisMoves.innerHTML = "";
     return;
@@ -1181,6 +1338,51 @@ function renderGameAnalysis(snapshot: GameSnapshot): void {
     summaryCell(T(lang, "دقت سفید", "White accuracy"), `${westernDigits(s.accuracyWhite.toFixed(1))}%`),
     summaryCell(T(lang, "دقت سیاه", "Black accuracy"), `${westernDigits(s.accuracyBlack.toFixed(1))}%`),
   ].join("");
+
+  const opening = detectOpening(result.moves);
+  if (gameAnalysisOpening) {
+    gameAnalysisOpening.textContent = opening
+      ? `${T(lang, "افتتاحیه", "Opening")}: ${opening.name} (${opening.eco})`
+      : "";
+  }
+
+  if (gameAnalysisGraph) {
+    const graph = buildEvalGraph(result.moves);
+    if (!graph) {
+      gameAnalysisGraph.innerHTML = "";
+    } else {
+      const step = 100 / result.moves.length;
+      const cursor =
+        graph.points.find((point) => point.ply === snapshot.cursor) ?? graph.points[0]!;
+      const finalScore = result.moves[result.moves.length - 1]!.afterWhite;
+      gameAnalysisGraph.innerHTML = `
+        <div class="eval-graph-head">
+          <span>${T(lang, "نمودار ارزیابی", "Evaluation graph")}</span>
+          <strong dir="ltr">${whiteScoreText(finalScore)}</strong>
+        </div>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img"
+          aria-label="${T(lang, "نمودار ارزیابی بازی", "Game evaluation graph")}">
+          <line class="eval-zero" x1="0" y1="50" x2="100" y2="50"/>
+          <path class="eval-area" d="${graph.area}"/>
+          <polyline class="eval-line" points="${graph.polyline}"/>
+          <line class="eval-cursor" x1="${cursor.x}" y1="0" x2="${cursor.x}" y2="100"/>
+          ${graph.points
+            .slice(1)
+            .map(
+              (point) =>
+                `<circle class="eval-dot" cx="${point.x}" cy="${point.y}" r="0.9"/>`,
+            )
+            .join("")}
+          ${graph.points
+            .slice(1)
+            .map((point) => {
+              const x = Math.max(0, point.x - step / 2);
+              return `<rect class="eval-hit" data-graph-ply="${point.ply}" x="${x}" y="0" width="${step}" height="100"/>`;
+            })
+            .join("")}
+        </svg>`;
+    }
+  }
 
   const analyzed = snapshot.cursor > 0 ? result.moves[snapshot.cursor - 1] : undefined;
   if (!analyzed) {
@@ -1254,7 +1456,8 @@ function renderToolbar(snapshot: GameSnapshot): void {
     cursor: snapshot.cursor,
     moveCount: snapshot.moves.length,
     inPreview: Boolean(boardSession.previewFen),
-    locked: isPlayView(),
+    // Play mode uses a read-only review clone, so history is browsable.
+    locked: false,
     reviewing: Boolean(activeGameId),
     clockWinner: Boolean(clockWinner),
     gameOver: snapshot.isGameOver,
@@ -1294,6 +1497,7 @@ function renderToolbar(snapshot: GameSnapshot): void {
         },
         toggleArrows: () => {
           showArrows = !showArrows;
+          if (!showArrows) clearUserArrows();
           renderAll();
         },
         openAnalysis: () => selectSideTab("analysis", true),
@@ -1308,15 +1512,87 @@ function renderToolbar(snapshot: GameSnapshot): void {
  * Stepping through history is a move action too, so it gets the same sound as
  * playing the move. Backward jumps use the move that was just undone.
  */
-function playHistoryMoveSound(fromPly: number, toPly: number): void {
+function playHistoryMoveSound(
+  fromPly: number,
+  toPly: number,
+  source: ChessGame = game,
+): void {
   if (fromPly === toPly) return;
   const index = (toPly > fromPly ? toPly : fromPly) - 1;
-  const move = game.getHistory()[index];
+  const move = source.getHistory()[index];
   if (move) playMoveSound(move.isCapture);
+}
+
+let historySlideTimer: ReturnType<typeof setTimeout> | null = null;
+
+/**
+ * A history step should move the piece backward/forward, not materialize it on
+ * the new square. The piece is rendered at its destination and then slid in
+ * from the square it came from. Capture ghosts are intentionally not replayed
+ * on undo: only the moving piece travels.
+ */
+function animateHistoryMove(
+  fromPly: number,
+  toPly: number,
+  source: ChessGame = game,
+): void {
+  if (fromPly === toPly) return;
+  try {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  } catch {
+    // Harness or WebView without matchMedia: keep the default animation.
+  }
+  if (typeof boardEl.querySelector !== "function") return;
+  const backward = toPly < fromPly;
+  const move = source.getHistory()[(backward ? fromPly : toPly) - 1];
+  if (!move) return;
+  const rect = (square: string) =>
+    boardEl.querySelector<HTMLElement>(`[data-square="${square}"]`)?.getBoundingClientRect();
+  const fromRect = rect(move.from);
+  const toRect = rect(move.to);
+  const pieceSquare = backward ? move.from : move.to;
+  const piece = boardEl.querySelector<HTMLImageElement>(
+    `[data-square="${pieceSquare}"] img`,
+  );
+  if (!piece || !fromRect || !toRect) return;
+
+  // Backward: start at the destination square. Forward: start at the origin.
+  const dx = backward ? toRect.left - fromRect.left : fromRect.left - toRect.left;
+  const dy = backward ? toRect.top - fromRect.top : fromRect.top - toRect.top;
+  if (dx === 0 && dy === 0) return;
+
+  if (historySlideTimer !== null) clearTimeout(historySlideTimer);
+  piece.classList.remove("piece-slide");
+  piece.style.setProperty("--slide-x", `${dx}px`);
+  piece.style.setProperty("--slide-y", `${dy}px`);
+  void piece.offsetWidth; // restart the animation if a key was repeated
+  piece.classList.add("piece-slide");
+  historySlideTimer = setTimeout(() => {
+    historySlideTimer = null;
+    piece.classList.remove("piece-slide");
+    piece.style.removeProperty("--slide-x");
+    piece.style.removeProperty("--slide-y");
+  }, 210);
 }
 
 /** Review navigation: read-only, works for saved games and normal analysis alike. */
 function reviewNavigate(action: "first" | "prev" | "next" | "last"): void {
+  if (isPlayView()) {
+    const review = playReviewGame ?? enterPlayReview();
+    if (!review) return;
+    exitPreview();
+    clearSelection();
+    const before = review.snapshot().cursor;
+    if (action === "first") review.goToPly(0);
+    else if (action === "prev") review.undo();
+    else if (action === "next") review.redo();
+    else review.goToPly(review.getHistory().length);
+    const after = review.snapshot().cursor;
+    playHistoryMoveSound(before, after, review);
+    renderPlayAll();
+    animateHistoryMove(before, after, review);
+    return;
+  }
   exitPreview();
   clearSelection();
   const before = game.snapshot().cursor;
@@ -1324,9 +1600,13 @@ function reviewNavigate(action: "first" | "prev" | "next" | "last"): void {
   else if (action === "prev") game.undo();
   else if (action === "next") game.redo();
   else game.goToPly(game.getHistory().length);
-  playHistoryMoveSound(before, game.snapshot().cursor);
+  const after = game.snapshot().cursor;
+  playHistoryMoveSound(before, after);
   renderAll();
+  // requestAnalysis repaints the board synchronously; animate after it so the
+  // slide starts on the final DOM node.
   void requestAnalysis();
+  animateHistoryMove(before, after);
 }
 
 function renderSavedList(): void {
@@ -1335,6 +1615,35 @@ function renderSavedList(): void {
     `${westernDigits(savedGames.length)} بازی`,
     `${westernDigits(savedGames.length)} games`,
   );
+  if (savedStats) {
+    let wins = 0;
+    let draws = 0;
+    let losses = 0;
+    for (const game of savedGames) {
+      if (!["1-0", "0-1", "1/2-1/2"].includes(game.result)) continue;
+      if (game.result === "1/2-1/2") {
+        draws += 1;
+      } else {
+        const color = game.playerColor === "b" ? "b" : "w";
+        if ((game.result === "1-0" && color === "w") || (game.result === "0-1" && color === "b")) {
+          wins += 1;
+        } else {
+          losses += 1;
+        }
+      }
+    }
+    savedStats.innerHTML = [
+      [T(lang, "بازی", "Games"), savedGames.length],
+      [T(lang, "برد", "Wins"), wins],
+      [T(lang, "تساوی", "Draws"), draws],
+      [T(lang, "باخت", "Losses"), losses],
+    ]
+      .map(
+        ([label, value]) =>
+          `<div class="saved-stat"><span>${label}</span><strong>${westernDigits(value)}</strong></div>`,
+      )
+      .join("");
+  }
   if (savedGames.length === 0) {
     savedList.innerHTML = `<div class="saved-empty">${T(lang, "هنوز بازی‌ای ذخیره نشده است.", "No games saved yet.")}</div>`;
     return;
@@ -1419,6 +1728,7 @@ function renderAll(): void {
   if (boardSession.previewFen) previewText.textContent = boardSession.previewTitle;
   reviewBar.hidden = !activeGameId;
   if (activeGameId) reviewInfo.textContent = reviewText(snapshot);
+  btnReviewNew.textContent = T(lang, "بازگشت به بازی", "Back to game");
   settingPlayEnabled.checked = playEnabled;
   scheduleSessionSave();
 }
@@ -1774,6 +2084,7 @@ function leaveReview(): void {
 
 function startNewGame(config: ClockConfig = preferredClockConfig): void {
   game.newGame();
+  clearUserArrows();
   activeGameId = null;
   savedBoardOrientation = null;
   reviewReturn = null;
@@ -2155,27 +2466,19 @@ function renderPlayArrows(): BoardArrow[] {
   }
   const colors = ["#4ade80", "#facc15", "#60a5fa"];
   const offsets = [0, -12, 12];
-  const arrows: BoardArrow[] = [];
-  playArrows.slice(0, 3).forEach((uci, i) => {
-    if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) return;
-    const from = squareCenter(uci.slice(0, 2), playerColor);
-    const to = squareCenter(uci.slice(2, 4), playerColor);
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    const length = Math.hypot(dx, dy) || 1;
-    const offset = offsets[i] ?? 0;
-    const ox = (-dy / length) * offset;
-    const oy = (dx / length) * offset;
-    arrows.push({
-      x1: from.x + ox,
-      y1: from.y + oy,
-      x2: to.x + ox,
-      y2: to.y + oy,
-      color: colors[i]!,
-      marker: `play-arrow-${i}`,
-    });
-  });
-  return arrows;
+  return playArrows
+    .slice(0, 3)
+    .map((uci, i) => {
+      if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) return null;
+      return boardArrow(
+        uci.slice(0, 2),
+        uci.slice(2, 4),
+        colors[i]!,
+        `play-arrow-${i}`,
+        offsets[i] ?? 0,
+      );
+    })
+    .filter((arrow): arrow is BoardArrow => arrow !== null);
 }
 
 function playStatusText(): string {
@@ -2200,16 +2503,53 @@ function playStatusText(): string {
   return `${colorText(turn)} · ${label}${playMessage ? ` — ${localizeMessage(playMessage)}` : ""}`;
 }
 
+function enterPlayReview(): ChessGame | null {
+  if (!playGame) return null;
+  const clone = new ChessGame();
+  try {
+    clone.importPgn(playGame.exportFullPgn());
+  } catch {
+    return null;
+  }
+  clone.goToPly(playGame.snapshot().cursor);
+  playReviewGame = clone;
+  playSeq++;
+  stopPlayPolling();
+  playBusy = false;
+  playAutoApply = false;
+  playArrows = [];
+  playMessage = "";
+  void api.playStop().catch(() => undefined);
+  return clone;
+}
+
+function exitPlayReview(): void {
+  if (!playReviewGame) return;
+  playReviewGame = null;
+  clearSelection();
+  exitPreview();
+  renderPlayAll();
+  const live = playGame?.snapshot();
+  if (live && !live.isGameOver && !clockWinner) {
+    void startPlaySearch(
+      playMode === "ai" && live.turn !== playHumanColor,
+    );
+  }
+}
+
 function renderPlayAll(): void {
   // A stale play callback must never repaint the board, orientation or
   // navigation controls after the UI has switched to Review/analysis.
   if (!isPlayView()) return;
   boardColumn.classList.add("play-view");
-  const snapshot = playGame.snapshot();
-  syncClockActivity(snapshot);
-  renderPlayers(snapshot);
-  renderStatus(snapshot);
-  renderBoard(snapshot, renderPlayArrows());
+  const liveSnapshot = playGame.snapshot();
+  const displayGame = playReviewGame ?? playGame;
+  const snapshot = displayGame.snapshot();
+  // Clocks and player identity stay live; only the board/history are reviewed.
+  syncClockActivity(liveSnapshot);
+  renderPlayers(liveSnapshot);
+  renderStatus(liveSnapshot);
+  renderBoard(snapshot, playReviewGame ? [] : renderPlayArrows());
   renderMoveList(snapshot);
   renderToolbar(snapshot);
   applyBoardOrientation();
@@ -2219,10 +2559,22 @@ function renderPlayAll(): void {
   settingPlayHumanColor.value = playHumanColor;
   settingPlayPlayerLevel.value = String(playPlayerLevel);
   settingPlayOpponentLevel.value = String(playOpponentLevel);
-  playStatusEl.textContent = playStatusText();
+  playStatusEl.textContent = playReviewGame
+    ? T(lang, "مرور تاریخچه — بازی زنده موقتاً متوقف است", "Reviewing history — live game paused")
+    : playStatusText();
   btnPlayStop.disabled = !playBusy;
   previewBar.hidden = true;
-  reviewBar.hidden = true;
+  reviewBar.hidden = !playReviewGame;
+  if (playReviewGame) {
+    reviewInfo.textContent = T(
+      lang,
+      `مرور حرکت ${westernDigits(snapshot.cursor)} از ${westernDigits(snapshot.moves.length)}`,
+      `Reviewing move ${snapshot.cursor} of ${snapshot.moves.length}`,
+    );
+    btnReviewNew.textContent = T(lang, "بازگشت به بازی زنده", "Return to live");
+  } else {
+    btnReviewNew.textContent = T(lang, "بازگشت به بازی", "Back to game");
+  }
   scheduleSessionSave();
 }
 
@@ -2235,7 +2587,7 @@ function stopPlayPolling(): void {
 }
 
 async function startPlaySearch(autoApply: boolean): Promise<void> {
-  if (!playEnabled || !playGame) return;
+  if (!playEnabled || !playGame || playReviewGame) return;
   const seq = ++playSeq;
   playBusy = true;
   playAutoApply = autoApply;
@@ -2244,10 +2596,15 @@ async function startPlaySearch(autoApply: boolean): Promise<void> {
   renderPlayAll();
   try {
     const snapshot = playGame.snapshot();
+    const view = clockView(clock, Date.now());
+    const remaining = snapshot.turn === "w" ? view.whiteMs : view.blackMs;
+    // Spend less time when the clock is short; cap long searches on a phone.
+    const safetyMs = Math.max(500, Math.min(10_000, Math.round(remaining / 25)));
     const response = await api.playStart({
       fen: snapshot.startFen,
       moves: playGame.getHistory().map((move) => move.uci),
       level: playLevelForTurn(),
+      safetyMs,
     });
     const data = (await response.json()) as { ok: boolean; error?: string };
     if (seq !== playSeq) return;
@@ -2389,7 +2746,7 @@ function animateCapture(move: MoveRecord): void {
 }
 
 function playCommitMove(uci: string): void {
-  if (!playGame || clockWinner) return;
+  if (!playGame || playReviewGame || clockWinner) return;
   const mover = playGame.snapshot().turn;
   const result = playGame.playMove(uci);
   clearSelection();
@@ -2417,6 +2774,8 @@ function activatePlayGame(
 ): void {
   playEnabled = true;
   playGame = source;
+  playReviewGame = null;
+  clearUserArrows();
   playGameId = gameId;
   playArrows = [];
   playMessage = "";
@@ -2463,6 +2822,7 @@ async function exitPlayMode(): Promise<void> {
   }
   applySession(exitPlayState(currentSession()));
   playGame = null;
+  playReviewGame = null;
   playResumeClock = null;
   playResumeMoveCount = 0;
   playArrows = [];
@@ -2503,6 +2863,11 @@ function handleSquareClick(square: string): void {
   }
   if (playEnabled) {
     if (!playGame) return;
+    if (playReviewGame) {
+      playMessage = T(lang, "ابتدا به بازی زنده بازگردید", "Return to the live game first");
+      renderPlayAll();
+      return;
+    }
     // In PvP both colours are played by the human; in PvE only one.
     if (playMode === "ai" && playGame.snapshot().turn !== playHumanColor) return;
     // A suggestion-only search (autoApply=false) must not block the human.
@@ -2573,13 +2938,14 @@ type BoardDrag = {
 };
 
 let boardDrag: BoardDrag | null = null;
+let arrowDrag: { pointerId: number; from: string } | null = null;
 let suppressBoardClick = false;
 let suppressBoardClickTimer: ReturnType<typeof setTimeout> | null = null;
 
 function dragGame(): ChessGame | null {
   if (boardSession.previewFen || clockWinner || (activeGameId && !playEnabled)) return null;
   if (playEnabled) {
-    if (!playGame || (playMode === "ai" && playGame.snapshot().turn !== playHumanColor)) return null;
+    if (!playGame || playReviewGame || (playMode === "ai" && playGame.snapshot().turn !== playHumanColor)) return null;
     if (playBusy && playAutoApply) return null;
     return playGame;
   }
@@ -2627,6 +2993,14 @@ function boardSquareAt(x: number, y: number): HTMLElement | null {
 }
 
 function onBoardPointerDown(event: PointerEvent): void {
+  if (event.button === 2) {
+    const square = (event.target as HTMLElement).closest<HTMLElement>("[data-square]");
+    const from = square?.dataset.square;
+    if (!square || !from) return;
+    event.preventDefault();
+    arrowDrag = { pointerId: event.pointerId, from };
+    return;
+  }
   if (event.button !== 0 || boardDrag) return;
   const square = (event.target as HTMLElement).closest<HTMLElement>("[data-square]");
   const from = square?.dataset.square;
@@ -2687,8 +3061,23 @@ function onBoardPointerMove(event: PointerEvent): void {
     drag.lastX = event.clientX;
     const tilt = Math.max(-16, Math.min(16, dx * 1.7));
     const scale = 1.12 + Math.min(Math.abs(dx) * 0.004, 0.05);
-    drag.ghost.style.left = `${event.clientX}px`;
-    drag.ghost.style.top = `${event.clientY + drag.offsetY}px`;
+    // Keep the dragged piece inside the board even when the pointer leaves it.
+    const boardRect = boardEl.getBoundingClientRect();
+    const pieceW = parseFloat(drag.ghost.style.width) || 0;
+    const pieceH = parseFloat(drag.ghost.style.height) || 0;
+    // Include the 1.12 scale and the ±16° tilt in the collision margin.
+    const marginW = (pieceW / 2) * 1.45;
+    const marginH = (pieceH / 2) * 1.45;
+    const x = Math.max(
+      boardRect.left + marginW,
+      Math.min(boardRect.right - marginW, event.clientX),
+    );
+    const y = Math.max(
+      boardRect.top + marginH,
+      Math.min(boardRect.bottom - marginH, event.clientY + drag.offsetY),
+    );
+    drag.ghost.style.left = `${x}px`;
+    drag.ghost.style.top = `${y}px`;
     drag.ghost.style.transform =
       `translate(-50%, -50%) scale(${scale.toFixed(2)}) rotate(${tilt.toFixed(1)}deg)`;
     if (drag.tiltTimer) clearTimeout(drag.tiltTimer);
@@ -2752,7 +3141,40 @@ function finishBoardPointer(event: PointerEvent, cancelled = false): void {
   settleDragGhost(ghost, toSquare, destination);
 }
 
+// Never let the browser start its own image drag or text selection on a piece.
+boardEl.addEventListener("dragstart", (event) => event.preventDefault());
+boardEl.addEventListener("dblclick", (event) => event.preventDefault());
+
+// Right-drag draws a temporary annotation arrow from source to destination.
+boardEl.addEventListener("contextmenu", (event) => event.preventDefault());
+window.addEventListener("pointerup", (event) => {
+  const drag = arrowDrag;
+  if (!drag || drag.pointerId !== event.pointerId) return;
+  arrowDrag = null;
+  const target = boardSquareAt(event.clientX, event.clientY)?.dataset.square;
+  const active = isPlayView() ? playReviewGame ?? playGame : game;
+  if (!target || !active) return;
+  if (!showArrows) showArrows = true;
+  const fen = active.getFen();
+  if (target === drag.from) {
+    clearUserArrows();
+    userArrowFen = fen;
+  } else {
+    const index = userArrows.findIndex(
+      (arrow) => arrow.from === drag.from && arrow.to === target,
+    );
+    if (index >= 0) userArrows.splice(index, 1);
+    else userArrows.push({ from: drag.from, to: target });
+    userArrowFen = fen;
+  }
+  renderAll();
+});
+window.addEventListener("pointercancel", () => {
+  arrowDrag = null;
+});
+
 boardEl.addEventListener("click", (event) => {
+  if (event.detail > 1) return;
   if (suppressBoardClick) {
     suppressBoardClick = false;
     if (suppressBoardClickTimer) clearTimeout(suppressBoardClickTimer);
@@ -2774,11 +3196,12 @@ function onMoveNavigationKey(event: KeyboardEvent): void {
     return;
   }
   if (document.querySelector(".modal:not([hidden])")) return;
-  if (isPlayView()) return;
+  const source = isPlayView() ? playReviewGame ?? playGame : game;
+  if (!source) return;
   const action = moveKeyAction(event.key);
   if (!action) return;
 
-  const snapshot = game.snapshot();
+  const snapshot = source.snapshot();
   const nav = navigationDisabled({
     cursor: snapshot.cursor,
     moveCount: snapshot.moves.length,
@@ -2800,13 +3223,28 @@ moveListEl.addEventListener("click", (event) => {
   const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-ply]");
   if (!button) return;
   const ply = Number(button.dataset.ply);
+  if (isPlayView()) {
+    const review = playReviewGame ?? enterPlayReview();
+    if (!review) return;
+    const before = review.snapshot().cursor;
+    exitPreview();
+    clearSelection();
+    review.goToPly(ply);
+    const after = review.snapshot().cursor;
+    playHistoryMoveSound(before, after, review);
+    renderPlayAll();
+    animateHistoryMove(before, after, review);
+    return;
+  }
   const before = game.snapshot().cursor;
   exitPreview();
   clearSelection();
   game.goToPly(ply);
-  playHistoryMoveSound(before, game.snapshot().cursor);
+  const after = game.snapshot().cursor;
+  playHistoryMoveSound(before, after);
   renderAll();
   void requestAnalysis();
+  animateHistoryMove(before, after);
 });
 
 analysisBody.addEventListener("click", (event) => {
@@ -2814,6 +3252,22 @@ analysisBody.addEventListener("click", (event) => {
   if (!button?.dataset.pv) return;
   const pv = button.dataset.pv.split(" ").filter(Boolean);
   showPreview(button.querySelector(".pv")?.textContent ?? "خط پیشنهادی", pv);
+});
+
+gameAnalysisGraph?.addEventListener("click", (event) => {
+  const target = (event.target as Element).closest("[data-graph-ply]");
+  if (!target) return;
+  const ply = Number(target.getAttribute("data-graph-ply"));
+  if (!Number.isInteger(ply)) return;
+  const before = game.snapshot().cursor;
+  exitPreview();
+  clearSelection();
+  game.goToPly(ply);
+  const after = game.snapshot().cursor;
+  playHistoryMoveSound(before, after);
+  renderAll();
+  void requestAnalysis();
+  animateHistoryMove(before, after);
 });
 
 gameAnalysisMoves.addEventListener("click", (event) => {
@@ -2824,10 +3278,12 @@ gameAnalysisMoves.addEventListener("click", (event) => {
   exitPreview();
   clearSelection();
   game.goToPly(ply);
-  playHistoryMoveSound(before, game.snapshot().cursor);
+  const after = game.snapshot().cursor;
+  playHistoryMoveSound(before, after);
   renderAll();
   // Keep the live MultiPV panel in sync with the newly displayed position.
   void requestAnalysis();
+  animateHistoryMove(before, after);
 });
 
 gameAnalysisCurrent.addEventListener("click", (event) => {
@@ -2860,7 +3316,13 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
-el<HTMLButtonElement>("btn-review-new").addEventListener("click", leaveReview);
+btnReviewNew.addEventListener("click", () => {
+  if (isPlayView() && playReviewGame) {
+    exitPlayReview();
+    return;
+  }
+  leaveReview();
+});
 el<HTMLButtonElement>("btn-new-game-cancel").addEventListener("click", closeNewGameDialog);
 newGameModal.addEventListener("click", (event) => {
   const target = event.target as HTMLElement;
@@ -2910,7 +3372,33 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") setMenuOpen(false);
+  if (event.key === "Escape") {
+    setMenuOpen(false);
+    if (playReviewGame) {
+      exitPlayReview();
+      return;
+    }
+    if (
+      layoutMode === "theater" &&
+      !document.querySelector(".modal:not([hidden])")
+    ) {
+      applyLayoutMode(layoutBeforeTheater);
+    }
+    return;
+  }
+  if (event.key.toLowerCase() !== "f") return;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const target = event.target as Element | null;
+  if (
+    target &&
+    typeof target.closest === "function" &&
+    target.closest("input, textarea, select, [contenteditable='true']")
+  ) {
+    return;
+  }
+  if (document.querySelector(".modal:not([hidden])")) return;
+  event.preventDefault();
+  applyLayoutMode(layoutMode === "theater" ? layoutBeforeTheater : "theater");
 });
 
 langSwitch.addEventListener("click", (event) => {
@@ -3009,6 +3497,21 @@ btnPlayStop.addEventListener("click", () => {
     if (playEnabled) renderPlayAll();
   }).catch(() => undefined);
 });
+settingCoordinates?.addEventListener("change", () => {
+  showCoordinates = Boolean(settingCoordinates.checked);
+  persistFlag(COORDINATES_KEY, showCoordinates);
+  applyBoardDisplay();
+});
+settingLastMove?.addEventListener("change", () => {
+  highlightLastMove = Boolean(settingLastMove.checked);
+  persistFlag(LAST_MOVE_KEY, highlightLastMove);
+  applyBoardDisplay();
+});
+settingPieceAnimations?.addEventListener("change", () => {
+  pieceAnimations = Boolean(settingPieceAnimations.checked);
+  persistFlag(ANIMATIONS_KEY, pieceAnimations);
+  applyBoardDisplay();
+});
 settingBoardSkin.addEventListener("change", () => {
   const value = settingBoardSkin.value;
   boardSkin = BOARD_SKINS.includes(value as BoardSkin) ? (value as BoardSkin) : "classic";
@@ -3019,6 +3522,32 @@ settingBoardSkin.addEventListener("change", () => {
   }
   applyBoardSkin();
   renderAll();
+});
+const changeLayout = (value: string): void => {
+  if (LAYOUT_MODES.includes(value as LayoutMode)) {
+    applyLayoutMode(value as LayoutMode);
+  }
+};
+settingLayoutMode?.addEventListener("change", () => {
+  changeLayout(settingLayoutMode.value);
+  // A focused <select> owns arrow keys; release it so board navigation works.
+  settingLayoutMode.blur();
+});
+layoutSelect?.addEventListener("change", () => {
+  changeLayout(layoutSelect.value);
+  layoutSelect.blur();
+});
+btnExitFocus?.addEventListener("click", () => {
+  applyLayoutMode(layoutBeforeTheater);
+});
+
+// Any top-bar/settings select owns arrow keys while focused. Once the user has
+// changed a value, release focus so the board's history navigation works again.
+document.addEventListener("change", (event) => {
+  const target = event.target as HTMLElement | null;
+  if (target?.tagName === "SELECT" && target.closest(".topbar, .settings-panel")) {
+    (target as HTMLSelectElement).blur?.();
+  }
 });
 settingTargetColor.addEventListener("change", () => {
   const color: Side = settingTargetColor.value === "b" ? "b" : "w";
@@ -3176,7 +3705,9 @@ function currentSessionSnapshot(): SessionSnapshot {
     version: 1,
     mode,
     pgn:
-      mode !== "play" && game.getHistory().length > 0
+      mode !== "play" &&
+      (game.getHistory().length > 0 ||
+        game.snapshot().startFen !== STANDARD_FEN)
         ? game.exportFullPgn()
         : null,
     cursor: snapshot?.cursor ?? 0,
@@ -3360,6 +3891,79 @@ function restoreSessionSnapshot(): boolean {
   return true;
 }
 
+function openFenDialog(): void {
+  if (!fenModal || !fenInput) return;
+  const source = playEnabled ? playReviewGame ?? playGame ?? game : game;
+  fenInput.value = source.getFen();
+  if (fenError) {
+    fenError.hidden = true;
+    fenError.textContent = "";
+  }
+  fenModal.hidden = false;
+  fenInput.focus();
+  fenInput.select();
+}
+
+function closeFenDialog(): void {
+  if (fenModal) fenModal.hidden = true;
+}
+
+async function loadFenFromDialog(): Promise<void> {
+  if (!fenInput) return;
+  const fen = fenInput.value.trim();
+  const fail = (fa: string, en: string): void => {
+    if (!fenError) return;
+    fenError.textContent = T(lang, fa, en);
+    fenError.hidden = false;
+  };
+  if (!fen) {
+    fail("FEN را وارد کنید.", "Enter a FEN.");
+    return;
+  }
+  try {
+    // Same authority as ChessGame.loadFen; reject before stopping Play.
+    new Chess(fen);
+  } catch {
+    fail("FEN نامعتبر است. شش فیلد معتبر وارد کنید.", "Invalid FEN. Enter six valid fields.");
+    return;
+  }
+
+  if (playEnabled) await exitPlayMode();
+  activeGameId = null;
+  playEnabled = false;
+  playGame = null;
+  playReviewGame = null;
+  playGameId = null;
+  reviewReturn = null;
+  currentSavedName = null;
+  savedBoardOrientation = null;
+
+  try {
+    game.loadFen(fen);
+    clearUserArrows();
+  } catch {
+    fail("FEN نامعتبر است. شش فیلد معتبر وارد کنید.", "Invalid FEN. Enter six valid fields.");
+    return;
+  }
+
+  applySession({ activeGameId: null, playGameId: null, playEnabled: false });
+  clock = createClockForSide(
+    preferredClockConfig,
+    game.snapshot().turn,
+    Date.now(),
+  );
+  clockPausedByUser = true;
+  clockWinner = null;
+  saveResult.value = "*";
+  resetGameAnalysis();
+  clearSelection();
+  exitPreview();
+  applySideTab("analysis");
+  closeFenDialog();
+  renderAll();
+  void requestAnalysis();
+}
+
 function openSaveModal(): void {
   saveName.value = currentSavedName ?? "";
   saveModal.hidden = false;
@@ -3400,6 +4004,21 @@ async function confirmRename(): Promise<void> {
     );
   }
 }
+
+btnSetFen?.addEventListener("click", openFenDialog);
+btnFenCancel?.addEventListener("click", closeFenDialog);
+btnFenLoad?.addEventListener("click", () => {
+  void loadFenFromDialog();
+});
+fenModal?.addEventListener("click", (event) => {
+  if (event.target === fenModal) closeFenDialog();
+});
+fenInput?.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+    event.preventDefault();
+    void loadFenFromDialog();
+  }
+});
 
 el<HTMLButtonElement>("btn-save-game").addEventListener("click", openSaveModal);
 btnSaveBoard.addEventListener("click", openSaveModal);
@@ -3459,6 +4078,8 @@ restoreSessionSnapshot();
 
 updateTimeControlUi();
 applyBoardSkin();
+applyBoardDisplay();
+applyLayoutMode(layoutMode, false);
 gameAnalysisModeSelect.value = gameAnalysisMode;
 applyStaticLanguage(lang);
 syncDefaultNames();
