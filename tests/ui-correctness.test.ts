@@ -113,7 +113,7 @@ test("mobile layout uses larger touch targets and scrollable modals", () => {
   expect(css).toContain("max-height: calc(100dvh - 40px)");
   expect(css).toContain(".toolbar { grid-template-columns: repeat(5, 1fr)");
   expect(css).toContain(".toolbar button { min-height: 56px; }");
-  expect(css).toContain(".toolbar button small { font-size: 12px; }");
+  expect(css).toContain(".toolbar button small { font-size: 13px; }");
   expect(css).toContain(".modal-actions button { min-height: 44px; }");
   expect(readFileSync("web/pieceLabels.ts", "utf8")).toContain('wp: "سرباز سفید"');
 });
