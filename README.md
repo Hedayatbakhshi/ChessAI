@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="./docs/images/Chess%20Analyzer%20AI%20-%20Offline.png" alt="Chess AI Analyzer" width="180">
+  <img src="./docs/images/Chess%20Analyzer%20AI%20-%20Offline.png" alt="ChessCraftix" width="180">
 </p>
 
-# Chess AI Analyzer
+# ChessCraftix
 
 **Offline chess analysis and play, powered by a real local Stockfish engine.**
 
@@ -13,7 +13,7 @@ evaluation comes from a Stockfish process on your own machine over UCI; chess
 rules come from `chess.js`. The interface is a local PWA that works in a
 browser or in an Android WebView.
 
-![Chess AI Analyzer — live MultiPV analysis with board arrows](./screenshots/desktop-analysis.png)
+![ChessCraftix — live MultiPV analysis with board arrows](./screenshots/desktop-analysis.png)
 
 🌐 **Also available:** [فارسی](./readme/README.fa.md) · [English](./README.md)
 
@@ -23,7 +23,8 @@ browser or in an Android WebView.
   bar, coloured best-move arrows, PV previews, depth/score/time, and cancellable
   searches through one serialised engine queue.
 - **Play your way.** Human vs human or human vs engine, selectable colours and
-  strength levels, real chess clocks with increment, undo and restart.
+  strength levels, real chess clocks with increment, undo and restart. History
+  can be browsed read-only during a play session and returned to live at any time.
 - **Review every move.** Full-game analysis classifies each move (best,
   excellent, good, inaccuracy, mistake, blunder, missed win, brilliant), shows
   accuracy for both sides, and compares against Stockfish's best move.
@@ -33,6 +34,9 @@ browser or in an Android WebView.
 - **Reload-safe session.** The active position, move cursor, clock and
   analysis/play/review mode are restored after a reload; a running clock
   continues from its stored deadline.
+- **Focus layouts.** Standard, compact and theater modes: compact removes the
+  rail and side panel, while theater keeps only the board, both clocks and a
+  floating exit (`F` toggles, `Escape` leaves).
 - **Made for small screens.** RTL Persian and LTR English UI, five board
   themes (classic, walnut, tournament, ocean, legacy), 12 locally generated SVG
   pieces, tabbed workspace, touch/drag input, and an installable offline PWA.

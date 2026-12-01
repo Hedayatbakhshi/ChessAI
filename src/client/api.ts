@@ -28,6 +28,8 @@ export type PlayStartBody = {
   fen: string;
   moves: string[];
   level: string | number;
+  /** Clock-aware search budget in milliseconds (bounded server-side). */
+  safetyMs?: number;
 };
 
 const fetchClient: ApiClient = {

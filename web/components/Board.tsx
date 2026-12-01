@@ -14,6 +14,8 @@ export type BoardArrow = {
   color: string;
   /** Unique SVG marker id, including the analysis/play prefix. */
   marker: string;
+  /** Bend point for a knight's L-shaped arrow. */
+  via?: { x: number; y: number };
 };
 
 export type BoardProps = {
@@ -45,7 +47,7 @@ export function Board({ squares, pieceSrc, arrows }: BoardProps) {
             <img
               src={pieceSrc(view.piece.color, view.piece.type)}
               alt={pieceAlt(view.piece)}
-              draggable="false"
+              draggable={false}
             />
           ) : null}
           {view.coordinates.file ? (
@@ -74,20 +76,34 @@ export function Board({ squares, pieceSrc, arrows }: BoardProps) {
               </marker>
             ))}
           </defs>
-          {arrows.map((arrow) => (
-            <line
-              x1={arrow.x1}
-              y1={arrow.y1}
-              x2={arrow.x2}
-              y2={arrow.y2}
-              stroke={arrow.color}
-              stroke-width="12"
-              stroke-linecap="round"
-              opacity="0.9"
-              marker-end={`url(#${arrow.marker})`}
-              key={arrow.marker}
-            />
-          ))}
+          {arrows.map((arrow) =>
+            arrow.via ? (
+              <path
+                d={`M${arrow.x1} ${arrow.y1} L${arrow.via.x} ${arrow.via.y} L${arrow.x2} ${arrow.y2}`}
+                fill="none"
+                stroke={arrow.color}
+                stroke-width="12"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                opacity="0.9"
+                marker-end={`url(#${arrow.marker})`}
+                key={arrow.marker}
+              />
+            ) : (
+              <line
+                x1={arrow.x1}
+                y1={arrow.y1}
+                x2={arrow.x2}
+                y2={arrow.y2}
+                stroke={arrow.color}
+                stroke-width="12"
+                stroke-linecap="round"
+                opacity="0.9"
+                marker-end={`url(#${arrow.marker})`}
+                key={arrow.marker}
+              />
+            ),
+          )}
         </svg>
       ) : null}
     </>

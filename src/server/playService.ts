@@ -27,6 +27,8 @@ export type PlayStartInput = {
   moves?: string[];
   level: PlayLevel;
   side?: "w" | "b";
+  /** Optional clock-aware search budget; defaults to the device safety cap. */
+  safetyMs?: number;
 };
 
 export type PlayResult = {
@@ -160,7 +162,7 @@ export class PlayService {
       positionCommand: position.command,
       fen: position.currentFen,
       multipv,
-      safetyMs: this.safetyMs,
+      safetyMs: input.safetyMs ?? this.safetyMs,
       onCompleteBatch: (batch) => {
         if (this.jobId !== jobId || this.cancelled) return false;
         this.status = { ...this.status, processed: this.status.processed + 1 };

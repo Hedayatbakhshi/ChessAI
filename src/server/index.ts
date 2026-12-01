@@ -247,10 +247,15 @@ const server = Bun.serve({
         // Only one engine may search at a time. Stop the normal analysis;
         // saved games and settings are not touched by this.
         await analysis.stop();
+        const safetyMs =
+          typeof body.safetyMs === "number" && Number.isFinite(body.safetyMs)
+            ? Math.max(500, Math.min(10_000, Math.round(body.safetyMs)))
+            : undefined;
         const started = await play.start({
           fen: typeof body.fen === "string" ? body.fen : "",
           moves: Array.isArray(body.moves) ? (body.moves as string[]) : [],
           level,
+          ...(safetyMs !== undefined ? { safetyMs } : {}),
         });
         return json(started.ok ? { ok: true, ...started } : started, started.ok ? 200 : 400);
       } catch (error) {
@@ -566,7 +571,7 @@ const server = Bun.serve({
   },
 });
 
-console.log(`ChessAI running at http://${HOST}:${server.port}`);
+console.log(`ChessCraftix running at http://${HOST}:${server.port}`);
 console.log(`Engine: ${(await analysis.status()).engine?.path ?? "not found"}`);
 console.log(`Saved games: ${DEFAULT_GAMES_DIR}`);
 

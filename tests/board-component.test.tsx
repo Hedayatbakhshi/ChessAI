@@ -117,3 +117,23 @@ test("no arrows means no overlay svg in the board", () => {
   const { container } = render(<Board squares={squares()} pieceSrc={pieceSrc} arrows={[]} />);
   expect(container.querySelector("svg.arrows")).toBeNull();
 });
+
+test("knight arrows render an L-shaped path", () => {
+  const arrows: BoardArrow[] = [
+    {
+      x1: 650,
+      y1: 750,
+      x2: 550,
+      y2: 250,
+      via: { x: 650, y: 250 },
+      color: "#f59e0b",
+      marker: "user-arrow-0",
+    },
+  ];
+  const { container } = render(
+    <Board squares={squares()} pieceSrc={pieceSrc} arrows={arrows} />,
+  );
+  const path = container.querySelector('path[marker-end="url(#user-arrow-0)"]');
+  expect(path).not.toBeNull();
+  expect(path?.getAttribute("d")).toBe("M650 750 L650 250 L550 250");
+});

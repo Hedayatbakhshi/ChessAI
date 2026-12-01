@@ -10,8 +10,9 @@ test("play board renders the dedicated play game, not the analysis game", () => 
     app.indexOf("function renderArrows"),
   );
   expect(render).toContain(
-    "displayBoard(playEnabled && playGame ? playGame : game, boardSession.previewFen)",
+    "const displayGame = playEnabled ? playReviewGame ?? playGame ?? game : game",
   );
+  expect(render).toContain("displayBoard(displayGame, boardSession.previewFen)");
   expect(render).toContain("boardViewModel(");
   const view = readFileSync("web/boardViewModel.ts", "utf8");
   expect(view).toContain("source.getBoard()");
@@ -95,4 +96,15 @@ test("entering play mode lets Stockfish move first when the human is Black", () 
     app.indexOf("async function enterPlayMode"),
   );
   expect(enter).toContain('playMode === "ai" && source.snapshot().turn !== playHumanColor');
+});
+
+test("play history is browsable through a read-only review clone", () => {
+  expect(app).toContain("function enterPlayReview");
+  expect(app).toContain("clone.importPgn(playGame.exportFullPgn())");
+  expect(app).toContain("playReviewGame ?? enterPlayReview()");
+  expect(app).toContain("function exitPlayReview");
+  expect(app).toContain('"Return to live"');
+  expect(app).toContain("void api.playStop()");
+  expect(app).toContain("if (!playEnabled || !playGame || playReviewGame) return;");
+  expect(app).toContain("playGame.playMove(uci)");
 });

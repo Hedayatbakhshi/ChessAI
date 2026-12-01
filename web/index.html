@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b0d10">
   <meta name="color-scheme" content="dark">
-  <title>Chess AI Analyzer</title>
+  <title>ChessCraftix</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
@@ -17,7 +17,7 @@
       <div class="brand side-brand">
         <span class="brand-mark" aria-hidden="true">♞</span>
         <div>
-          <h1>Chess AI Analyzer</h1>
+          <h1>ChessCraftix</h1>
           <p>تحلیل آفلاین شطرنج</p>
         </div>
       </div>
@@ -35,12 +35,17 @@
             <div class="topbar-brand">
               <span class="topbar-mark" aria-hidden="true">♞</span>
               <div>
-                <span class="topbar-title">Chess AI Analyzer</span>
+                <span class="topbar-title">ChessCraftix</span>
                 <span class="topbar-subtitle">تحلیل آفلاین</span>
               </div>
             </div>
           </div>
           <div class="topbar-tools">
+            <select id="layout-select" class="layout-select" aria-label="حالت نمایش" title="حالت نمایش">
+              <option value="standard">استاندارد</option>
+              <option value="compact">فشرده</option>
+              <option value="theater">تئاتر</option>
+            </select>
             <button id="btn-save-board" class="topbar-action" type="button" title="ذخیره بازی فعلی" aria-label="ذخیره بازی فعلی">
               <span class="save-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></svg></span>
               <span class="topbar-action-label">ذخیره</span>
@@ -180,6 +185,8 @@
         </div>
         <div id="game-analysis-message" class="game-analysis-message" hidden></div>
         <div id="game-analysis-summary" class="game-analysis-summary"></div>
+        <div id="game-analysis-opening" class="opening-line"></div>
+        <div id="game-analysis-graph" class="eval-graph" aria-label="نمودار ارزیابی"></div>
         <div id="game-analysis-current" class="game-analysis-current"></div>
         <div id="game-analysis-moves" class="game-analysis-moves"></div>
       </section>
@@ -195,6 +202,7 @@
           <input id="pgn-file" type="file" accept=".pgn,.txt,text/plain" hidden>
         </div>
         <div id="saved-message" class="saved-message" hidden></div>
+        <div id="saved-stats" class="saved-stats"></div>
         <div id="saved-list" class="saved-list"></div>
       </section>
 
@@ -204,8 +212,15 @@
           <span class="panel-sub">جهت صفحه</span>
         </div>
         <div class="settings-body">
-          <div class="settings-group">
+            <div class="settings-group">
             <h3>نمایش تخته</h3>
+            <label class="field"><span>حالت نمایش</span>
+              <select id="setting-layout-mode">
+                <option value="standard">استاندارد</option>
+                <option value="compact">فشرده</option>
+                <option value="theater">تئاتر (تمرکز)</option>
+              </select>
+            </label>
             <label class="field"><span>رنگ بازیکن (مهره پایین صفحه)</span>
               <select id="setting-player-color">
                 <option value="w">سفید در پایین</option>
@@ -228,6 +243,10 @@
               </select>
             </label>
             <div id="board-skin-preview" class="board-skin-preview" aria-label="پیشنمایش پوستهٔ تخته"></div>
+            <button id="btn-set-fen" class="sound-test-button" type="button">بارگذاری موقعیت (FEN)</button>
+            <label class="checkbox-field"><input id="setting-coordinates" type="checkbox" checked><span>مختصات خانه‌ها</span></label>
+            <label class="checkbox-field"><input id="setting-last-move" type="checkbox" checked><span>برجسته‌کردن آخرین حرکت</span></label>
+            <label class="checkbox-field"><input id="setting-piece-animations" type="checkbox" checked><span>انیمیشن حرکت مهره‌ها</span></label>
           </div>
           <div class="settings-group">
             <h3>سیستم</h3>
@@ -264,6 +283,21 @@
       </section>
     </aside>
       </main>
+    </div>
+  </div>
+
+  <button id="btn-exit-focus" class="focus-exit" type="button" title="خروج از حالت تمرکز" aria-label="خروج از حالت تمرکز">⤡ <span>خروج از تمرکز</span></button>
+
+  <div id="fen-modal" class="modal" hidden>
+    <div class="modal-card wide">
+      <h3>بارگذاری موقعیت</h3>
+      <p>FEN را وارد کنید تا موقعیت برای تحلیل بارگذاری شود. شش فیلد لازم است.</p>
+      <textarea id="fen-input" class="fen-input" rows="3" dir="ltr" spellcheck="false" placeholder="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"></textarea>
+      <div id="fen-error" class="fen-error" hidden></div>
+      <div class="modal-actions">
+        <button id="btn-fen-load" type="button" class="primary">بارگذاری</button>
+        <button id="btn-fen-cancel" type="button">لغو</button>
+      </div>
     </div>
   </div>
 

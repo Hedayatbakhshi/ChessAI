@@ -1,4 +1,4 @@
-# معماری Chess AI Analyzer
+# معماری ChessCraftix
 
 ## اصل کلی
 
