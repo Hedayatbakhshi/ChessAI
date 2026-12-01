@@ -359,8 +359,14 @@ function storedTargetColor(fallback: Side): Side {
 let targetColor: Side = storedTargetColor(preferredPlayerColor);
 
 const BOARD_SKIN_KEY = "chessai.boardSkin";
-type BoardSkin = "classic" | "wooden" | "legacy";
-const BOARD_SKINS: readonly BoardSkin[] = ["classic", "wooden", "legacy"];
+type BoardSkin = "classic" | "wooden" | "tournament" | "ocean" | "legacy";
+const BOARD_SKINS: readonly BoardSkin[] = [
+  "classic",
+  "wooden",
+  "tournament",
+  "ocean",
+  "legacy",
+];
 
 function storedBoardSkin(): BoardSkin {
   try {
@@ -373,7 +379,12 @@ function storedBoardSkin(): BoardSkin {
 let boardSkin: BoardSkin = storedBoardSkin();
 
 function pieceSrc(color: Side, type: string): string {
-  const folder = boardSkin === "legacy" ? "pieces" : `skins/${boardSkin}`;
+  // The colour-only themes reuse the classic Staunton pieces.
+  const folder =
+    boardSkin === "legacy" ? "pieces"
+      : boardSkin === "tournament" || boardSkin === "ocean"
+        ? "skins/classic"
+        : `skins/${boardSkin}`;
   return `/assets/${folder}/${color}${type}.svg`;
 }
 

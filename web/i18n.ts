@@ -95,6 +95,8 @@ const STATIC_EN: Record<string, string> = Object.fromEntries(
     "سیاه": "Black",
     "پوستهٔ تخته و مهره‌ها": "Board and piece theme",
     "پوستهٔ قبلی (Staunton)": "Legacy theme (Staunton)",
+    "تورنمنت (سیاه و کرم)": "Tournament (black & cream)",
+    "اقیانوس (آبی و کرم)": "Ocean (blue & cream)",
     "سیستم": "System",
     "روشن ماندن صفحه هنگام تحلیل بازی": "Keep the screen awake during game analysis",
     "صدای حرکت مهره‌ها": "Piece move sounds",

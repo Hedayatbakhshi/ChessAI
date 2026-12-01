@@ -41,6 +41,10 @@
             </div>
           </div>
           <div class="topbar-tools">
+            <button id="btn-save-board" class="topbar-action" type="button" title="ذخیره بازی فعلی" aria-label="ذخیره بازی فعلی">
+              <span class="save-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></svg></span>
+              <span class="topbar-action-label">ذخیره</span>
+            </button>
             <div id="lang-switch" class="lang-switch" role="group" aria-label="Language">
               <button type="button" data-lang="fa" aria-pressed="false">FA</button>
               <button type="button" data-lang="en" class="active" aria-pressed="true">EN</button>
@@ -58,9 +62,6 @@
       <main class="layout">
     <section id="board-column" class="board-column">
       <div id="player-black" class="player black"></div>
-      <div class="board-actions">
-        <button id="btn-save-board" type="button" title="ذخیره بازی فعلی"><span class="save-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></svg></span> ذخیره</button>
-      </div>
 
       <div class="board-shell">
         <div id="eval-wrap" class="eval-wrap" dir="ltr">
@@ -221,6 +222,8 @@
               <select id="setting-board-skin">
                 <option value="classic">Professional Classic</option>
                 <option value="wooden">3D Wooden</option>
+                <option value="tournament">تورنمنت (سیاه و کرم)</option>
+                <option value="ocean">اقیانوس (آبی و کرم)</option>
                 <option value="legacy">پوستهٔ قبلی (Staunton)</option>
               </select>
             </label>

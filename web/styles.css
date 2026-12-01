@@ -664,12 +664,11 @@ input:focus-visible {
 /* Flipping is a real re-render, never a CSS rotation of pieces. Every child
    gets an explicit order so the status and toolbar cannot jump above the board. */
 .board-column.flipped #player-white { order: 1; }
-.board-column.flipped .board-actions { order: 2; }
-.board-column.flipped .board-shell { order: 3; }
-.board-column.flipped #player-black { order: 4; }
-.board-column.flipped .status { order: 5; }
-.board-column.flipped .review-bar { order: 6; }
-.board-column.flipped .toolbar { order: 7; }
+.board-column.flipped .board-shell { order: 2; }
+.board-column.flipped #player-black { order: 3; }
+.board-column.flipped .status { order: 4; }
+.board-column.flipped .review-bar { order: 5; }
+.board-column.flipped .toolbar { order: 6; }
 
 /* --------------------------------------------------------------------------
    Players
@@ -792,28 +791,28 @@ input:focus-visible {
    Board + evaluation
    -------------------------------------------------------------------------- */
 
-.board-actions {
-  display: flex;
-  justify-content: flex-end;
-  margin: -2px 0 2px;
-}
-.board-actions button {
-  min-height: 34px;
-  padding: 5px 13px;
+/* Global action in the slim utility bar: board orientation cannot displace it. */
+.topbar-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  min-height: 38px;
+  padding: 0 12px;
   font-size: 12px;
+  font-weight: 600;
   color: var(--muted);
-  background: var(--surface-2);
+  background: rgba(255, 255, 255, .04);
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: 10px;
   transition: border-color .15s ease, color .15s ease, background .15s ease;
 }
-.board-actions button .save-icon {
+.topbar-action .save-icon {
   display: inline-grid;
   place-items: center;
-  margin-inline-end: 5px;
-  vertical-align: -3px;
 }
-.board-actions button svg {
+.topbar-action svg {
   width: 15px;
   height: 15px;
   fill: none;
@@ -822,9 +821,10 @@ input:focus-visible {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.board-actions button:hover {
+.topbar-action-label { white-space: nowrap; }
+.topbar-action:hover {
   color: var(--accent-strong);
-  background: #221f16;
+  background: rgba(139, 92, 246, .1);
   border-color: rgba(139, 92, 246, .45);
 }
 
@@ -1011,6 +1011,40 @@ body[data-skin="wooden"] .square {
   background-image:
     repeating-linear-gradient(100deg, rgba(60,30,10,.10) 0 2px, rgba(255,220,170,.06) 2px 6px, transparent 6px 13px),
     linear-gradient(150deg, rgba(255,235,195,.22), rgba(60,25,10,.18));
+}
+
+/* Tournament: black and cream, the classic club-board look. */
+body[data-skin="tournament"] .square.light.grain-0 { background-color: #e9e4cf; }
+body[data-skin="tournament"] .square.light.grain-1 { background-color: #efe9d8; }
+body[data-skin="tournament"] .square.light.grain-2 { background-color: #e4dec7; }
+body[data-skin="tournament"] .square.light.grain-3 { background-color: #ece7d3; }
+body[data-skin="tournament"] .square.dark.grain-0 { background-color: #202020; }
+body[data-skin="tournament"] .square.dark.grain-1 { background-color: #262626; }
+body[data-skin="tournament"] .square.dark.grain-2 { background-color: #191919; }
+body[data-skin="tournament"] .square.dark.grain-3 { background-color: #232323; }
+body[data-skin="tournament"] .board {
+  border-color: #080808;
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, .55),
+    0 0 0 1px rgba(255, 255, 255, .08),
+    inset 0 0 0 1px rgba(255, 255, 255, .05);
+}
+
+/* Ocean: cream and muted tournament blue. */
+body[data-skin="ocean"] .square.light.grain-0 { background-color: #e8e2c8; }
+body[data-skin="ocean"] .square.light.grain-1 { background-color: #efe9d3; }
+body[data-skin="ocean"] .square.light.grain-2 { background-color: #e2dcc1; }
+body[data-skin="ocean"] .square.light.grain-3 { background-color: #ebe5cd; }
+body[data-skin="ocean"] .square.dark.grain-0 { background-color: #3f6f9e; }
+body[data-skin="ocean"] .square.dark.grain-1 { background-color: #4679aa; }
+body[data-skin="ocean"] .square.dark.grain-2 { background-color: #39648f; }
+body[data-skin="ocean"] .square.dark.grain-3 { background-color: #42719d; }
+body[data-skin="ocean"] .board {
+  border-color: #24425e;
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, .5),
+    0 0 0 1px rgba(214, 236, 255, .1),
+    inset 0 0 0 1px rgba(214, 236, 255, .06);
 }
 
 .square img {
@@ -1666,6 +1700,10 @@ select option { color: var(--text); background: #1b2028; }
 .preview-square.dark { background: #6f9163; }
 body[data-skin="wooden"] .preview-square.light { background: #d9b083; }
 body[data-skin="wooden"] .preview-square.dark { background: #6b3f27; }
+body[data-skin="tournament"] .preview-square.light { background: #e9e4cf; }
+body[data-skin="tournament"] .preview-square.dark { background: #202020; }
+body[data-skin="ocean"] .preview-square.light { background: #e8e2c8; }
+body[data-skin="ocean"] .preview-square.dark { background: #3f6f9e; }
 .preview-square img { width: 90%; height: 90%; object-fit: contain; }
 
 /* --------------------------------------------------------------------------
@@ -2391,6 +2429,10 @@ body[data-skin="wooden"] .preview-square.dark { background: #6b3f27; }
 }
 
 @media (max-width: 640px) {
+  .topbar-action { width: 40px; min-height: 40px; padding: 0; }
+  .topbar-action-label { display: none; }
+  .topbar-subtitle { display: none; }
+  .topbar-title { font-size: 13px; }
   .side-column > * + * { margin-top: 12px; }
   .analysis-body,
   .move-list,
@@ -2402,6 +2444,7 @@ body[data-skin="wooden"] .preview-square.dark { background: #6b3f27; }
 }
 
 @media (max-width: 480px) {
+  .topbar-title { display: none; }
   body {
     padding: 7px 7px 12px;
     padding: max(7px, env(safe-area-inset-top)) max(7px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(7px, env(safe-area-inset-left));

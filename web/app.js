@@ -7094,6 +7094,8 @@
       "\u0633\u06CC\u0627\u0647": "Black",
       "\u067E\u0648\u0633\u062A\u0647\u0654 \u062A\u062E\u062A\u0647 \u0648 \u0645\u0647\u0631\u0647\u200C\u0647\u0627": "Board and piece theme",
       "\u067E\u0648\u0633\u062A\u0647\u0654 \u0642\u0628\u0644\u06CC (Staunton)": "Legacy theme (Staunton)",
+      "\u062A\u0648\u0631\u0646\u0645\u0646\u062A (\u0633\u06CC\u0627\u0647 \u0648 \u06A9\u0631\u0645)": "Tournament (black & cream)",
+      "\u0627\u0642\u06CC\u0627\u0646\u0648\u0633 (\u0622\u0628\u06CC \u0648 \u06A9\u0631\u0645)": "Ocean (blue & cream)",
       "\u0633\u06CC\u0633\u062A\u0645": "System",
       "\u0631\u0648\u0634\u0646 \u0645\u0627\u0646\u062F\u0646 \u0635\u0641\u062D\u0647 \u0647\u0646\u06AF\u0627\u0645 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC": "Keep the screen awake during game analysis",
       "\u0635\u062F\u0627\u06CC \u062D\u0631\u06A9\u062A \u0645\u0647\u0631\u0647\u200C\u0647\u0627": "Piece move sounds",
@@ -8316,7 +8318,13 @@
   }
   var targetColor = storedTargetColor(preferredPlayerColor);
   var BOARD_SKIN_KEY = "chessai.boardSkin";
-  var BOARD_SKINS = ["classic", "wooden", "legacy"];
+  var BOARD_SKINS = [
+    "classic",
+    "wooden",
+    "tournament",
+    "ocean",
+    "legacy"
+  ];
   function storedBoardSkin() {
     try {
       const raw = localStorage.getItem(BOARD_SKIN_KEY);
@@ -8327,7 +8335,7 @@
   }
   var boardSkin = storedBoardSkin();
   function pieceSrc(color, type) {
-    const folder = boardSkin === "legacy" ? "pieces" : "skins/".concat(boardSkin);
+    const folder = boardSkin === "legacy" ? "pieces" : boardSkin === "tournament" || boardSkin === "ocean" ? "skins/classic" : "skins/".concat(boardSkin);
     return "/assets/".concat(folder, "/").concat(color).concat(type, ".svg");
   }
   var PLAY_ENABLED_KEY = "chessai.play.enabled";

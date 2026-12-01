@@ -33,9 +33,9 @@ browser or in an Android WebView.
 - **Reload-safe session.** The active position, move cursor, clock and
   analysis/play/review mode are restored after a reload; a running clock
   continues from its stored deadline.
-- **Made for small screens.** RTL Persian and LTR English UI, wood board
-  themes, 12 locally generated SVG pieces, tabbed workspace, touch/drag input,
-  and an installable offline PWA.
+- **Made for small screens.** RTL Persian and LTR English UI, five board
+  themes (classic, walnut, tournament, ocean, legacy), 12 locally generated SVG
+  pieces, tabbed workspace, touch/drag input, and an installable offline PWA.
 
 | Desktop | Mobile |
 | --- | --- |
