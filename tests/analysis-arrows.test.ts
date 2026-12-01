@@ -67,7 +67,9 @@ test("both arrow builders hand the board an array, never SVG markup", () => {
   const app = readFileSync("web/app.ts", "utf8");
   expect(app).toContain("function renderArrows(snapshot: GameSnapshot): BoardArrow[]");
   expect(app).toContain("function renderPlayArrows(): BoardArrow[]");
-  expect(app).toContain("renderBoard(snapshot, renderPlayArrows())");
+  expect(app).toContain(
+    "renderBoard(snapshot, playReviewGame ? [] : renderPlayArrows())",
+  );
 });
 
 test("the panel clears arrows immediately when a new analysis starts", () => {

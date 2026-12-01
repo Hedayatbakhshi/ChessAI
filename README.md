@@ -23,7 +23,8 @@ browser or in an Android WebView.
   bar, coloured best-move arrows, PV previews, depth/score/time, and cancellable
   searches through one serialised engine queue.
 - **Play your way.** Human vs human or human vs engine, selectable colours and
-  strength levels, real chess clocks with increment, undo and restart.
+  strength levels, real chess clocks with increment, undo and restart. History
+  can be browsed read-only during a play session and returned to live at any time.
 - **Review every move.** Full-game analysis classifies each move (best,
   excellent, good, inaccuracy, mistake, blunder, missed win, brilliant), shows
   accuracy for both sides, and compares against Stockfish's best move.

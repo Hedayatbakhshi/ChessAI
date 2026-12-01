@@ -8168,6 +8168,7 @@
   var promotionModal = el("promotion-modal");
   var reviewBar = el("review-bar");
   var reviewInfo = el("review-info");
+  var btnReviewNew = el("btn-review-new");
   var reviewFirst = el("review-first");
   var reviewPrev = el("review-prev");
   var reviewNext = el("review-next");
@@ -8399,6 +8400,7 @@
   }
   var playEnabled = false;
   var playGame = null;
+  var playReviewGame = null;
   var playGameId = null;
   function isPlayView() {
     return playEnabled && playGame !== null && activeGameId === null;
@@ -8857,14 +8859,15 @@
     R(k(StatusLine, { text: view.text }), statusEl);
   }
   function renderBoard(snapshot, overlayArrows) {
-    var _a;
+    var _a, _b;
+    const displayGame = playEnabled ? (_a = playReviewGame != null ? playReviewGame : playGame) != null ? _a : game : game;
     const squares = boardViewModel({
-      board: displayBoard(playEnabled && playGame ? playGame : game, boardSession.previewFen),
+      board: displayBoard(displayGame, boardSession.previewFen),
       playerColor,
       selected: boardSession.selected,
       targets: boardSession.targets,
       preview: boardSession.previewFen !== null,
-      currentMove: snapshot.currentMoveIndex >= 0 ? (_a = snapshot.moves[snapshot.currentMoveIndex]) != null ? _a : null : null,
+      currentMove: snapshot.currentMoveIndex >= 0 ? (_b = snapshot.moves[snapshot.currentMoveIndex]) != null ? _b : null : null,
       inCheck: snapshot.inCheck,
       turn: snapshot.turn
     });
@@ -9061,7 +9064,8 @@
       cursor: snapshot.cursor,
       moveCount: snapshot.moves.length,
       inPreview: Boolean(boardSession.previewFen),
-      locked: isPlayView(),
+      // Play mode uses a read-only review clone, so history is browsable.
+      locked: false,
       reviewing: Boolean(activeGameId),
       clockWinner: Boolean(clockWinner),
       gameOver: snapshot.isGameOver,
@@ -9106,14 +9110,14 @@
       toolbarEl
     );
   }
-  function playHistoryMoveSound(fromPly, toPly) {
+  function playHistoryMoveSound(fromPly, toPly, source = game) {
     if (fromPly === toPly) return;
     const index = (toPly > fromPly ? toPly : fromPly) - 1;
-    const move = game.getHistory()[index];
+    const move = source.getHistory()[index];
     if (move) playMoveSound(move.isCapture);
   }
   var historySlideTimer = null;
-  function animateHistoryMove(fromPly, toPly) {
+  function animateHistoryMove(fromPly, toPly, source = game) {
     var _a;
     if (fromPly === toPly) return;
     try {
@@ -9122,7 +9126,7 @@
     }
     if (typeof boardEl.querySelector !== "function") return;
     const backward = toPly < fromPly;
-    const move = game.getHistory()[(backward ? fromPly : toPly) - 1];
+    const move = source.getHistory()[(backward ? fromPly : toPly) - 1];
     if (!move) return;
     const rect = (square) => {
       var _a2;
@@ -9152,6 +9156,22 @@
     }, 210);
   }
   function reviewNavigate(action) {
+    if (isPlayView()) {
+      const review = playReviewGame != null ? playReviewGame : enterPlayReview();
+      if (!review) return;
+      exitPreview();
+      clearSelection();
+      const before2 = review.snapshot().cursor;
+      if (action === "first") review.goToPly(0);
+      else if (action === "prev") review.undo();
+      else if (action === "next") review.redo();
+      else review.goToPly(review.getHistory().length);
+      const after2 = review.snapshot().cursor;
+      playHistoryMoveSound(before2, after2, review);
+      renderPlayAll();
+      animateHistoryMove(before2, after2, review);
+      return;
+    }
     exitPreview();
     clearSelection();
     const before = game.snapshot().cursor;
@@ -9231,6 +9251,7 @@
     if (boardSession.previewFen) previewText.textContent = boardSession.previewTitle;
     reviewBar.hidden = !activeGameId;
     if (activeGameId) reviewInfo.textContent = reviewText(snapshot);
+    btnReviewNew.textContent = T2(lang, "\u0628\u0627\u0632\u06AF\u0634\u062A \u0628\u0647 \u0628\u0627\u0632\u06CC", "Back to game");
     settingPlayEnabled.checked = playEnabled;
     scheduleSessionSave();
   }
@@ -9887,14 +9908,48 @@
     }
     return "".concat(colorText(turn), " \xB7 ").concat(label).concat(playMessage ? " \u2014 ".concat(localizeMessage(playMessage)) : "");
   }
+  function enterPlayReview() {
+    if (!playGame) return null;
+    const clone2 = new ChessGame();
+    try {
+      clone2.importPgn(playGame.exportFullPgn());
+    } catch (e2) {
+      return null;
+    }
+    clone2.goToPly(playGame.snapshot().cursor);
+    playReviewGame = clone2;
+    playSeq++;
+    stopPlayPolling();
+    playBusy = false;
+    playAutoApply = false;
+    playArrows = [];
+    playMessage = "";
+    void api.playStop().catch(() => void 0);
+    return clone2;
+  }
+  function exitPlayReview() {
+    if (!playReviewGame) return;
+    playReviewGame = null;
+    clearSelection();
+    exitPreview();
+    renderPlayAll();
+    const live = playGame == null ? void 0 : playGame.snapshot();
+    if (live && !live.isGameOver && !clockWinner) {
+      void startPlaySearch(
+        playMode === "ai" && live.turn !== playHumanColor
+      );
+    }
+  }
   function renderPlayAll() {
     if (!isPlayView()) return;
     boardColumn.classList.add("play-view");
-    const snapshot = playGame.snapshot();
-    syncClockActivity(snapshot);
-    renderPlayers(snapshot);
-    renderStatus(snapshot);
-    renderBoard(snapshot, renderPlayArrows());
+    const liveSnapshot = playGame.snapshot();
+    const displayGame = playReviewGame != null ? playReviewGame : playGame;
+    const snapshot = displayGame.snapshot();
+    syncClockActivity(liveSnapshot);
+    renderPlayers(liveSnapshot);
+    renderStatus(liveSnapshot);
+    renderBoard(snapshot, playReviewGame ? [] : renderPlayArrows());
     renderMoveList(snapshot);
     renderToolbar(snapshot);
     applyBoardOrientation();
@@ -9904,10 +9959,20 @@
     settingPlayHumanColor.value = playHumanColor;
     settingPlayPlayerLevel.value = String(playPlayerLevel);
     settingPlayOpponentLevel.value = String(playOpponentLevel);
-    playStatusEl.textContent = playStatusText();
+    playStatusEl.textContent = playReviewGame ? T2(lang, "\u0645\u0631\u0648\u0631 \u062A\u0627\u0631\u06CC\u062E\u0686\u0647 \u2014 \u0628\u0627\u0632\u06CC \u0632\u0646\u062F\u0647 \u0645\u0648\u0642\u062A\u0627\u064B \u0645\u062A\u0648\u0642\u0641 \u0627\u0633\u062A", "Reviewing history \u2014 live game paused") : playStatusText();
     btnPlayStop.disabled = !playBusy;
     previewBar.hidden = true;
-    reviewBar.hidden = true;
+    reviewBar.hidden = !playReviewGame;
+    if (playReviewGame) {
+      reviewInfo.textContent = T2(
+        lang,
+        "\u0645\u0631\u0648\u0631 \u062D\u0631\u06A9\u062A ".concat(westernDigits(snapshot.cursor), " \u0627\u0632 ").concat(westernDigits(snapshot.moves.length)),
+        "Reviewing move ".concat(snapshot.cursor, " of ").concat(snapshot.moves.length)
+      );
+      btnReviewNew.textContent = T2(lang, "\u0628\u0627\u0632\u06AF\u0634\u062A \u0628\u0647 \u0628\u0627\u0632\u06CC \u0632\u0646\u062F\u0647", "Return to live");
+    } else {
+      btnReviewNew.textContent = T2(lang, "\u0628\u0627\u0632\u06AF\u0634\u062A \u0628\u0647 \u0628\u0627\u0632\u06CC", "Back to game");
+    }
     scheduleSessionSave();
   }
   function stopPlayPolling() {
@@ -9919,7 +9984,7 @@
   }
   async function startPlaySearch(autoApply) {
     var _a;
-    if (!playEnabled || !playGame) return;
+    if (!playEnabled || !playGame || playReviewGame) return;
     const seq = ++playSeq;
     playBusy = true;
     playAutoApply = autoApply;
@@ -10037,7 +10102,7 @@
     window.setTimeout(() => burst.remove(), 560);
   }
   function playCommitMove(uci) {
-    if (!playGame || clockWinner) return;
+    if (!playGame || playReviewGame || clockWinner) return;
     const mover = playGame.snapshot().turn;
     const result = playGame.playMove(uci);
     clearSelection();
@@ -10057,6 +10122,7 @@
   function activatePlayGame(source, gameId, orientationOverride, clockOverride) {
     playEnabled = true;
     playGame = source;
+    playReviewGame = null;
     playGameId = gameId;
     playArrows = [];
     playMessage = "";
@@ -10095,6 +10161,7 @@
     }
     applySession(exitPlay(currentSession()));
     playGame = null;
+    playReviewGame = null;
     playResumeClock = null;
     playResumeMoveCount = 0;
     playArrows = [];
@@ -10132,6 +10199,11 @@
     }
     if (playEnabled) {
       if (!playGame) return;
+      if (playReviewGame) {
+        playMessage = T2(lang, "\u0627\u0628\u062A\u062F\u0627 \u0628\u0647 \u0628\u0627\u0632\u06CC \u0632\u0646\u062F\u0647 \u0628\u0627\u0632\u06AF\u0631\u062F\u06CC\u062F", "Return to the live game first");
+        renderPlayAll();
+        return;
+      }
       if (playMode === "ai" && playGame.snapshot().turn !== playHumanColor) return;
       if (playBusy && playAutoApply) return;
     }
@@ -10186,7 +10258,7 @@
   function dragGame() {
     if (boardSession.previewFen || clockWinner || activeGameId && !playEnabled) return null;
     if (playEnabled) {
-      if (!playGame || playMode === "ai" && playGame.snapshot().turn !== playHumanColor) return null;
+      if (!playGame || playReviewGame || playMode === "ai" && playGame.snapshot().turn !== playHumanColor) return null;
       if (playBusy && playAutoApply) return null;
       return playGame;
     }
@@ -10348,10 +10420,11 @@
       return;
     }
     if (document.querySelector(".modal:not([hidden])")) return;
-    if (isPlayView()) return;
+    const source = isPlayView() ? playReviewGame != null ? playReviewGame : playGame : game;
+    if (!source) return;
     const action = moveKeyAction(event.key);
     if (!action) return;
-    const snapshot = game.snapshot();
+    const snapshot = source.snapshot();
     const nav = navigationDisabled({
       cursor: snapshot.cursor,
       moveCount: snapshot.moves.length,
@@ -10370,6 +10443,19 @@
     const button = event.target.closest("[data-ply]");
     if (!button) return;
     const ply = Number(button.dataset.ply);
+    if (isPlayView()) {
+      const review = playReviewGame != null ? playReviewGame : enterPlayReview();
+      if (!review) return;
+      const before2 = review.snapshot().cursor;
+      exitPreview();
+      clearSelection();
+      review.goToPly(ply);
+      const after2 = review.snapshot().cursor;
+      playHistoryMoveSound(before2, after2, review);
+      renderPlayAll();
+      animateHistoryMove(before2, after2, review);
+      return;
+    }
     const before = game.snapshot().cursor;
     exitPreview();
     clearSelection();
@@ -10427,7 +10513,13 @@
       void stopGameAnalysis();
     }
   });
-  el("btn-review-new").addEventListener("click", leaveReview);
+  btnReviewNew.addEventListener("click", () => {
+    if (isPlayView() && playReviewGame) {
+      exitPlayReview();
+      return;
+    }
+    leaveReview();
+  });
   el("btn-new-game-cancel").addEventListener("click", closeNewGameDialog);
   newGameModal.addEventListener("click", (event) => {
     const target = event.target;
@@ -10475,6 +10567,10 @@
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       setMenuOpen(false);
+      if (playReviewGame) {
+        exitPlayReview();
+        return;
+      }
       if (layoutMode === "theater" && !document.querySelector(".modal:not([hidden])")) {
         applyLayoutMode(layoutBeforeTheater);
       }

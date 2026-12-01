@@ -172,6 +172,7 @@ const previewText = el<HTMLSpanElement>("preview-text");
 const promotionModal = el<HTMLDivElement>("promotion-modal");
 const reviewBar = el<HTMLDivElement>("review-bar");
 const reviewInfo = el<HTMLSpanElement>("review-info");
+const btnReviewNew = el<HTMLButtonElement>("btn-review-new");
 const reviewFirst = el<HTMLButtonElement>("review-first");
 const reviewPrev = el<HTMLButtonElement>("review-prev");
 const reviewNext = el<HTMLButtonElement>("review-next");
@@ -452,6 +453,8 @@ function storedPlayLevel(key: string, fallback: PlayLevel): PlayLevel {
 
 let playEnabled = false;
 let playGame: ChessGame | null = null;
+/** Read-only clone used when browsing a live play game's history. */
+let playReviewGame: ChessGame | null = null;
 /** Saved-game id when the active play session was resumed; used for PUT updates. */
 let playGameId: string | null = null;
 
@@ -1022,8 +1025,9 @@ function renderStatus(snapshot: GameSnapshot): void {
 }
 
 function renderBoard(snapshot: GameSnapshot, overlayArrows?: BoardArrow[]): void {
+  const displayGame = playEnabled ? playReviewGame ?? playGame ?? game : game;
   const squares = boardViewModel({
-    board: displayBoard(playEnabled && playGame ? playGame : game, boardSession.previewFen),
+    board: displayBoard(displayGame, boardSession.previewFen),
     playerColor,
     selected: boardSession.selected,
     targets: boardSession.targets,
@@ -1299,7 +1303,8 @@ function renderToolbar(snapshot: GameSnapshot): void {
     cursor: snapshot.cursor,
     moveCount: snapshot.moves.length,
     inPreview: Boolean(boardSession.previewFen),
-    locked: isPlayView(),
+    // Play mode uses a read-only review clone, so history is browsable.
+    locked: false,
     reviewing: Boolean(activeGameId),
     clockWinner: Boolean(clockWinner),
     gameOver: snapshot.isGameOver,
@@ -1353,10 +1358,14 @@ function renderToolbar(snapshot: GameSnapshot): void {
  * Stepping through history is a move action too, so it gets the same sound as
  * playing the move. Backward jumps use the move that was just undone.
  */
-function playHistoryMoveSound(fromPly: number, toPly: number): void {
+function playHistoryMoveSound(
+  fromPly: number,
+  toPly: number,
+  source: ChessGame = game,
+): void {
   if (fromPly === toPly) return;
   const index = (toPly > fromPly ? toPly : fromPly) - 1;
-  const move = game.getHistory()[index];
+  const move = source.getHistory()[index];
   if (move) playMoveSound(move.isCapture);
 }
 
@@ -1368,7 +1377,11 @@ let historySlideTimer: ReturnType<typeof setTimeout> | null = null;
  * from the square it came from. Capture ghosts are intentionally not replayed
  * on undo: only the moving piece travels.
  */
-function animateHistoryMove(fromPly: number, toPly: number): void {
+function animateHistoryMove(
+  fromPly: number,
+  toPly: number,
+  source: ChessGame = game,
+): void {
   if (fromPly === toPly) return;
   try {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
@@ -1377,7 +1390,7 @@ function animateHistoryMove(fromPly: number, toPly: number): void {
   }
   if (typeof boardEl.querySelector !== "function") return;
   const backward = toPly < fromPly;
-  const move = game.getHistory()[(backward ? fromPly : toPly) - 1];
+  const move = source.getHistory()[(backward ? fromPly : toPly) - 1];
   if (!move) return;
   const rect = (square: string) =>
     boardEl.querySelector<HTMLElement>(`[data-square="${square}"]`)?.getBoundingClientRect();
@@ -1410,6 +1423,22 @@ function animateHistoryMove(fromPly: number, toPly: number): void {
 
 /** Review navigation: read-only, works for saved games and normal analysis alike. */
 function reviewNavigate(action: "first" | "prev" | "next" | "last"): void {
+  if (isPlayView()) {
+    const review = playReviewGame ?? enterPlayReview();
+    if (!review) return;
+    exitPreview();
+    clearSelection();
+    const before = review.snapshot().cursor;
+    if (action === "first") review.goToPly(0);
+    else if (action === "prev") review.undo();
+    else if (action === "next") review.redo();
+    else review.goToPly(review.getHistory().length);
+    const after = review.snapshot().cursor;
+    playHistoryMoveSound(before, after, review);
+    renderPlayAll();
+    animateHistoryMove(before, after, review);
+    return;
+  }
   exitPreview();
   clearSelection();
   const before = game.snapshot().cursor;
@@ -1516,6 +1545,7 @@ function renderAll(): void {
   if (boardSession.previewFen) previewText.textContent = boardSession.previewTitle;
   reviewBar.hidden = !activeGameId;
   if (activeGameId) reviewInfo.textContent = reviewText(snapshot);
+  btnReviewNew.textContent = T(lang, "بازگشت به بازی", "Back to game");
   settingPlayEnabled.checked = playEnabled;
   scheduleSessionSave();
 }
@@ -2297,16 +2327,53 @@ function playStatusText(): string {
   return `${colorText(turn)} · ${label}${playMessage ? ` — ${localizeMessage(playMessage)}` : ""}`;
 }
 
+function enterPlayReview(): ChessGame | null {
+  if (!playGame) return null;
+  const clone = new ChessGame();
+  try {
+    clone.importPgn(playGame.exportFullPgn());
+  } catch {
+    return null;
+  }
+  clone.goToPly(playGame.snapshot().cursor);
+  playReviewGame = clone;
+  playSeq++;
+  stopPlayPolling();
+  playBusy = false;
+  playAutoApply = false;
+  playArrows = [];
+  playMessage = "";
+  void api.playStop().catch(() => undefined);
+  return clone;
+}
+
+function exitPlayReview(): void {
+  if (!playReviewGame) return;
+  playReviewGame = null;
+  clearSelection();
+  exitPreview();
+  renderPlayAll();
+  const live = playGame?.snapshot();
+  if (live && !live.isGameOver && !clockWinner) {
+    void startPlaySearch(
+      playMode === "ai" && live.turn !== playHumanColor,
+    );
+  }
+}
+
 function renderPlayAll(): void {
   // A stale play callback must never repaint the board, orientation or
   // navigation controls after the UI has switched to Review/analysis.
   if (!isPlayView()) return;
   boardColumn.classList.add("play-view");
-  const snapshot = playGame.snapshot();
-  syncClockActivity(snapshot);
-  renderPlayers(snapshot);
-  renderStatus(snapshot);
-  renderBoard(snapshot, renderPlayArrows());
+  const liveSnapshot = playGame.snapshot();
+  const displayGame = playReviewGame ?? playGame;
+  const snapshot = displayGame.snapshot();
+  // Clocks and player identity stay live; only the board/history are reviewed.
+  syncClockActivity(liveSnapshot);
+  renderPlayers(liveSnapshot);
+  renderStatus(liveSnapshot);
+  renderBoard(snapshot, playReviewGame ? [] : renderPlayArrows());
   renderMoveList(snapshot);
   renderToolbar(snapshot);
   applyBoardOrientation();
@@ -2316,10 +2383,22 @@ function renderPlayAll(): void {
   settingPlayHumanColor.value = playHumanColor;
   settingPlayPlayerLevel.value = String(playPlayerLevel);
   settingPlayOpponentLevel.value = String(playOpponentLevel);
-  playStatusEl.textContent = playStatusText();
+  playStatusEl.textContent = playReviewGame
+    ? T(lang, "مرور تاریخچه — بازی زنده موقتاً متوقف است", "Reviewing history — live game paused")
+    : playStatusText();
   btnPlayStop.disabled = !playBusy;
   previewBar.hidden = true;
-  reviewBar.hidden = true;
+  reviewBar.hidden = !playReviewGame;
+  if (playReviewGame) {
+    reviewInfo.textContent = T(
+      lang,
+      `مرور حرکت ${westernDigits(snapshot.cursor)} از ${westernDigits(snapshot.moves.length)}`,
+      `Reviewing move ${snapshot.cursor} of ${snapshot.moves.length}`,
+    );
+    btnReviewNew.textContent = T(lang, "بازگشت به بازی زنده", "Return to live");
+  } else {
+    btnReviewNew.textContent = T(lang, "بازگشت به بازی", "Back to game");
+  }
   scheduleSessionSave();
 }
 
@@ -2332,7 +2411,7 @@ function stopPlayPolling(): void {
 }
 
 async function startPlaySearch(autoApply: boolean): Promise<void> {
-  if (!playEnabled || !playGame) return;
+  if (!playEnabled || !playGame || playReviewGame) return;
   const seq = ++playSeq;
   playBusy = true;
   playAutoApply = autoApply;
@@ -2486,7 +2565,7 @@ function animateCapture(move: MoveRecord): void {
 }
 
 function playCommitMove(uci: string): void {
-  if (!playGame || clockWinner) return;
+  if (!playGame || playReviewGame || clockWinner) return;
   const mover = playGame.snapshot().turn;
   const result = playGame.playMove(uci);
   clearSelection();
@@ -2514,6 +2593,7 @@ function activatePlayGame(
 ): void {
   playEnabled = true;
   playGame = source;
+  playReviewGame = null;
   playGameId = gameId;
   playArrows = [];
   playMessage = "";
@@ -2560,6 +2640,7 @@ async function exitPlayMode(): Promise<void> {
   }
   applySession(exitPlayState(currentSession()));
   playGame = null;
+  playReviewGame = null;
   playResumeClock = null;
   playResumeMoveCount = 0;
   playArrows = [];
@@ -2600,6 +2681,11 @@ function handleSquareClick(square: string): void {
   }
   if (playEnabled) {
     if (!playGame) return;
+    if (playReviewGame) {
+      playMessage = T(lang, "ابتدا به بازی زنده بازگردید", "Return to the live game first");
+      renderPlayAll();
+      return;
+    }
     // In PvP both colours are played by the human; in PvE only one.
     if (playMode === "ai" && playGame.snapshot().turn !== playHumanColor) return;
     // A suggestion-only search (autoApply=false) must not block the human.
@@ -2676,7 +2762,7 @@ let suppressBoardClickTimer: ReturnType<typeof setTimeout> | null = null;
 function dragGame(): ChessGame | null {
   if (boardSession.previewFen || clockWinner || (activeGameId && !playEnabled)) return null;
   if (playEnabled) {
-    if (!playGame || (playMode === "ai" && playGame.snapshot().turn !== playHumanColor)) return null;
+    if (!playGame || playReviewGame || (playMode === "ai" && playGame.snapshot().turn !== playHumanColor)) return null;
     if (playBusy && playAutoApply) return null;
     return playGame;
   }
@@ -2871,11 +2957,12 @@ function onMoveNavigationKey(event: KeyboardEvent): void {
     return;
   }
   if (document.querySelector(".modal:not([hidden])")) return;
-  if (isPlayView()) return;
+  const source = isPlayView() ? playReviewGame ?? playGame : game;
+  if (!source) return;
   const action = moveKeyAction(event.key);
   if (!action) return;
 
-  const snapshot = game.snapshot();
+  const snapshot = source.snapshot();
   const nav = navigationDisabled({
     cursor: snapshot.cursor,
     moveCount: snapshot.moves.length,
@@ -2897,6 +2984,19 @@ moveListEl.addEventListener("click", (event) => {
   const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-ply]");
   if (!button) return;
   const ply = Number(button.dataset.ply);
+  if (isPlayView()) {
+    const review = playReviewGame ?? enterPlayReview();
+    if (!review) return;
+    const before = review.snapshot().cursor;
+    exitPreview();
+    clearSelection();
+    review.goToPly(ply);
+    const after = review.snapshot().cursor;
+    playHistoryMoveSound(before, after, review);
+    renderPlayAll();
+    animateHistoryMove(before, after, review);
+    return;
+  }
   const before = game.snapshot().cursor;
   exitPreview();
   clearSelection();
@@ -2961,7 +3061,13 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
-el<HTMLButtonElement>("btn-review-new").addEventListener("click", leaveReview);
+btnReviewNew.addEventListener("click", () => {
+  if (isPlayView() && playReviewGame) {
+    exitPlayReview();
+    return;
+  }
+  leaveReview();
+});
 el<HTMLButtonElement>("btn-new-game-cancel").addEventListener("click", closeNewGameDialog);
 newGameModal.addEventListener("click", (event) => {
   const target = event.target as HTMLElement;
@@ -3013,6 +3119,10 @@ document.addEventListener("click", (event) => {
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     setMenuOpen(false);
+    if (playReviewGame) {
+      exitPlayReview();
+      return;
+    }
     if (
       layoutMode === "theater" &&
       !document.querySelector(".modal:not([hidden])")
