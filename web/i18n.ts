@@ -73,6 +73,9 @@ const STATIC_EN: Record<string, string> = Object.fromEntries(
     "نکته سریع": "Quick Tip",
     "حرکت‌های پیشنهادی موتور را بررسی کنید تا بهترین ادامه را پیدا کنید.":
       "Try exploring the best moves suggested by the engine.",
+    "نمودار ارزیابی": "Evaluation graph",
+    "نمودار ارزیابی بازی": "Game evaluation graph",
+    "افتتاحیه": "Opening",
     "MultiPV · 3 خط برتر": "MultiPV · top 3 lines",
     "تاریخچه حرکتها": "Move history",
     "برای مشاهده موقعیت کلیک کنید": "Click a move to view the position",
@@ -101,6 +104,11 @@ const STATIC_EN: Record<string, string> = Object.fromEntries(
     "سیاه": "Black",
     "پوستهٔ تخته و مهره‌ها": "Board and piece theme",
     "پوستهٔ قبلی (Staunton)": "Legacy theme (Staunton)",
+    "بارگذاری موقعیت (FEN)": "Load position (FEN)",
+    "بارگذاری موقعیت": "Load position",
+    "FEN را وارد کنید تا موقعیت برای تحلیل بارگذاری شود. شش فیلد لازم است.":
+      "Enter a FEN to load a position for analysis. Six fields are required.",
+    "بارگذاری": "Load",
     "تورنمنت (سیاه و کرم)": "Tournament (black & cream)",
     "اقیانوس (آبی و کرم)": "Ocean (blue & cream)",
     "سیستم": "System",

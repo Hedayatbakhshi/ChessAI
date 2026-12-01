@@ -7,6 +7,7 @@
  */
 import { Chess } from "chess.js";
 import { ChessGame } from "../chess/game";
+import { openingBookSource } from "../chess/openings";
 import type { Side } from "../chess/types";
 import { FenCache, type CachedEvaluation } from "../classification/cache";
 import { classifyMove } from "../classification/classify";
@@ -352,6 +353,8 @@ export class GameAnalysisService {
           legalMoveCount,
           depth,
           requestedDepth: settings.depth,
+          // A local named line only, never an invented ECO guess.
+          bookSource: openingBookSource(moves.slice(0, i + 1)) ?? undefined,
         });
 
         analyses.push({

@@ -185,6 +185,8 @@
         </div>
         <div id="game-analysis-message" class="game-analysis-message" hidden></div>
         <div id="game-analysis-summary" class="game-analysis-summary"></div>
+        <div id="game-analysis-opening" class="opening-line"></div>
+        <div id="game-analysis-graph" class="eval-graph" aria-label="نمودار ارزیابی"></div>
         <div id="game-analysis-current" class="game-analysis-current"></div>
         <div id="game-analysis-moves" class="game-analysis-moves"></div>
       </section>
@@ -240,6 +242,7 @@
               </select>
             </label>
             <div id="board-skin-preview" class="board-skin-preview" aria-label="پیشنمایش پوستهٔ تخته"></div>
+            <button id="btn-set-fen" class="sound-test-button" type="button">بارگذاری موقعیت (FEN)</button>
           </div>
           <div class="settings-group">
             <h3>سیستم</h3>
@@ -280,6 +283,19 @@
   </div>
 
   <button id="btn-exit-focus" class="focus-exit" type="button" title="خروج از حالت تمرکز" aria-label="خروج از حالت تمرکز">⤡ <span>خروج از تمرکز</span></button>
+
+  <div id="fen-modal" class="modal" hidden>
+    <div class="modal-card wide">
+      <h3>بارگذاری موقعیت</h3>
+      <p>FEN را وارد کنید تا موقعیت برای تحلیل بارگذاری شود. شش فیلد لازم است.</p>
+      <textarea id="fen-input" class="fen-input" rows="3" dir="ltr" spellcheck="false" placeholder="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"></textarea>
+      <div id="fen-error" class="fen-error" hidden></div>
+      <div class="modal-actions">
+        <button id="btn-fen-load" type="button" class="primary">بارگذاری</button>
+        <button id="btn-fen-cancel" type="button">لغو</button>
+      </div>
+    </div>
+  </div>
 
   <div id="new-game-modal" class="modal" hidden>
     <div class="modal-card wide">

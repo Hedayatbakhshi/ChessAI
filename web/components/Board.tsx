@@ -45,7 +45,7 @@ export function Board({ squares, pieceSrc, arrows }: BoardProps) {
             <img
               src={pieceSrc(view.piece.color, view.piece.type)}
               alt={pieceAlt(view.piece)}
-              draggable="false"
+              draggable={false}
             />
           ) : null}
           {view.coordinates.file ? (
