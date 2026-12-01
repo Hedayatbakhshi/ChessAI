@@ -14,6 +14,10 @@ test("standard, compact and theater layouts are selectable and persisted", () =>
   expect(app).toContain('const LAYOUT_KEY = "chessai.layoutMode"');
   expect(app).toContain("function applyLayoutMode");
   expect(app).toContain("document.body.dataset.layout = mode");
+  // A focused select must not trap arrow keys after a settings change.
+  expect(app).toContain("layoutSelect.blur()");
+  expect(app).toContain("settingLayoutMode.blur()");
+  expect(app).toContain('target.closest(".topbar, .settings-panel")');
 });
 
 test("theater keeps the board and clocks and provides a floating exit", () => {

@@ -10598,12 +10598,21 @@
   };
   settingLayoutMode == null ? void 0 : settingLayoutMode.addEventListener("change", () => {
     changeLayout(settingLayoutMode.value);
+    settingLayoutMode.blur();
   });
   layoutSelect == null ? void 0 : layoutSelect.addEventListener("change", () => {
     changeLayout(layoutSelect.value);
+    layoutSelect.blur();
   });
   btnExitFocus == null ? void 0 : btnExitFocus.addEventListener("click", () => {
     applyLayoutMode(layoutBeforeTheater);
+  });
+  document.addEventListener("change", (event) => {
+    var _a;
+    const target = event.target;
+    if ((target == null ? void 0 : target.tagName) === "SELECT" && target.closest(".topbar, .settings-panel")) {
+      (_a = target.blur) == null ? void 0 : _a.call(target);
+    }
   });
   settingTargetColor.addEventListener("change", () => {
     const color = settingTargetColor.value === "b" ? "b" : "w";

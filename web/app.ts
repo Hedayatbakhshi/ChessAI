@@ -3150,12 +3150,24 @@ const changeLayout = (value: string): void => {
 };
 settingLayoutMode?.addEventListener("change", () => {
   changeLayout(settingLayoutMode.value);
+  // A focused <select> owns arrow keys; release it so board navigation works.
+  settingLayoutMode.blur();
 });
 layoutSelect?.addEventListener("change", () => {
   changeLayout(layoutSelect.value);
+  layoutSelect.blur();
 });
 btnExitFocus?.addEventListener("click", () => {
   applyLayoutMode(layoutBeforeTheater);
+});
+
+// Any top-bar/settings select owns arrow keys while focused. Once the user has
+// changed a value, release focus so the board's history navigation works again.
+document.addEventListener("change", (event) => {
+  const target = event.target as HTMLElement | null;
+  if (target?.tagName === "SELECT" && target.closest(".topbar, .settings-panel")) {
+    (target as HTMLSelectElement).blur?.();
+  }
 });
 settingTargetColor.addEventListener("change", () => {
   const color: Side = settingTargetColor.value === "b" ? "b" : "w";
