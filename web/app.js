@@ -7216,6 +7216,7 @@
       "\u0628\u0627\u0631\u06AF\u0630\u0627\u0631\u06CC": "Load",
       "\u062A\u0648\u0631\u0646\u0645\u0646\u062A (\u0633\u06CC\u0627\u0647 \u0648 \u06A9\u0631\u0645)": "Tournament (black & cream)",
       "\u0627\u0642\u06CC\u0627\u0646\u0648\u0633 (\u0622\u0628\u06CC \u0648 \u06A9\u0631\u0645)": "Ocean (blue & cream)",
+      "\u0627\u0633\u0644\u06CC\u062A (\u0622\u0628\u06CC \u0648 \u062E\u0627\u06A9\u0633\u062A\u0631\u06CC)": "Slate (blue & gray)",
       "\u0633\u06CC\u0633\u062A\u0645": "System",
       "\u0645\u062E\u062A\u0635\u0627\u062A \u062E\u0627\u0646\u0647\u200C\u0647\u0627": "Board coordinates",
       "\u0628\u0631\u062C\u0633\u062A\u0647\u200C\u06A9\u0631\u062F\u0646 \u0622\u062E\u0631\u06CC\u0646 \u062D\u0631\u06A9\u062A": "Highlight last move",
@@ -8549,6 +8550,7 @@
     "wooden",
     "tournament",
     "ocean",
+    "slate",
     "legacy"
   ];
   function storedBoardSkin() {
@@ -8623,7 +8625,7 @@
     }
   }
   function pieceSrc(color, type) {
-    const folder = boardSkin === "legacy" ? "pieces" : boardSkin === "tournament" || boardSkin === "ocean" ? "skins/classic" : "skins/".concat(boardSkin);
+    const folder = boardSkin === "legacy" ? "pieces" : boardSkin === "tournament" || boardSkin === "ocean" ? "skins/classic" : boardSkin === "slate" ? "skins/outline" : "skins/".concat(boardSkin);
     return "/assets/".concat(folder, "/").concat(color).concat(type, ".svg");
   }
   var PLAY_ENABLED_KEY = "chessai.play.enabled";

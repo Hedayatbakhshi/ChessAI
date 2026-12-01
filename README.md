@@ -37,9 +37,9 @@ browser or in an Android WebView.
 - **Focus layouts.** Standard, compact and theater modes: compact removes the
   rail and side panel, while theater keeps only the board, both clocks and a
   floating exit (`F` toggles, `Escape` leaves).
-- **Made for small screens.** RTL Persian and LTR English UI, five board
-  themes (classic, walnut, tournament, ocean, legacy), 12 locally generated SVG
-  pieces, tabbed workspace, touch/drag input, and an installable offline PWA.
+- **Made for small screens.** RTL Persian and LTR English UI, six board
+  themes (classic, walnut, tournament, ocean, slate, legacy), locally generated
+  SVG pieces, tabbed workspace, touch/drag input, and an installable offline PWA.
 
 | Desktop | Mobile |
 | --- | --- |

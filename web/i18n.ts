@@ -111,6 +111,7 @@ const STATIC_EN: Record<string, string> = Object.fromEntries(
     "بارگذاری": "Load",
     "تورنمنت (سیاه و کرم)": "Tournament (black & cream)",
     "اقیانوس (آبی و کرم)": "Ocean (blue & cream)",
+    "اسلیت (آبی و خاکستری)": "Slate (blue & gray)",
     "سیستم": "System",
     "مختصات خانه‌ها": "Board coordinates",
     "برجسته‌کردن آخرین حرکت": "Highlight last move",

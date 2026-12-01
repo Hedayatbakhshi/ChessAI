@@ -11,7 +11,7 @@ import { join } from "node:path";
 
 type Side = "w" | "b";
 type Piece = "p" | "n" | "b" | "r" | "q" | "k";
-type SkinId = "classic" | "wooden";
+type SkinId = "classic" | "wooden" | "outline";
 
 type Palette = {
   stroke: string;
@@ -49,6 +49,19 @@ const SKINS: Record<SkinId, Record<Side, Palette>> = {
       stroke: "#1c110a", body: ["#5c4634", "#32241a", "#17100b"],
       side: ["#120c08", "#4b3727", "#0b0705"], head: ["#806954", "#241a12"],
       detail: "#b99d80", shine: "#a98f72", grain: "rgba(0,0,0,0.14)", shadow: 0.4,
+    },
+  },
+  // Flat chess.com-inspired set: no gradients, crisp dark/light outlines.
+  outline: {
+    w: {
+      stroke: "#111111", body: ["#ffffff", "#ffffff", "#ffffff"],
+      side: ["#ffffff", "#ffffff", "#ffffff"], head: ["#ffffff", "#ffffff"],
+      detail: "#111111", shine: "#ffffff", grain: "none", shadow: 0.22,
+    },
+    b: {
+      stroke: "#f4f4f4", body: ["#111111", "#111111", "#111111"],
+      side: ["#111111", "#111111", "#111111"], head: ["#111111", "#111111"],
+      detail: "#f4f4f4", shine: "#333333", grain: "none", shadow: 0.28,
     },
   },
 };
@@ -172,7 +185,7 @@ const SHAPES: Record<Piece, (p: Palette, skin: SkinId) => string> = {
   p: pawn, n: knight, b: bishop, r: rook, q: queen, k: king,
 };
 
-for (const skin of ["classic", "wooden"] as SkinId[]) {
+for (const skin of ["classic", "wooden", "outline"] as SkinId[]) {
   const dir = join(import.meta.dir, "..", "web", "assets", "skins", skin);
   await mkdir(dir, { recursive: true });
   for (const side of ["w", "b"] as Side[]) {
@@ -191,4 +204,4 @@ for (const skin of ["classic", "wooden"] as SkinId[]) {
   }
 }
 
-console.log("24 skin SVGs regenerated (classic + wooden).");
+console.log("36 skin SVGs regenerated (classic + wooden + outline).");

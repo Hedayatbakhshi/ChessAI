@@ -5,7 +5,7 @@
  * /api/* is never cached: Stockfish stays local and live through the Bun server.
  */
 // Cache name is a cache-busting token, intentionally independent of package.json.
-const CACHE = "chessai-v0.5.16";
+const CACHE = "chessai-v0.5.17";
 const SHELL = [
   "/",
   "/index.html",
@@ -52,6 +52,18 @@ const SHELL = [
   "/assets/skins/wooden/br.svg",
   "/assets/skins/wooden/bq.svg",
   "/assets/skins/wooden/bk.svg",
+  "/assets/skins/outline/wp.svg",
+  "/assets/skins/outline/wn.svg",
+  "/assets/skins/outline/wb.svg",
+  "/assets/skins/outline/wr.svg",
+  "/assets/skins/outline/wq.svg",
+  "/assets/skins/outline/wk.svg",
+  "/assets/skins/outline/bp.svg",
+  "/assets/skins/outline/bn.svg",
+  "/assets/skins/outline/bb.svg",
+  "/assets/skins/outline/br.svg",
+  "/assets/skins/outline/bq.svg",
+  "/assets/skins/outline/bk.svg",
 ];
 
 self.addEventListener("install", (event) => {

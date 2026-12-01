@@ -390,12 +390,19 @@ function storedTargetColor(fallback: Side): Side {
 let targetColor: Side = storedTargetColor(preferredPlayerColor);
 
 const BOARD_SKIN_KEY = "chessai.boardSkin";
-type BoardSkin = "classic" | "wooden" | "tournament" | "ocean" | "legacy";
+type BoardSkin =
+  | "classic"
+  | "wooden"
+  | "tournament"
+  | "ocean"
+  | "slate"
+  | "legacy";
 const BOARD_SKINS: readonly BoardSkin[] = [
   "classic",
   "wooden",
   "tournament",
   "ocean",
+  "slate",
   "legacy",
 ];
 
@@ -493,7 +500,9 @@ function pieceSrc(color: Side, type: string): string {
     boardSkin === "legacy" ? "pieces"
       : boardSkin === "tournament" || boardSkin === "ocean"
         ? "skins/classic"
-        : `skins/${boardSkin}`;
+        : boardSkin === "slate"
+          ? "skins/outline"
+          : `skins/${boardSkin}`;
   return `/assets/${folder}/${color}${type}.svg`;
 }
 

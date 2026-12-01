@@ -92,9 +92,9 @@ test("offline shell lists every asset the UI needs", () => {
   for (const asset of required) {
     expect(sw).toContain(`"${asset}"`);
   }
-  // The legacy set and both generated skins are needed: "classic" is the
+  // The legacy set and all generated skins are needed: "classic" is the
   // default skin, so it must be available on a fresh offline start.
-  for (const folder of ["pieces", "skins/classic", "skins/wooden"]) {
+  for (const folder of ["pieces", "skins/classic", "skins/wooden", "skins/outline"]) {
     for (const side of ["w", "b"]) {
       for (const piece of ["p", "n", "b", "r", "q", "k"]) {
         expect(sw).toContain(`"/assets/${folder}/${side}${piece}.svg"`);
@@ -108,8 +108,8 @@ test("every file in the offline shell exists on disk", () => {
   const shellPaths = [...sw.matchAll(/^\s*"(\/[^"]*)",$/gm)].map(
     (match) => match[1]!,
   );
-  // 5 core files + 2 icons + 2 sounds + 36 piece SVGs.
-  expect(shellPaths.length).toBe(45);
+  // 5 core files + 2 icons + 2 sounds + 48 piece SVGs.
+  expect(shellPaths.length).toBe(57);
   for (const asset of shellPaths) {
     const filePath = asset === "/" ? `${WEB}/index.html` : `${WEB}${asset}`;
     expect(existsSync(filePath)).toBe(true);

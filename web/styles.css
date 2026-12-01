@@ -2871,3 +2871,29 @@ body[data-piece-animations="off"] .board-capture-ghost { display: none; }
   font-size: 15px;
   font-variant-numeric: tabular-nums;
 }
+
+/* Slate: chess.com-style blue-gray board with flat outlined pieces. */
+body[data-skin="slate"] .square.light.grain-0 { background-color: #a9bdd3; }
+body[data-skin="slate"] .square.light.grain-1 { background-color: #b2c4d8; }
+body[data-skin="slate"] .square.light.grain-2 { background-color: #a2b7ce; }
+body[data-skin="slate"] .square.light.grain-3 { background-color: #adc0d5; }
+body[data-skin="slate"] .square.dark.grain-0 { background-color: #5f7f9a; }
+body[data-skin="slate"] .square.dark.grain-1 { background-color: #6887a1; }
+body[data-skin="slate"] .square.dark.grain-2 { background-color: #587690; }
+body[data-skin="slate"] .square.dark.grain-3 { background-color: #63829c; }
+body[data-skin="slate"] .board {
+  border-color: #1e2c3a;
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, .5),
+    0 0 0 1px rgba(206, 228, 248, .1),
+    inset 0 0 0 1px rgba(206, 228, 248, .06);
+}
+body[data-skin="slate"] .square.selected::after {
+  border-color: #60a5fa;
+  box-shadow: 0 0 12px rgba(96, 165, 250, .5), inset 0 0 12px rgba(96, 165, 250, .25);
+}
+body[data-skin="slate"] .preview-square.light { background: #a9bdd3; }
+body[data-skin="slate"] .preview-square.dark { background: #5f7f9a; }
+body[data-skin="slate"] .square {
+  background-image: linear-gradient(150deg, rgba(255, 255, 255, .05), rgba(0, 0, 0, .045));
+}

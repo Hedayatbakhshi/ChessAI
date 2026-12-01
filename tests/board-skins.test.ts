@@ -7,8 +7,8 @@ const app = readFileSync("web/app.ts", "utf8");
 const html = readFileSync("web/index.html", "utf8");
 const css = readFileSync("web/styles.css", "utf8");
 
-test("both skins contain all 12 valid, text-free SVG pieces", () => {
-  for (const skin of ["classic", "wooden"] as const) {
+test("all generated skins contain 12 valid, text-free SVG pieces", () => {
+  for (const skin of ["classic", "wooden", "outline"] as const) {
     for (const side of SIDES) {
       for (const piece of PIECES) {
         const path = `web/assets/skins/${skin}/${side}${piece}.svg`;
@@ -59,12 +59,17 @@ test("skin selection is a persisted setting with a real preview", () => {
 test("additional colour-only themes reuse the classic pieces", () => {
   expect(html).toContain('value="tournament"');
   expect(html).toContain('value="ocean"');
+  expect(html).toContain('value="slate"');
   expect(app).toContain('boardSkin === "tournament"');
   expect(app).toContain('boardSkin === "ocean"');
+  expect(app).toContain('boardSkin === "slate"');
+  expect(app).toContain('"skins/outline"');
   expect(css).toContain('body[data-skin="tournament"] .square.dark.grain-0');
   expect(css).toContain('body[data-skin="ocean"] .square.dark.grain-0');
+  expect(css).toContain('body[data-skin="slate"] .square.dark.grain-0');
   expect(css).toContain('body[data-skin="tournament"] .preview-square.dark');
   expect(css).toContain('body[data-skin="ocean"] .preview-square.dark');
+  expect(css).toContain('body[data-skin="slate"] .preview-square.dark');
 });
 
 test("changing a skin only changes images and CSS, never game logic", () => {
