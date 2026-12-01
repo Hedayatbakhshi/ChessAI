@@ -1315,6 +1315,54 @@ function playHistoryMoveSound(fromPly: number, toPly: number): void {
   if (move) playMoveSound(move.isCapture);
 }
 
+let historySlideTimer: ReturnType<typeof setTimeout> | null = null;
+
+/**
+ * A history step should move the piece backward/forward, not materialize it on
+ * the new square. The piece is rendered at its destination and then slid in
+ * from the square it came from. Capture ghosts are intentionally not replayed
+ * on undo: only the moving piece travels.
+ */
+function animateHistoryMove(fromPly: number, toPly: number): void {
+  if (fromPly === toPly) return;
+  try {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  } catch {
+    // Harness or WebView without matchMedia: keep the default animation.
+  }
+  if (typeof boardEl.querySelector !== "function") return;
+  const backward = toPly < fromPly;
+  const move = game.getHistory()[(backward ? fromPly : toPly) - 1];
+  if (!move) return;
+  const rect = (square: string) =>
+    boardEl.querySelector<HTMLElement>(`[data-square="${square}"]`)?.getBoundingClientRect();
+  const fromRect = rect(move.from);
+  const toRect = rect(move.to);
+  const pieceSquare = backward ? move.from : move.to;
+  const piece = boardEl.querySelector<HTMLImageElement>(
+    `[data-square="${pieceSquare}"] img`,
+  );
+  if (!piece || !fromRect || !toRect) return;
+
+  // Backward: start at the destination square. Forward: start at the origin.
+  const dx = backward ? toRect.left - fromRect.left : fromRect.left - toRect.left;
+  const dy = backward ? toRect.top - fromRect.top : fromRect.top - toRect.top;
+  if (dx === 0 && dy === 0) return;
+
+  if (historySlideTimer !== null) clearTimeout(historySlideTimer);
+  piece.classList.remove("piece-slide");
+  piece.style.setProperty("--slide-x", `${dx}px`);
+  piece.style.setProperty("--slide-y", `${dy}px`);
+  void piece.offsetWidth; // restart the animation if a key was repeated
+  piece.classList.add("piece-slide");
+  historySlideTimer = setTimeout(() => {
+    historySlideTimer = null;
+    piece.classList.remove("piece-slide");
+    piece.style.removeProperty("--slide-x");
+    piece.style.removeProperty("--slide-y");
+  }, 210);
+}
+
 /** Review navigation: read-only, works for saved games and normal analysis alike. */
 function reviewNavigate(action: "first" | "prev" | "next" | "last"): void {
   exitPreview();
@@ -1324,9 +1372,13 @@ function reviewNavigate(action: "first" | "prev" | "next" | "last"): void {
   else if (action === "prev") game.undo();
   else if (action === "next") game.redo();
   else game.goToPly(game.getHistory().length);
-  playHistoryMoveSound(before, game.snapshot().cursor);
+  const after = game.snapshot().cursor;
+  playHistoryMoveSound(before, after);
   renderAll();
+  // requestAnalysis repaints the board synchronously; animate after it so the
+  // slide starts on the final DOM node.
   void requestAnalysis();
+  animateHistoryMove(before, after);
 }
 
 function renderSavedList(): void {
@@ -2804,9 +2856,11 @@ moveListEl.addEventListener("click", (event) => {
   exitPreview();
   clearSelection();
   game.goToPly(ply);
-  playHistoryMoveSound(before, game.snapshot().cursor);
+  const after = game.snapshot().cursor;
+  playHistoryMoveSound(before, after);
   renderAll();
   void requestAnalysis();
+  animateHistoryMove(before, after);
 });
 
 analysisBody.addEventListener("click", (event) => {
@@ -2824,10 +2878,12 @@ gameAnalysisMoves.addEventListener("click", (event) => {
   exitPreview();
   clearSelection();
   game.goToPly(ply);
-  playHistoryMoveSound(before, game.snapshot().cursor);
+  const after = game.snapshot().cursor;
+  playHistoryMoveSound(before, after);
   renderAll();
   // Keep the live MultiPV panel in sync with the newly displayed position.
   void requestAnalysis();
+  animateHistoryMove(before, after);
 });
 
 gameAnalysisCurrent.addEventListener("click", (event) => {

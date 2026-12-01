@@ -9068,6 +9068,45 @@
     const move = game.getHistory()[index];
     if (move) playMoveSound(move.isCapture);
   }
+  var historySlideTimer = null;
+  function animateHistoryMove(fromPly, toPly) {
+    var _a;
+    if (fromPly === toPly) return;
+    try {
+      if ((_a = window.matchMedia) == null ? void 0 : _a.call(window, "(prefers-reduced-motion: reduce)").matches) return;
+    } catch (e2) {
+    }
+    if (typeof boardEl.querySelector !== "function") return;
+    const backward = toPly < fromPly;
+    const move = game.getHistory()[(backward ? fromPly : toPly) - 1];
+    if (!move) return;
+    const rect = (square) => {
+      var _a2;
+      return (_a2 = boardEl.querySelector('[data-square="'.concat(square, '"]'))) == null ? void 0 : _a2.getBoundingClientRect();
+    };
+    const fromRect = rect(move.from);
+    const toRect = rect(move.to);
+    const pieceSquare = backward ? move.from : move.to;
+    const piece = boardEl.querySelector(
+      '[data-square="'.concat(pieceSquare, '"] img')
+    );
+    if (!piece || !fromRect || !toRect) return;
+    const dx = backward ? toRect.left - fromRect.left : fromRect.left - toRect.left;
+    const dy = backward ? toRect.top - fromRect.top : fromRect.top - toRect.top;
+    if (dx === 0 && dy === 0) return;
+    if (historySlideTimer !== null) clearTimeout(historySlideTimer);
+    piece.classList.remove("piece-slide");
+    piece.style.setProperty("--slide-x", "".concat(dx, "px"));
+    piece.style.setProperty("--slide-y", "".concat(dy, "px"));
+    void piece.offsetWidth;
+    piece.classList.add("piece-slide");
+    historySlideTimer = setTimeout(() => {
+      historySlideTimer = null;
+      piece.classList.remove("piece-slide");
+      piece.style.removeProperty("--slide-x");
+      piece.style.removeProperty("--slide-y");
+    }, 210);
+  }
   function reviewNavigate(action) {
     exitPreview();
     clearSelection();
@@ -9076,9 +9115,11 @@
     else if (action === "prev") game.undo();
     else if (action === "next") game.redo();
     else game.goToPly(game.getHistory().length);
-    playHistoryMoveSound(before, game.snapshot().cursor);
+    const after = game.snapshot().cursor;
+    playHistoryMoveSound(before, after);
     renderAll();
     void requestAnalysis();
+    animateHistoryMove(before, after);
   }
   function renderSavedList() {
     savedCount.textContent = T2(
@@ -10289,9 +10330,11 @@
     exitPreview();
     clearSelection();
     game.goToPly(ply);
-    playHistoryMoveSound(before, game.snapshot().cursor);
+    const after = game.snapshot().cursor;
+    playHistoryMoveSound(before, after);
     renderAll();
     void requestAnalysis();
+    animateHistoryMove(before, after);
   });
   analysisBody.addEventListener("click", (event) => {
     var _a, _b;
@@ -10308,9 +10351,11 @@
     exitPreview();
     clearSelection();
     game.goToPly(ply);
-    playHistoryMoveSound(before, game.snapshot().cursor);
+    const after = game.snapshot().cursor;
+    playHistoryMoveSound(before, after);
     renderAll();
     void requestAnalysis();
+    animateHistoryMove(before, after);
   });
   gameAnalysisCurrent.addEventListener("click", (event) => {
     const button = event.target.closest("[data-analysis-pv]");

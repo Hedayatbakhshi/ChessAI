@@ -11,18 +11,22 @@ test("engine errors are translated and escaped before being rendered as HTML", (
   expect(app).not.toContain("<p>${analysis.error}</p>");
 });
 
-test("stepping through move history plays the corresponding move sound", () => {
+test("stepping through move history plays the sound and slides the piece", () => {
   const navigation = app.slice(
     app.indexOf("function reviewNavigate"),
     app.indexOf("function renderSavedList"),
   );
   expect(navigation).toContain("playHistoryMoveSound");
+  expect(navigation).toContain("animateHistoryMove");
   const moveList = app.slice(
     app.indexOf('moveListEl.addEventListener("click"'),
     app.indexOf('analysisBody.addEventListener("click"'),
   );
   expect(moveList).toContain("playHistoryMoveSound");
+  expect(moveList).toContain("animateHistoryMove");
   expect(app).toContain("playMoveSound(move.isCapture)");
+  expect(app).toContain('classList.add("piece-slide")');
+  expect(css).toContain("@keyframes history-piece-slide");
 });
 
 test("cached game analysis is protected by a request sequence and game id", () => {
