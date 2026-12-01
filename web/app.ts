@@ -102,9 +102,18 @@ import {
   T,
   type Lang,
 } from "./i18n";
+import { translateMessage } from "./messageTranslations";
 import { PIECE_LABELS } from "./pieceLabels";
 import { qualityClass, qualityLabel } from "./quality";
 import { SIDE_PANEL_IDS, type SideTab } from "./sideTabs";
+import {
+  clearSessionSnapshot,
+  readSessionSnapshot,
+  writeSessionSnapshot,
+  type SessionClock,
+  type SessionSnapshot,
+  type SessionStorage,
+} from "./sessionSnapshot";
 import { statusView } from "./statusView";
 import { toolbarView } from "./toolbarView";
 import { boardViewModel, displayBoard, pieceAt } from "./boardViewModel";
@@ -149,8 +158,6 @@ const sideTabsEl = el<HTMLElement>("side-tabs");
 const sideNavEl = el<HTMLElement>("side-nav");
 const statusEl = el<HTMLDivElement>("status");
 const engineBadge = el<HTMLDivElement>("engine-badge");
-const engineState = el<HTMLSpanElement>("engine-state");
-const engineDepth = el<HTMLSpanElement>("engine-depth");
 const langSwitch = el<HTMLDivElement>("lang-switch");
 const btnMenu = el<HTMLButtonElement>("btn-menu");
 const appMenu = el<HTMLElement>("app-menu");
@@ -352,8 +359,14 @@ function storedTargetColor(fallback: Side): Side {
 let targetColor: Side = storedTargetColor(preferredPlayerColor);
 
 const BOARD_SKIN_KEY = "chessai.boardSkin";
-type BoardSkin = "classic" | "wooden" | "legacy";
-const BOARD_SKINS: readonly BoardSkin[] = ["classic", "wooden", "legacy"];
+type BoardSkin = "classic" | "wooden" | "tournament" | "ocean" | "legacy";
+const BOARD_SKINS: readonly BoardSkin[] = [
+  "classic",
+  "wooden",
+  "tournament",
+  "ocean",
+  "legacy",
+];
 
 function storedBoardSkin(): BoardSkin {
   try {
@@ -366,7 +379,12 @@ function storedBoardSkin(): BoardSkin {
 let boardSkin: BoardSkin = storedBoardSkin();
 
 function pieceSrc(color: Side, type: string): string {
-  const folder = boardSkin === "legacy" ? "pieces" : `skins/${boardSkin}`;
+  // The colour-only themes reuse the classic Staunton pieces.
+  const folder =
+    boardSkin === "legacy" ? "pieces"
+      : boardSkin === "tournament" || boardSkin === "ocean"
+        ? "skins/classic"
+        : `skins/${boardSkin}`;
   return `/assets/${folder}/${color}${type}.svg`;
 }
 
@@ -604,6 +622,10 @@ let gameAnalysisTimer: number | null = null;
 let gameAnalysisPolling = false;
 /** Invalidates in-flight cached-analysis fetches when the active game changes. */
 let cachedAnalysisSeq = 0;
+/** Set once startup restore (or its rejection) has completed. */
+let sessionReady = false;
+let sessionSaveTimer: ReturnType<typeof setTimeout> | null = null;
+let lastSessionPayload: string | null = null;
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => {
@@ -655,74 +677,9 @@ function focusScoreFor(score: Score, sideToMove: Side, target: Side): string {
   return `${value > 0 ? "+" : ""}${(value / 100).toFixed(2)}`;
 }
 
-/**
- * Server and controller messages already exist in Persian. Translating them at
- * the presentation boundary keeps every call site unchanged and testable.
- */
-const MESSAGE_EN: Record<string, string> = {
-  "خطای نامشخص سرور محلی.": "Unknown local server error.",
-  "در حال بررسی…": "Checking…",
-  "بازی ذخیره‌شده باز شد. می‌توانید حرکات را بازبینی کنید.":
-    "Saved game opened. You can review the moves.",
-  "این بازی تمام شده است؛ قابل ادامه نیست. آنرا بازبینی کنید.":
-    "This game is finished and cannot be resumed. Review it instead.",
-  "بازی ذخیره‌شده از آخرین position ادامه می‌یابد.":
-    "The saved game resumes from its last position.",
-  "هیچ حرکتی برای ذخیره وجود ندارد.": "There are no moves to save.",
-  "ذخیره بازی ناموفق بود.": "Saving the game failed.",
-  "تغییر جدیدی برای ذخیره وجود ندارد؛ رکورد قبلی دست‌نخورده ماند.":
-    "Nothing new to save; the previous record was left unchanged.",
-  "ادامهٔ بازی ذخیره و آخرین وضعیت به‌روزرسانی شد.":
-    "The game was saved and its latest state updated.",
-  "بازی حالت بازی ذخیره شد.": "The play-mode game was saved.",
-  "بازی ذخیره شد. تحلیل بازی فعلی در حافظه بود؛ برای پیوند آن به بازی ذخیره‌شده، بازی را باز کنید و دوباره تحلیل را آغاز کنید.":
-    "Game saved. The current analysis was only in memory; open the saved game and start the analysis again to link it.",
-  "بازی با موفقیت ذخیره شد.": "Game saved successfully.",
-  "بازی حذف شد.": "Game deleted.",
-  "فایل PGN صادر شد.": "PGN file exported.",
-  "فایل PGN بیش از حد بزرگ است.": "The PGN file is too large.",
-  "وارد کردن PGN ناموفق بود.": "PGN import failed.",
-  "نام بازی به‌روزرسانی شد.": "Game name updated.",
-  "تغییر نام بازی ناموفق بود.": "Renaming the game failed.",
-  "تحلیل کامل شد، اما ذخیرهٔ نتیجه ناموفق بود؛ نتیجه فقط در حافظه است.":
-    "Analysis finished, but saving the result failed; it exists only in memory.",
-  "تحلیل متوقف شد و نتیجه‌ای ذخیره نشد.": "Analysis stopped without saving a result.",
-  "هیچ حرکتی برای تحلیل وجود ندارد.": "There are no moves to analyze.",
-  "شروع تحلیل بازی ناموفق بود.": "Starting game analysis failed.",
-  "در حالت بازبینی نمی‌توان حرکت جدید زد. ابتدا به بازی جدید بازگردید.":
-    "You cannot make a new move while reviewing. Return to a new game first.",
-  "شروع جستجوی بازی ناموفق بود.": "Starting the game search failed.",
-  "جستجو نتیجه‌ای نداد.": "The search returned no result.",
-  "حرکت انتخاب‌شده قانونی نبود و اجرا نشد.":
-    "The selected move was not legal and was not played.",
-  "جستجو توسط کاربر متوقف شد.": "The search was stopped by the user.",
-  " · توقف ایمنی دستگاه، نتیجه ناپایدار": " · device safety stop, unstable result",
-  " · نتیجه ناپایدار": " · unstable result",
-};
-
-const MESSAGE_PREFIX_EN: Array<[string, string]> = [
-  ["خطا در بارگذاری بازی‌های ذخیره‌شده: ", "Error loading saved games: "],
-  ["خطا در بازکردن بازی: ", "Error opening game: "],
-  ["خطا در ادامهٔ بازی: ", "Error resuming game: "],
-  ["ذخیره بازی ناموفق بود: ", "Saving the game failed: "],
-  ["خطا در حذف بازی: ", "Error deleting game: "],
-  ["خطا در صدور PGN: ", "Error exporting PGN: "],
-  ["وارد کردن PGN ناموفق بود: ", "PGN import failed: "],
-  ["تغییر نام بازی ناموفق بود: ", "Renaming the game failed: "],
-  ["خطا در دریافت پیشرفت تحلیل: ", "Error fetching analysis progress: "],
-  ["خطا در جستجوی بازی: ", "Game search error: "],
-];
-
+/** Translate controller/server text at the presentation boundary. */
 function localizeMessage(text: string): string {
-  if (lang === "fa" || !text) return text;
-  const exact = MESSAGE_EN[text];
-  if (exact) return exact;
-  for (const [prefix, en] of MESSAGE_PREFIX_EN) {
-    if (text.startsWith(prefix)) return en + text.slice(prefix.length);
-  }
-  const imported = /^PGN معتبر بود و (\d+) حرکت وارد شد\.$/.exec(text);
-  if (imported) return `PGN was valid; ${imported[1]} moves imported.`;
-  return text;
+  return translateMessage(text, lang);
 }
 
 function formatSavedDate(iso: string): string {
@@ -1109,8 +1066,6 @@ function renderEval(snapshot: GameSnapshot): void {
 
 function renderAnalysis(snapshot: GameSnapshot): void {
   renderEval(snapshot);
-  engineDepth.textContent =
-    analysis && analysis.ok ? String(analysis.depth) : "—";
 
   if (analyzing) {
     analysisBody.innerHTML = `<div class="analyzing"><span class="spinner"></span> ${T(lang, "در حال تحلیل با Stockfish…", "Analyzing with Stockfish…")}</div>`;
@@ -1121,7 +1076,7 @@ function renderAnalysis(snapshot: GameSnapshot): void {
     return;
   }
   if (!analysis.ok) {
-    analysisBody.innerHTML = `<div class="engine-error"><strong>${T(lang, "خطای موتور", "Engine error")}</strong><p>${escapeHtml(analysis.error)}</p></div>`;
+    analysisBody.innerHTML = `<div class="engine-error"><strong>${T(lang, "خطای موتور", "Engine error")}</strong><p>${escapeHtml(localizeMessage(analysis.error))}</p></div>`;
     return;
   }
   if (analysis.lines.length === 0) {
@@ -1139,7 +1094,6 @@ function renderAnalysis(snapshot: GameSnapshot): void {
   ];
   const colors = ["green", "blue", "yellow"];
   const targetTurn = sideToMove === targetColor;
-  const bestVerdict = focusVerdict(best.score, sideToMove, targetColor);
 
   const cards = analysis.lines
     .slice(0, 3)
@@ -1147,14 +1101,11 @@ function renderAnalysis(snapshot: GameSnapshot): void {
       const first = line.pv[0] ?? analysis.bestmove ?? "—";
       const san = uciToSan(baseFen, line.pv);
       const score = scoreText(line.score, sideToMove);
-      const verdict = focusVerdict(line.score, sideToMove, targetColor);
       return `<button class="suggestion ${colors[index]}" data-pv="${line.pv.join(" ")}">
         <span class="rank-dot">${index === 0 ? "✓" : ""}</span>
         <span class="suggestion-main">
-          <strong>${labels[index]}</strong>
           <span class="pv">${san || first}</span>
-          <small>${T(lang, "عمق", "Depth")} ${line.depth}</small>
-          <small class="focus-line">${T(lang, "دید", "View")} ${colorText(targetColor)}: ${escapeHtml(focusScoreFor(line.score, sideToMove, targetColor))} · ${escapeHtml(focusAdviceText(verdict))}</small>
+          <span class="suggestion-meta">${labels[index]} · ${T(lang, "عمق", "depth")} ${line.depth}</span>
         </span>
         <span class="score">${score.white}</span>
       </button>`;
@@ -1162,20 +1113,14 @@ function renderAnalysis(snapshot: GameSnapshot): void {
     .join("");
 
   analysisBody.innerHTML = `
-    <div class="focus-note" data-target="${targetColor}">
-      ${T(lang, "رنگ هدف", "Target color")}: <strong>${colorText(targetColor)}</strong> ·
-      ${targetTurn ? T(lang, "نوبت رنگ هدف — پیشنهادها مستقیماً برای رنگ هدف‌اند", "Target color to move — suggestions are for the target color") : T(lang, "نوبت حریف — پیشنهادها حرکات حریف‌اند و دید رنگ هدف در نوار نشان داده می‌شود", "Opponent to move — suggestions are the opponent's moves; the target color's view is shown below")}
-      <span class="focus-verdict">${escapeHtml(focusAdviceText(bestVerdict))}</span>
-    </div>
+    ${targetTurn ? "" : `<div class="focus-note" data-target="${targetColor}">${T(lang, "نوبت حریف", "Opponent to move")}</div>`}
     <div class="analysis-summary">
       <div><span class="label">${T(lang, "ارزیابی", "Evaluation")}</span><strong>${scoreText(best.score, sideToMove).white}</strong></div>
       <div><span class="label">${T(lang, "عمق", "Depth")}</span><strong>${analysis.depth}</strong></div>
       <div><span class="label">${T(lang, "خطوط", "Lines")}</span><strong>${analysis.lines.length}</strong></div>
       <div><span class="label">${T(lang, "زمان", "Time")}</span><strong>${analysis.elapsedMs}ms</strong></div>
     </div>
-    <div class="best-line">${T(lang, "بهترین", "Best")}: <strong>${uciToSan(baseFen, best.pv)}</strong></div>
-    <div class="suggestions">${cards}</div>
-    <div class="engine-path">${analysis.enginePath}</div>`;
+    <div class="suggestions">${cards}</div>`;
 }
 
 function summaryCell(label: string, value: string): string {
@@ -1359,14 +1304,27 @@ function renderToolbar(snapshot: GameSnapshot): void {
   );
 }
 
+/**
+ * Stepping through history is a move action too, so it gets the same sound as
+ * playing the move. Backward jumps use the move that was just undone.
+ */
+function playHistoryMoveSound(fromPly: number, toPly: number): void {
+  if (fromPly === toPly) return;
+  const index = (toPly > fromPly ? toPly : fromPly) - 1;
+  const move = game.getHistory()[index];
+  if (move) playMoveSound(move.isCapture);
+}
+
 /** Review navigation: read-only, works for saved games and normal analysis alike. */
 function reviewNavigate(action: "first" | "prev" | "next" | "last"): void {
   exitPreview();
   clearSelection();
+  const before = game.snapshot().cursor;
   if (action === "first") game.goToPly(0);
   else if (action === "prev") game.undo();
   else if (action === "next") game.redo();
   else game.goToPly(game.getHistory().length);
+  playHistoryMoveSound(before, game.snapshot().cursor);
   renderAll();
   void requestAnalysis();
 }
@@ -1430,10 +1388,11 @@ function applyBoardSkin(): void {
 
 function renderTargetFocus(): void {
   settingTargetColor.value = targetColor;
-  targetFocusBadge.textContent = T(
+  targetFocusBadge.textContent = `${T(lang, "رنگ هدف", "Target color")}: ${colorText(targetColor)}`;
+  targetFocusBadge.title = T(
     lang,
-    `رنگ هدف: ${colorText(targetColor)} — تحلیل و اشتباهات از دید ${colorText(targetColor)}`,
-    `Target color: ${colorText(targetColor)} — analysis and mistakes from ${colorText(targetColor)}'s view`,
+    "تحلیل و اشتباهات از دید این رنگ",
+    "Analysis and mistakes from this color's view",
   );
   targetFocusBadge.dataset.target = targetColor;
 }
@@ -1461,11 +1420,7 @@ function renderAll(): void {
   reviewBar.hidden = !activeGameId;
   if (activeGameId) reviewInfo.textContent = reviewText(snapshot);
   settingPlayEnabled.checked = playEnabled;
-}
-
-function setEngineState(online: boolean): void {
-  engineState.textContent = online ? T(lang, "آنلاین", "Online") : T(lang, "آفلاین", "Offline");
-  engineState.className = `engine-state ${online ? "online" : "offline"}`;
+  scheduleSessionSave();
 }
 
 async function checkEngineStatus(): Promise<void> {
@@ -1477,7 +1432,6 @@ async function checkEngineStatus(): Promise<void> {
       error: string | null;
     };
     if (status.connected && status.engine) {
-      setEngineState(true);
       engineBadge.textContent = T(
         lang,
         `Stockfish متصل — ${status.engine.path.split("/").pop()}`,
@@ -1485,13 +1439,15 @@ async function checkEngineStatus(): Promise<void> {
       );
       engineBadge.className = "engine-badge ok";
     } else {
-      setEngineState(false);
-      engineBadge.textContent = status.error ?? T(lang, "Stockfish در دسترس نیست", "Stockfish unavailable");
+      engineBadge.textContent =
+        (status.error && localizeMessage(status.error)) ||
+        T(lang, "Stockfish در دسترس نیست", "Stockfish unavailable");
       engineBadge.className = "engine-badge error";
     }
   } catch (error) {
-    setEngineState(false);
-    engineBadge.textContent = `${T(lang, "خطای سرور محلی", "Local server error")}: ${error instanceof Error ? error.message : error}`;
+    engineBadge.textContent = `${T(lang, "خطای سرور محلی", "Local server error")}: ${localizeMessage(
+      error instanceof Error ? error.message : String(error),
+    )}`;
     engineBadge.className = "engine-badge error";
   }
 }
@@ -2267,6 +2223,7 @@ function renderPlayAll(): void {
   btnPlayStop.disabled = !playBusy;
   previewBar.hidden = true;
   reviewBar.hidden = true;
+  scheduleSessionSave();
 }
 
 function stopPlayPolling(): void {
@@ -2843,9 +2800,11 @@ moveListEl.addEventListener("click", (event) => {
   const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-ply]");
   if (!button) return;
   const ply = Number(button.dataset.ply);
+  const before = game.snapshot().cursor;
   exitPreview();
   clearSelection();
   game.goToPly(ply);
+  playHistoryMoveSound(before, game.snapshot().cursor);
   renderAll();
   void requestAnalysis();
 });
@@ -2861,9 +2820,11 @@ gameAnalysisMoves.addEventListener("click", (event) => {
   const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-analysis-ply]");
   if (!button) return;
   const ply = Number(button.dataset.analysisPly);
+  const before = game.snapshot().cursor;
   exitPreview();
   clearSelection();
   game.goToPly(ply);
+  playHistoryMoveSound(before, game.snapshot().cursor);
   renderAll();
   // Keep the live MultiPV panel in sync with the newly displayed position.
   void requestAnalysis();
@@ -3178,6 +3139,227 @@ function initDiagnostics(): void {
   window.setInterval(refresh, 500);
 }
 
+/* ---------- active-session persistence across reloads ---------- */
+
+function sessionStore(): SessionStorage | null {
+  try {
+    return localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** Stable shape: while running, the absolute deadline is authoritative. */
+function sessionClock(): SessionClock {
+  const running = clock.running && clock.deadlineAt !== null;
+  return {
+    initialSeconds: clock.initialSeconds,
+    incrementSeconds: clock.incrementSeconds,
+    whiteRemainingMs: clock.whiteRemainingMs,
+    blackRemainingMs: clock.blackRemainingMs,
+    active: clock.active,
+    winner: clock.winner,
+    running,
+    deadlineAt: running ? clock.deadlineAt : null,
+  };
+}
+
+function currentSessionSnapshot(): SessionSnapshot {
+  const mode: SessionSnapshot["mode"] = activeGameId
+    ? "review"
+    : isPlayView()
+      ? "play"
+      : "analysis";
+  const live = mode === "play" ? playGame : game;
+  const snapshot = live?.snapshot();
+  return {
+    version: 1,
+    mode,
+    pgn:
+      mode !== "play" && game.getHistory().length > 0
+        ? game.exportFullPgn()
+        : null,
+    cursor: snapshot?.cursor ?? 0,
+    activeGameId,
+    playGameId,
+    playEnabled,
+    playerColor,
+    savedBoardOrientation,
+    activeSideTab,
+    currentSavedName,
+    whiteName: saveWhite.value,
+    blackName: saveBlack.value,
+    result: saveResult.value,
+    clock: sessionClock(),
+    clockPausedByUser,
+    clockWinner,
+    clockPausedBeforePlay,
+    reviewReturn,
+    play:
+      mode === "play" && playGame
+        ? {
+            pgn: playGame.exportFullPgn(),
+            playGameId,
+            playMode,
+            playHumanColor,
+            playPlayerLevel,
+            playOpponentLevel,
+            resumeClock: playResumeClock,
+            resumeMoveCount: playResumeMoveCount,
+          }
+        : null,
+  };
+}
+
+/** Synchronous flush used by pagehide/visibilitychange. */
+function persistSessionNow(): void {
+  if (!sessionReady) return;
+  if (sessionSaveTimer !== null) {
+    clearTimeout(sessionSaveTimer);
+    sessionSaveTimer = null;
+  }
+  try {
+    const snapshot = currentSessionSnapshot();
+    const payload = JSON.stringify(snapshot);
+    if (payload === lastSessionPayload) return;
+    if (writeSessionSnapshot(sessionStore(), snapshot)) {
+      lastSessionPayload = payload;
+    }
+  } catch {
+    // Persistence is best-effort; it must never break rendering or unloading.
+  }
+}
+
+/** Debounced so selection/rendering churn does not write on every frame. */
+function scheduleSessionSave(): void {
+  if (!sessionReady || sessionSaveTimer !== null) return;
+  sessionSaveTimer = setTimeout(() => {
+    sessionSaveTimer = null;
+    persistSessionNow();
+  }, 150);
+}
+
+function clockFromSession(value: SessionClock | null): ClockState | null {
+  if (!value) return null;
+  const saved = normalizeSavedClock(value);
+  if (!saved) return null;
+  const deadlineAt = value.running ? value.deadlineAt : null;
+  const running = deadlineAt !== null;
+  return {
+    ...saved,
+    running,
+    deadlineAt: running ? deadlineAt : null,
+  };
+}
+
+/**
+ * Restore the last active session. Returns false when there is nothing valid
+ * to restore; a corrupt document is discarded rather than half-applied.
+ */
+function restoreSessionSnapshot(): boolean {
+  const store = sessionStore();
+  const snapshot = readSessionSnapshot(store);
+  if (!snapshot) {
+    sessionReady = true;
+    return false;
+  }
+
+  // Validate PGN before mutating any UI state. The probe is reused for play.
+  let playTarget: ChessGame | null = null;
+  let mainPgn: string | null = null;
+  try {
+    if (snapshot.mode === "play" && snapshot.play) {
+      playTarget = new ChessGame();
+      playTarget.importPgn(snapshot.play.pgn);
+    } else if (snapshot.pgn) {
+      const probe = new ChessGame();
+      probe.importPgn(snapshot.pgn);
+      mainPgn = snapshot.pgn;
+    }
+  } catch {
+    clearSessionSnapshot(store);
+    sessionReady = true;
+    return false;
+  }
+
+  saveWhite.value = snapshot.whiteName || T(lang, "سفید", "White");
+  saveBlack.value = snapshot.blackName || T(lang, "سیاه", "Black");
+  saveResult.value = snapshot.result;
+  currentSavedName = snapshot.currentSavedName;
+  activeSideTab = snapshot.activeSideTab;
+  playerColor = normalizePlayerColor(snapshot.playerColor);
+  savedBoardOrientation = snapshot.savedBoardOrientation;
+  clockPausedByUser = snapshot.clockPausedByUser;
+  clockWinner = snapshot.clockWinner;
+  clockPausedBeforePlay = snapshot.clockPausedBeforePlay;
+  const restoredClock = clockFromSession(snapshot.clock);
+
+  if (snapshot.mode === "play" && snapshot.play && playTarget) {
+    activeGameId = null;
+    playEnabled = true;
+    playGame = playTarget;
+    playGameId = snapshot.play.playGameId;
+    playMode = snapshot.play.playMode;
+    playHumanColor = snapshot.play.playHumanColor;
+    playPlayerLevel = snapshot.play.playPlayerLevel;
+    playOpponentLevel = snapshot.play.playOpponentLevel;
+    playResumeClock = snapshot.play.resumeClock;
+    playResumeMoveCount = snapshot.play.resumeMoveCount;
+    playArrows = [];
+    playMessage = "";
+    playBusy = false;
+    applySession({
+      activeGameId: null,
+      playGameId: snapshot.play.playGameId,
+      playEnabled: true,
+    });
+    savedBoardOrientation = null;
+    activeSideTab = "history";
+    clock =
+      restoredClock ??
+      createClockForSide(
+        preferredClockConfig,
+        playTarget.snapshot().turn,
+        Date.now(),
+      );
+    clockWinner = clock.winner;
+    clockPausedByUser = !clock.running || Boolean(clock.winner);
+  } else {
+    activeGameId = snapshot.activeGameId;
+    playEnabled = false;
+    playGame = null;
+    playGameId = null;
+    if (mainPgn) {
+      game.importPgn(mainPgn);
+      game.goToPly(Math.min(snapshot.cursor, game.getHistory().length));
+    } else {
+      game.newGame();
+    }
+    clock =
+      restoredClock ??
+      createClockForSide(
+        preferredClockConfig,
+        game.snapshot().turn,
+        Date.now(),
+      );
+    clockWinner = snapshot.clockWinner ?? clock.winner;
+    savedBoardOrientation = snapshot.savedBoardOrientation;
+    reviewReturn = snapshot.reviewReturn;
+    applySession({
+      activeGameId: snapshot.activeGameId,
+      playGameId: null,
+      playEnabled: false,
+    });
+  }
+
+  resetGameAnalysis(false);
+  clearSelection();
+  exitPreview();
+  lastSessionPayload = null;
+  sessionReady = true;
+  return true;
+}
+
 function openSaveModal(): void {
   saveName.value = currentSavedName ?? "";
   saveModal.hidden = false;
@@ -3272,6 +3454,9 @@ confirmModal.addEventListener("click", (event) => {
   }
 });
 
+// Recreate the last active game/mode before the first render.
+restoreSessionSnapshot();
+
 updateTimeControlUi();
 applyBoardSkin();
 gameAnalysisModeSelect.value = gameAnalysisMode;
@@ -3285,7 +3470,25 @@ startClockTicker();
 void loadSavedGames();
 void checkEngineStatus();
 void refreshWakeLockStatus();
-void requestAnalysis();
+if (isPlayView()) {
+  // Resuming a live play session: let the engine take its next turn (or show
+  // suggestions); never analyse the separate review/analysis game behind it.
+  const snapshot = playGame?.snapshot();
+  if (snapshot && !snapshot.isGameOver && !clockWinner) {
+    void startPlaySearch(
+      playMode === "ai" && snapshot.turn !== playHumanColor,
+    );
+  }
+} else {
+  void requestAnalysis();
+  if (activeGameId) void loadCachedGameAnalysis(activeGameId);
+}
+
+// Flush the active session on real page exits, not just after the debounce.
+window.addEventListener("pagehide", () => persistSessionNow());
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) persistSessionNow();
+});
 
 // Progressive Web App: register the local service worker for offline UI.
 // Registration failures (unsupported browser, non-secure context) are harmless.

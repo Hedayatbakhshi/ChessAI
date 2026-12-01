@@ -38,15 +38,17 @@ const SKINS: Record<SkinId, Record<Side, Palette>> = {
     },
   },
   wooden: {
+    // Cream boxwood and dark walnut, like a real tournament set. The grain is
+    // a whisper, not an orange tint over the whole piece.
     w: {
-      stroke: "#6b4324", body: ["#fff1cc", "#e5c187", "#b9834b"],
-      side: ["#a97038", "#f4dcb0", "#8d5a2c"], head: ["#fff6df", "#d8b279"],
-      detail: "#8a5a2c", shine: "#fffaea", grain: "rgba(112,68,28,0.18)", shadow: 0.3,
+      stroke: "#6f4d2e", body: ["#fff8e7", "#ead7b4", "#c9a97a"],
+      side: ["#a98456", "#f6e7c9", "#8c6a42"], head: ["#fffaf0", "#dfc59a"],
+      detail: "#7b5a37", shine: "#fffdf6", grain: "rgba(96,64,34,0.10)", shadow: 0.26,
     },
     b: {
-      stroke: "#2a150b", body: ["#8a5a34", "#4a2a16", "#24120a"],
-      side: ["#1a0d06", "#6b4021", "#0e0704"], head: ["#a06d3f", "#3d2111"],
-      detail: "#c69a68", shine: "#d8b286", grain: "rgba(0,0,0,0.22)", shadow: 0.42,
+      stroke: "#1c110a", body: ["#5c4634", "#32241a", "#17100b"],
+      side: ["#120c08", "#4b3727", "#0b0705"], head: ["#806954", "#241a12"],
+      detail: "#b99d80", shine: "#a98f72", grain: "rgba(0,0,0,0.14)", shadow: 0.4,
     },
   },
 };
@@ -181,7 +183,7 @@ for (const skin of ["classic", "wooden"] as SkinId[]) {
   <ellipse cx="50" cy="92" rx="30" ry="4.5" fill="#000000" opacity="${palette.shadow}"/>
   <g filter="url(#shadow)">${SHAPES[piece](palette, skin)}
   </g>
-  ${skin === "wooden" ? `<rect x="0" y="0" width="100" height="100" fill="url(#grain)" opacity="0.5" style="mix-blend-mode:multiply"/>` : ""}
+  ${skin === "wooden" ? `<rect x="0" y="0" width="100" height="100" fill="url(#grain)" opacity="0.22" style="mix-blend-mode:multiply"/>` : ""}
 </svg>
 `;
       await Bun.write(join(dir, `${side}${piece}.svg`), svg);

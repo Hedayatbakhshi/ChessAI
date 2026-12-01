@@ -6,9 +6,23 @@ const css = readFileSync("web/styles.css", "utf8");
 const server = readFileSync("src/server/index.ts", "utf8");
 const types = readFileSync("src/shared/types.ts", "utf8");
 
-test("engine errors are escaped before being rendered as HTML", () => {
-  expect(app).toContain("escapeHtml(analysis.error)");
+test("engine errors are translated and escaped before being rendered as HTML", () => {
+  expect(app).toContain("escapeHtml(localizeMessage(analysis.error))");
   expect(app).not.toContain("<p>${analysis.error}</p>");
+});
+
+test("stepping through move history plays the corresponding move sound", () => {
+  const navigation = app.slice(
+    app.indexOf("function reviewNavigate"),
+    app.indexOf("function renderSavedList"),
+  );
+  expect(navigation).toContain("playHistoryMoveSound");
+  const moveList = app.slice(
+    app.indexOf('moveListEl.addEventListener("click"'),
+    app.indexOf('analysisBody.addEventListener("click"'),
+  );
+  expect(moveList).toContain("playHistoryMoveSound");
+  expect(app).toContain("playMoveSound(move.isCapture)");
 });
 
 test("cached game analysis is protected by a request sequence and game id", () => {

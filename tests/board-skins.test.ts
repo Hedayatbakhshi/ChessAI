@@ -56,6 +56,17 @@ test("skin selection is a persisted setting with a real preview", () => {
   expect(app).toContain("boardSkinPreview.innerHTML");
 });
 
+test("additional colour-only themes reuse the classic pieces", () => {
+  expect(html).toContain('value="tournament"');
+  expect(html).toContain('value="ocean"');
+  expect(app).toContain('boardSkin === "tournament"');
+  expect(app).toContain('boardSkin === "ocean"');
+  expect(css).toContain('body[data-skin="tournament"] .square.dark.grain-0');
+  expect(css).toContain('body[data-skin="ocean"] .square.dark.grain-0');
+  expect(css).toContain('body[data-skin="tournament"] .preview-square.dark');
+  expect(css).toContain('body[data-skin="ocean"] .preview-square.dark');
+});
+
 test("changing a skin only changes images and CSS, never game logic", () => {
   const board = readFileSync("web/components/Board.tsx", "utf8");
   expect(app).toContain("document.body.dataset.skin = boardSkin");

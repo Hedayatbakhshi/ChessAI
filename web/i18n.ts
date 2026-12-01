@@ -50,6 +50,7 @@ const STATIC_EN: Record<string, string> = Object.fromEntries(
   Object.entries({
     "تحلیلگر آفلاین شطرنج — Stockfish 19": "Offline chess analyzer — Stockfish 19",
     "تحلیل آفلاین شطرنج": "Offline chess analysis",
+    "تحلیل آفلاین": "Offline analysis",
     "تحلیل عمیق، موتور قدرتمند": "Deep analysis, powerful engine",
     "در حال بررسی موتور…": "Checking engine…",
     "حالت تحلیل": "Analysis mode",
@@ -94,6 +95,8 @@ const STATIC_EN: Record<string, string> = Object.fromEntries(
     "سیاه": "Black",
     "پوستهٔ تخته و مهره‌ها": "Board and piece theme",
     "پوستهٔ قبلی (Staunton)": "Legacy theme (Staunton)",
+    "تورنمنت (سیاه و کرم)": "Tournament (black & cream)",
+    "اقیانوس (آبی و کرم)": "Ocean (blue & cream)",
     "سیستم": "System",
     "روشن ماندن صفحه هنگام تحلیل بازی": "Keep the screen awake during game analysis",
     "صدای حرکت مهره‌ها": "Piece move sounds",
@@ -159,6 +162,7 @@ const STATIC_ATTRS = Object.fromEntries(
   Object.entries({
     "منو": "Menu",
     "منوی اصلی": "Main menu",
+    "تنظیمات": "Settings",
     "ذخیره بازی فعلی": "Save current game",
     "اولین حرکت": "First move",
     "حرکت قبلی": "Previous move",

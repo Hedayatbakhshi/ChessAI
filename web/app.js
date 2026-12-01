@@ -294,8 +294,8 @@
       }
       peg$startRuleFunction = peg$startRuleFunctions[options.startRule];
     }
-    function peg$literalExpectation(text, ignoreCase) {
-      return { type: "literal", text, ignoreCase };
+    function peg$literalExpectation(text2, ignoreCase) {
+      return { type: "literal", text: text2, ignoreCase };
     }
     function peg$classExpectation(parts, inverted, ignoreCase) {
       return { type: "class", parts, inverted, ignoreCase };
@@ -3593,10 +3593,10 @@
         const descriptor = typeof input === "string" && isUci(input) ? uciToDescriptor(input) : input;
         const played = this.chess.move(descriptor);
         this.moves.length = this.cursor;
-        const record = moveToRecord(played, this.cursor);
-        this.moves.push(record);
+        const record2 = moveToRecord(played, this.cursor);
+        this.moves.push(record2);
         this.cursor++;
-        return { ok: true, move: record, snapshot: this.snapshot() };
+        return { ok: true, move: record2, snapshot: this.snapshot() };
       } catch (error) {
         return { ok: false, error: errorMessage(error), snapshot: this.snapshot() };
       }
@@ -4156,8 +4156,8 @@
 
   // src/storage/tauriGameStorage.ts
   var ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  async function sha256Hex(text) {
-    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  async function sha256Hex(text2) {
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text2));
     return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
   }
   function newId() {
@@ -4191,16 +4191,16 @@
     read(id) {
       return this.bridge.invoke("storage_read", { kind: "games", id });
     }
-    write(id, record) {
-      const contents = JSON.stringify(record, null, 2);
+    write(id, record2) {
+      const contents = JSON.stringify(record2, null, 2);
       return this.bridge.invoke("storage_write", { kind: "games", id, contents });
     }
     async all() {
       const documents = await this.bridge.invoke("storage_list", { kind: "games" });
       const games = [];
       for (const contents of documents) {
-        const record = parseRecord(contents);
-        if (record) games.push(record);
+        const record2 = parseRecord(contents);
+        if (record2) games.push(record2);
       }
       return games;
     }
@@ -4296,14 +4296,14 @@
     constructor(bridge) {
       __publicField(this, "bridge", bridge);
     }
-    async save(record) {
-      if (!ID_PATTERN.test(record.gameId)) throw new Error("invalid game id");
+    async save(record2) {
+      if (!ID_PATTERN.test(record2.gameId)) throw new Error("invalid game id");
       await this.bridge.invoke("storage_write", {
         kind: "analysis",
-        id: record.gameId,
-        contents: JSON.stringify(record, null, 2)
+        id: record2.gameId,
+        contents: JSON.stringify(record2, null, 2)
       });
-      return record;
+      return record2;
     }
     async get(gameId) {
       if (!ID_PATTERN.test(gameId)) return null;
@@ -5456,17 +5456,17 @@
     constructor() {
       __publicField(this, "records", /* @__PURE__ */ new Map());
     }
-    async save(record) {
-      const existing = this.records.get(record.gameId);
-      if (existing && Date.parse(existing.createdAt) > Date.parse(record.createdAt)) {
+    async save(record2) {
+      const existing = this.records.get(record2.gameId);
+      if (existing && Date.parse(existing.createdAt) > Date.parse(record2.createdAt)) {
         throw new AnalysisConflictError();
       }
-      this.records.set(record.gameId, clone(record));
-      return clone(record);
+      this.records.set(record2.gameId, clone(record2));
+      return clone(record2);
     }
     async get(gameId) {
-      const record = this.records.get(gameId);
-      return record ? clone(record) : null;
+      const record2 = this.records.get(gameId);
+      return record2 ? clone(record2) : null;
     }
     async delete(gameId) {
       return this.records.delete(gameId);
@@ -5849,7 +5849,7 @@
           createdAt: (/* @__PURE__ */ new Date()).toISOString()
         };
         if (gameId && gameSignature) {
-          const record = {
+          const record2 = {
             ...result,
             gameId,
             gameSignature
@@ -5861,7 +5861,7 @@
           } else {
             try {
               if (!this.isCurrent(jobId)) return;
-              await this.store.save(record);
+              await this.store.save(record2);
               saved = true;
             } catch (error) {
               if (!this.isCurrent(jobId)) return;
@@ -6367,11 +6367,11 @@
       rank: file2 === (playerColor2 === "w" ? "a" : "h") ? String(rank2) : null
     };
   }
-  function boardOrientationFromRecord(record) {
-    if (record.boardOrientation === "w" || record.boardOrientation === "b") {
-      return record.boardOrientation;
+  function boardOrientationFromRecord(record2) {
+    if (record2.boardOrientation === "w" || record2.boardOrientation === "b") {
+      return record2.boardOrientation;
     }
-    return record.playerColor === "b" ? "b" : "w";
+    return record2.playerColor === "b" ? "b" : "w";
   }
 
   // src/client/tauriApi.ts
@@ -6485,21 +6485,21 @@
           if (route === "/api/game-analysis/start" && method === "POST") {
             const b2 = await bodyOf(request);
             const id = typeof b2.gameId === "string" ? b2.gameId : null;
-            const record = id ? await games.get(id) : null;
-            if (id && !record) return json({ ok: false, error: "\u0628\u0627\u0632\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F." }, 404);
-            const pgn2 = (_b = record == null ? void 0 : record.pgn) != null ? _b : b2.pgn;
+            const record2 = id ? await games.get(id) : null;
+            if (id && !record2) return json({ ok: false, error: "\u0628\u0627\u0632\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F." }, 404);
+            const pgn2 = (_b = record2 == null ? void 0 : record2.pgn) != null ? _b : b2.pgn;
             if (typeof pgn2 !== "string") throw new PgnValidationError("PGN \u0627\u0631\u0633\u0627\u0644\u0634\u062F\u0647 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A.");
-            const started = await gameAnalysis.start({ pgn: pgn2, gameId: id, gameSignature: record == null ? void 0 : record.signature, mode: b2.mode });
+            const started = await gameAnalysis.start({ pgn: pgn2, gameId: id, gameSignature: record2 == null ? void 0 : record2.signature, mode: b2.mode });
             return json(started.ok ? { ok: true, ...started } : started, started.ok ? 200 : 400);
           }
           if (route === "/api/game-analysis/stop" && method === "POST") return json({ ok: true, stopped: await gameAnalysis.stop() });
           if (route === "/api/game-analysis/result" && method === "GET") {
             const id = url.searchParams.get("gameId");
             if (!id) return json({ ok: true, result: gameAnalysis.status().result });
-            const record = await games.get(id);
-            if (!record) return json({ ok: false, error: "\u0628\u0627\u0632\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F." }, 404);
+            const record2 = await games.get(id);
+            if (!record2) return json({ ok: false, error: "\u0628\u0627\u0632\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F." }, 404);
             const requestedMode = url.searchParams.get("mode");
-            return json({ ok: true, result: await gameAnalysis.loadForGame(id, record.signature, requestedMode ? settingsForMode(requestedMode) : void 0), cached: true });
+            return json({ ok: true, result: await gameAnalysis.loadForGame(id, record2.signature, requestedMode ? settingsForMode(requestedMode) : void 0), cached: true });
           }
           if (route === "/api/games" && method === "GET") return json({ ok: true, games: await games.list() });
           if (route === "/api/games" && method === "POST") {
@@ -7050,6 +7050,7 @@
     Object.entries({
       "\u062A\u062D\u0644\u06CC\u0644\u06AF\u0631 \u0622\u0641\u0644\u0627\u06CC\u0646 \u0634\u0637\u0631\u0646\u062C \u2014 Stockfish 19": "Offline chess analyzer \u2014 Stockfish 19",
       "\u062A\u062D\u0644\u06CC\u0644 \u0622\u0641\u0644\u0627\u06CC\u0646 \u0634\u0637\u0631\u0646\u062C": "Offline chess analysis",
+      "\u062A\u062D\u0644\u06CC\u0644 \u0622\u0641\u0644\u0627\u06CC\u0646": "Offline analysis",
       "\u062A\u062D\u0644\u06CC\u0644 \u0639\u0645\u06CC\u0642\u060C \u0645\u0648\u062A\u0648\u0631 \u0642\u062F\u0631\u062A\u0645\u0646\u062F": "Deep analysis, powerful engine",
       "\u062F\u0631 \u062D\u0627\u0644 \u0628\u0631\u0631\u0633\u06CC \u0645\u0648\u062A\u0648\u0631\u2026": "Checking engine\u2026",
       "\u062D\u0627\u0644\u062A \u062A\u062D\u0644\u06CC\u0644": "Analysis mode",
@@ -7093,6 +7094,8 @@
       "\u0633\u06CC\u0627\u0647": "Black",
       "\u067E\u0648\u0633\u062A\u0647\u0654 \u062A\u062E\u062A\u0647 \u0648 \u0645\u0647\u0631\u0647\u200C\u0647\u0627": "Board and piece theme",
       "\u067E\u0648\u0633\u062A\u0647\u0654 \u0642\u0628\u0644\u06CC (Staunton)": "Legacy theme (Staunton)",
+      "\u062A\u0648\u0631\u0646\u0645\u0646\u062A (\u0633\u06CC\u0627\u0647 \u0648 \u06A9\u0631\u0645)": "Tournament (black & cream)",
+      "\u0627\u0642\u06CC\u0627\u0646\u0648\u0633 (\u0622\u0628\u06CC \u0648 \u06A9\u0631\u0645)": "Ocean (blue & cream)",
       "\u0633\u06CC\u0633\u062A\u0645": "System",
       "\u0631\u0648\u0634\u0646 \u0645\u0627\u0646\u062F\u0646 \u0635\u0641\u062D\u0647 \u0647\u0646\u06AF\u0627\u0645 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC": "Keep the screen awake during game analysis",
       "\u0635\u062F\u0627\u06CC \u062D\u0631\u06A9\u062A \u0645\u0647\u0631\u0647\u200C\u0647\u0627": "Piece move sounds",
@@ -7152,6 +7155,7 @@
     Object.entries({
       "\u0645\u0646\u0648": "Menu",
       "\u0645\u0646\u0648\u06CC \u0627\u0635\u0644\u06CC": "Main menu",
+      "\u062A\u0646\u0638\u06CC\u0645\u0627\u062A": "Settings",
       "\u0630\u062E\u06CC\u0631\u0647 \u0628\u0627\u0632\u06CC \u0641\u0639\u0644\u06CC": "Save current game",
       "\u0627\u0648\u0644\u06CC\u0646 \u062D\u0631\u06A9\u062A": "First move",
       "\u062D\u0631\u06A9\u062A \u0642\u0628\u0644\u06CC": "Previous move",
@@ -7314,6 +7318,9 @@
     saved: "saved-panel",
     settings: "settings-panel"
   };
+  function isSideTab(value) {
+    return SIDE_TABS.some((tab) => tab.id === value);
+  }
 
   // web/components/SideNav.tsx
   function SideNav({
@@ -7369,8 +7376,8 @@
   }
 
   // web/components/StatusLine.tsx
-  function StatusLine({ text }) {
-    return /* @__PURE__ */ u2(S, { children: text });
+  function StatusLine({ text: text2 }) {
+    return /* @__PURE__ */ u2(S, { children: text2 });
   }
 
   // web/components/Toolbar.tsx
@@ -7379,7 +7386,7 @@
     actions,
     lang: lang2 = "fa"
   }) {
-    const text = (fa, en) => T2(lang2, fa, en);
+    const text2 = (fa, en) => T2(lang2, fa, en);
     return /* @__PURE__ */ u2(S, { children: [
       /* @__PURE__ */ u2("div", { class: "toolbar-group nav-group", children: [
         /* @__PURE__ */ u2(
@@ -7387,14 +7394,14 @@
           {
             id: "btn-new",
             type: "button",
-            title: text("\u0634\u0631\u0648\u0639 \u0628\u0627\u0632\u06CC \u062C\u062F\u06CC\u062F", "Start a new game"),
+            title: text2("\u0634\u0631\u0648\u0639 \u0628\u0627\u0632\u06CC \u062C\u062F\u06CC\u062F", "Start a new game"),
             onClick: actions.newGame,
             children: [
               /* @__PURE__ */ u2("span", { class: "toolbar-icon", "aria-hidden": "true", children: /* @__PURE__ */ u2("svg", { viewBox: "0 0 24 24", children: [
                 /* @__PURE__ */ u2("circle", { cx: "12", cy: "12", r: "8" }),
                 /* @__PURE__ */ u2("path", { d: "M12 8v8M8 12h8" })
               ] }) }),
-              /* @__PURE__ */ u2("small", { children: text("\u062C\u062F\u06CC\u062F", "New") })
+              /* @__PURE__ */ u2("small", { children: text2("\u062C\u062F\u06CC\u062F", "New") })
             ]
           }
         ),
@@ -7403,7 +7410,7 @@
           {
             id: "btn-start",
             type: "button",
-            title: text("\u0627\u0628\u062A\u062F\u0627\u06CC \u0628\u0627\u0632\u06CC", "Start of game"),
+            title: text2("\u0627\u0628\u062A\u062F\u0627\u06CC \u0628\u0627\u0632\u06CC", "Start of game"),
             disabled: view.nav.first,
             onClick: actions.first,
             children: [
@@ -7411,7 +7418,7 @@
                 /* @__PURE__ */ u2("path", { d: "M6 6v12" }),
                 /* @__PURE__ */ u2("path", { d: "M18 7l-8 5 8 5z" })
               ] }) }),
-              /* @__PURE__ */ u2("small", { children: text("\u0627\u0628\u062A\u062F\u0627", "Start") })
+              /* @__PURE__ */ u2("small", { children: text2("\u0627\u0628\u062A\u062F\u0627", "Start") })
             ]
           }
         ),
@@ -7420,12 +7427,12 @@
           {
             id: "btn-prev",
             type: "button",
-            title: text("\u062D\u0631\u06A9\u062A \u0642\u0628\u0644\u06CC", "Previous move"),
+            title: text2("\u062D\u0631\u06A9\u062A \u0642\u0628\u0644\u06CC", "Previous move"),
             disabled: view.nav.prev,
             onClick: actions.prev,
             children: [
               /* @__PURE__ */ u2("span", { class: "toolbar-icon", "aria-hidden": "true", children: /* @__PURE__ */ u2("svg", { viewBox: "0 0 24 24", children: /* @__PURE__ */ u2("path", { d: "M15 6l-6 6 6 6" }) }) }),
-              /* @__PURE__ */ u2("small", { children: text("\u0642\u0628\u0644\u06CC", "Prev") })
+              /* @__PURE__ */ u2("small", { children: text2("\u0642\u0628\u0644\u06CC", "Prev") })
             ]
           }
         ),
@@ -7434,12 +7441,12 @@
           {
             id: "btn-next",
             type: "button",
-            title: text("\u062D\u0631\u06A9\u062A \u0628\u0639\u062F\u06CC", "Next move"),
+            title: text2("\u062D\u0631\u06A9\u062A \u0628\u0639\u062F\u06CC", "Next move"),
             disabled: view.nav.next,
             onClick: actions.next,
             children: [
               /* @__PURE__ */ u2("span", { class: "toolbar-icon", "aria-hidden": "true", children: /* @__PURE__ */ u2("svg", { viewBox: "0 0 24 24", children: /* @__PURE__ */ u2("path", { d: "M9 6l6 6-6 6" }) }) }),
-              /* @__PURE__ */ u2("small", { children: text("\u0628\u0639\u062F\u06CC", "Next") })
+              /* @__PURE__ */ u2("small", { children: text2("\u0628\u0639\u062F\u06CC", "Next") })
             ]
           }
         ),
@@ -7448,7 +7455,7 @@
           {
             id: "btn-current",
             type: "button",
-            title: text("\u0627\u0646\u062A\u0647\u0627\u06CC \u0628\u0627\u0632\u06CC", "End of game"),
+            title: text2("\u0627\u0646\u062A\u0647\u0627\u06CC \u0628\u0627\u0632\u06CC", "End of game"),
             disabled: view.nav.last,
             onClick: actions.last,
             children: [
@@ -7456,7 +7463,7 @@
                 /* @__PURE__ */ u2("path", { d: "M18 6v12" }),
                 /* @__PURE__ */ u2("path", { d: "M6 7l8 5-8 5z" })
               ] }) }),
-              /* @__PURE__ */ u2("small", { children: text("\u067E\u0627\u06CC\u0627\u0646", "End") })
+              /* @__PURE__ */ u2("small", { children: text2("\u067E\u0627\u06CC\u0627\u0646", "End") })
             ]
           }
         )
@@ -7467,7 +7474,7 @@
           {
             id: "btn-clock",
             type: "button",
-            title: text("\u062A\u0648\u0642\u0641 \u06CC\u0627 \u0627\u062F\u0627\u0645\u0647 \u0633\u0627\u0639\u062A", "Pause or resume the clock"),
+            title: text2("\u062A\u0648\u0642\u0641 \u06CC\u0627 \u0627\u062F\u0627\u0645\u0647 \u0633\u0627\u0639\u062A", "Pause or resume the clock"),
             "aria-pressed": String(view.clockRunning),
             class: view.clockRunning ? "on" : "",
             disabled: view.clockDisabled,
@@ -7483,7 +7490,7 @@
           {
             id: "btn-arrows",
             type: "button",
-            title: text("\u0646\u0645\u0627\u06CC\u0634 \u06CC\u0627 \u0645\u062E\u0641\u06CC \u06A9\u0631\u062F\u0646 \u0641\u0644\u0634\u200C\u0647\u0627", "Show or hide arrows"),
+            title: text2("\u0646\u0645\u0627\u06CC\u0634 \u06CC\u0627 \u0645\u062E\u0641\u06CC \u06A9\u0631\u062F\u0646 \u0641\u0644\u0634\u200C\u0647\u0627", "Show or hide arrows"),
             "aria-pressed": String(view.showArrows),
             class: view.showArrows ? "on" : "",
             onClick: actions.toggleArrows,
@@ -7492,7 +7499,7 @@
                 /* @__PURE__ */ u2("path", { d: "M5 19L19 5" }),
                 /* @__PURE__ */ u2("path", { d: "M10 5h9v9" })
               ] }) }),
-              /* @__PURE__ */ u2("small", { children: text("\u0641\u0644\u0634\u200C\u0647\u0627", "Arrows") })
+              /* @__PURE__ */ u2("small", { children: text2("\u0641\u0644\u0634\u200C\u0647\u0627", "Arrows") })
             ]
           }
         ),
@@ -7501,13 +7508,13 @@
           {
             id: "btn-analysis",
             type: "button",
-            title: text("\u0646\u0645\u0627\u06CC\u0634 \u067E\u0646\u0644 \u062A\u062D\u0644\u06CC\u0644", "Open analysis panel"),
+            title: text2("\u0646\u0645\u0627\u06CC\u0634 \u067E\u0646\u0644 \u062A\u062D\u0644\u06CC\u0644", "Open analysis panel"),
             "aria-pressed": String(view.analysisActive),
             class: view.analysisActive ? "on" : "",
             onClick: actions.openAnalysis,
             children: [
               /* @__PURE__ */ u2("span", { class: "toolbar-icon", "aria-hidden": "true", children: /* @__PURE__ */ u2("svg", { viewBox: "0 0 24 24", children: /* @__PURE__ */ u2("path", { d: "M5 19v-7M12 19V5M19 19v-5" }) }) }),
-              /* @__PURE__ */ u2("small", { children: text("\u062A\u062D\u0644\u06CC\u0644", "Analysis") })
+              /* @__PURE__ */ u2("small", { children: text2("\u062A\u062D\u0644\u06CC\u0644", "Analysis") })
             ]
           }
         ),
@@ -7516,13 +7523,13 @@
           {
             id: "btn-history",
             type: "button",
-            title: text("\u0646\u0645\u0627\u06CC\u0634 \u067E\u0646\u0644 \u062D\u0631\u06A9\u062A\u200C\u0647\u0627", "Open move history"),
+            title: text2("\u0646\u0645\u0627\u06CC\u0634 \u067E\u0646\u0644 \u062D\u0631\u06A9\u062A\u200C\u0647\u0627", "Open move history"),
             "aria-pressed": String(view.historyActive),
             class: view.historyActive ? "on" : "",
             onClick: actions.openHistory,
             children: [
               /* @__PURE__ */ u2("span", { class: "toolbar-icon", "aria-hidden": "true", children: /* @__PURE__ */ u2("svg", { viewBox: "0 0 24 24", children: /* @__PURE__ */ u2("path", { d: "M9 6h10M9 12h10M9 18h10M4 6h.01M4 12h.01M4 18h.01" }) }) }),
-              /* @__PURE__ */ u2("small", { children: text("\u062A\u0627\u0631\u06CC\u062E\u0686\u0647", "History") })
+              /* @__PURE__ */ u2("small", { children: text2("\u062A\u0627\u0631\u06CC\u062E\u0686\u0647", "History") })
             ]
           }
         )
@@ -7679,6 +7686,289 @@
     return null;
   }
 
+  // web/messageTranslations.ts
+  var MESSAGE_EN = {
+    // Dynamic controller/server messages.
+    "\u062E\u0637\u0627\u06CC \u0646\u0627\u0645\u0634\u062E\u0635 \u0633\u0631\u0648\u0631 \u0645\u062D\u0644\u06CC.": "Unknown local server error.",
+    "\u062F\u0631 \u062D\u0627\u0644 \u0628\u0631\u0631\u0633\u06CC\u2026": "Checking\u2026",
+    "\u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647\u200C\u0634\u062F\u0647 \u0628\u0627\u0632 \u0634\u062F. \u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u06CC\u062F \u062D\u0631\u06A9\u0627\u062A \u0631\u0627 \u0628\u0627\u0632\u0628\u06CC\u0646\u06CC \u06A9\u0646\u06CC\u062F.": "Saved game opened. You can review the moves.",
+    "\u0627\u06CC\u0646 \u0628\u0627\u0632\u06CC \u062A\u0645\u0627\u0645 \u0634\u062F\u0647 \u0627\u0633\u062A\u061B \u0642\u0627\u0628\u0644 \u0627\u062F\u0627\u0645\u0647 \u0646\u06CC\u0633\u062A. \u0622\u0646\u0631\u0627 \u0628\u0627\u0632\u0628\u06CC\u0646\u06CC \u06A9\u0646\u06CC\u062F.": "This game is finished and cannot be resumed. Review it instead.",
+    "\u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647\u200C\u0634\u062F\u0647 \u0627\u0632 \u0622\u062E\u0631\u06CC\u0646 position \u0627\u062F\u0627\u0645\u0647 \u0645\u06CC\u200C\u06CC\u0627\u0628\u062F.": "The saved game resumes from its last position.",
+    "\u0647\u06CC\u0686 \u062D\u0631\u06A9\u062A\u06CC \u0628\u0631\u0627\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F.": "There are no moves to save.",
+    "\u0630\u062E\u06CC\u0631\u0647 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.": "Saving the game failed.",
+    "\u062A\u063A\u06CC\u06CC\u0631 \u062C\u062F\u06CC\u062F\u06CC \u0628\u0631\u0627\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F\u061B \u0631\u06A9\u0648\u0631\u062F \u0642\u0628\u0644\u06CC \u062F\u0633\u062A\u200C\u0646\u062E\u0648\u0631\u062F\u0647 \u0645\u0627\u0646\u062F.": "Nothing new to save; the previous record was left unchanged.",
+    "\u0627\u062F\u0627\u0645\u0647\u0654 \u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0648 \u0622\u062E\u0631\u06CC\u0646 \u0648\u0636\u0639\u06CC\u062A \u0628\u0647\u200C\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06CC \u0634\u062F.": "The game was saved and its latest state updated.",
+    "\u0628\u0627\u0632\u06CC \u062D\u0627\u0644\u062A \u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0634\u062F.": "The play-mode game was saved.",
+    "\u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0634\u062F. \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC \u0641\u0639\u0644\u06CC \u062F\u0631 \u062D\u0627\u0641\u0638\u0647 \u0628\u0648\u062F\u061B \u0628\u0631\u0627\u06CC \u067E\u06CC\u0648\u0646\u062F \u0622\u0646 \u0628\u0647 \u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647\u200C\u0634\u062F\u0647\u060C \u0628\u0627\u0632\u06CC \u0631\u0627 \u0628\u0627\u0632 \u06A9\u0646\u06CC\u062F \u0648 \u062F\u0648\u0628\u0627\u0631\u0647 \u062A\u062D\u0644\u06CC\u0644 \u0631\u0627 \u0622\u063A\u0627\u0632 \u06A9\u0646\u06CC\u062F.": "Game saved. The current analysis was only in memory; open the saved game and start the analysis again to link it.",
+    "\u0628\u0627\u0632\u06CC \u0628\u0627 \u0645\u0648\u0641\u0642\u06CC\u062A \u0630\u062E\u06CC\u0631\u0647 \u0634\u062F.": "Game saved successfully.",
+    "\u0628\u0627\u0632\u06CC \u062D\u0630\u0641 \u0634\u062F.": "Game deleted.",
+    "\u0641\u0627\u06CC\u0644 PGN \u0635\u0627\u062F\u0631 \u0634\u062F.": "PGN file exported.",
+    "\u0641\u0627\u06CC\u0644 PGN \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0628\u0632\u0631\u06AF \u0627\u0633\u062A.": "The PGN file is too large.",
+    "\u0648\u0627\u0631\u062F \u06A9\u0631\u062F\u0646 PGN \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.": "PGN import failed.",
+    "\u0646\u0627\u0645 \u0628\u0627\u0632\u06CC \u0628\u0647\u200C\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06CC \u0634\u062F.": "Game name updated.",
+    "\u062A\u063A\u06CC\u06CC\u0631 \u0646\u0627\u0645 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.": "Renaming the game failed.",
+    "\u062A\u062D\u0644\u06CC\u0644 \u06A9\u0627\u0645\u0644 \u0634\u062F\u060C \u0627\u0645\u0627 \u0630\u062E\u06CC\u0631\u0647\u0654 \u0646\u062A\u06CC\u062C\u0647 \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F\u061B \u0646\u062A\u06CC\u062C\u0647 \u0641\u0642\u0637 \u062F\u0631 \u062D\u0627\u0641\u0638\u0647 \u0627\u0633\u062A.": "Analysis finished, but saving the result failed; it exists only in memory.",
+    "\u062A\u062D\u0644\u06CC\u0644 \u0645\u062A\u0648\u0642\u0641 \u0634\u062F \u0648 \u0646\u062A\u06CC\u062C\u0647\u200C\u0627\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0646\u0634\u062F.": "Analysis stopped without saving a result.",
+    "\u0647\u06CC\u0686 \u062D\u0631\u06A9\u062A\u06CC \u0628\u0631\u0627\u06CC \u062A\u062D\u0644\u06CC\u0644 \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F.": "There are no moves to analyze.",
+    "\u0634\u0631\u0648\u0639 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.": "Starting game analysis failed.",
+    "\u062F\u0631 \u062D\u0627\u0644\u062A \u0628\u0627\u0632\u0628\u06CC\u0646\u06CC \u0646\u0645\u06CC\u200C\u062A\u0648\u0627\u0646 \u062D\u0631\u06A9\u062A \u062C\u062F\u06CC\u062F \u0632\u062F. \u0627\u0628\u062A\u062F\u0627 \u0628\u0647 \u0628\u0627\u0632\u06CC \u062C\u062F\u06CC\u062F \u0628\u0627\u0632\u06AF\u0631\u062F\u06CC\u062F.": "You cannot make a new move while reviewing. Return to a new game first.",
+    "\u0634\u0631\u0648\u0639 \u062C\u0633\u062A\u062C\u0648\u06CC \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.": "Starting the game search failed.",
+    "\u062C\u0633\u062A\u062C\u0648 \u0646\u062A\u06CC\u062C\u0647\u200C\u0627\u06CC \u0646\u062F\u0627\u062F.": "The search returned no result.",
+    "\u062D\u0631\u06A9\u062A \u0627\u0646\u062A\u062E\u0627\u0628\u200C\u0634\u062F\u0647 \u0642\u0627\u0646\u0648\u0646\u06CC \u0646\u0628\u0648\u062F \u0648 \u0627\u062C\u0631\u0627 \u0646\u0634\u062F.": "The selected move was not legal and was not played.",
+    "\u062C\u0633\u062A\u062C\u0648 \u062A\u0648\u0633\u0637 \u06A9\u0627\u0631\u0628\u0631 \u0645\u062A\u0648\u0642\u0641 \u0634\u062F.": "The search was stopped by the user.",
+    " \xB7 \u062A\u0648\u0642\u0641 \u0627\u06CC\u0645\u0646\u06CC \u062F\u0633\u062A\u06AF\u0627\u0647\u060C \u0646\u062A\u06CC\u062C\u0647 \u0646\u0627\u067E\u0627\u06CC\u062F\u0627\u0631": " \xB7 device safety stop, unstable result",
+    " \xB7 \u0646\u062A\u06CC\u062C\u0647 \u0646\u0627\u067E\u0627\u06CC\u062F\u0627\u0631": " \xB7 unstable result",
+    // Wake lock (server-reported state).
+    "\u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC \u0635\u0641\u062D\u0647 \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0627\u0633\u062A \u0648 \u0641\u0642\u0637 \u0647\u0646\u06AF\u0627\u0645 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC \u0641\u0639\u0627\u0644 \u0645\u06CC\u200C\u0634\u0648\u062F.": "Screen wake lock is available and is only used during long game analysis.",
+    "\u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC \u0635\u0641\u062D\u0647 \u062F\u0631 \u0627\u06CC\u0646 \u062F\u0633\u062A\u06AF\u0627\u0647 \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0646\u06CC\u0633\u062A\u061B \u0628\u0631\u0646\u0627\u0645\u0647 \u0628\u062F\u0648\u0646 \u0622\u0646 \u06A9\u0627\u0631 \u0645\u06CC\u200C\u06A9\u0646\u062F.": "Screen wake lock is unavailable on this device; the app works without it.",
+    "\u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC \u0635\u0641\u062D\u0647 \u0641\u0639\u0627\u0644 \u0627\u0633\u062A.": "The screen wake lock is active.",
+    "\u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC \u0622\u0632\u0627\u062F \u0634\u062F (\u062F\u0633\u062A\u0648\u0631 \u0622\u0632\u0627\u062F\u0633\u0627\u0632\u06CC \u0645\u0648\u062C\u0648\u062F \u0646\u0628\u0648\u062F).": "The wake lock was released (no unlock command was available).",
+    "\u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC \u0635\u0641\u062D\u0647 \u0622\u0632\u0627\u062F \u0634\u062F.": "The screen wake lock was released.",
+    "\u0648\u0636\u0639\u06CC\u062A \u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0646\u06CC\u0633\u062A\u061B \u062A\u062D\u0644\u06CC\u0644 \u0628\u062F\u0648\u0646 \u0622\u0646 \u0627\u062F\u0627\u0645\u0647 \u0645\u06CC\u200C\u06CC\u0627\u0628\u062F.": "Wake-lock status is unavailable; analysis continues without it.",
+    "\u062E\u0637\u0627\u06CC \u0646\u0627\u0645\u0634\u062E\u0635": "unknown error",
+    // Server routes.
+    "\u0628\u0627\u0632\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F.": "Game not found.",
+    "\u0628\u0627\u0632\u06CC \u062A\u0648\u0633\u0637 \u062F\u0631\u062E\u0648\u0627\u0633\u062A \u062F\u06CC\u06AF\u0631\u06CC \u062A\u063A\u06CC\u06CC\u0631 \u06A9\u0631\u062F.": "The game was changed by another request.",
+    "\u0646\u0627\u0645 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u06CC\u0627 \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0637\u0648\u0644\u0627\u0646\u06CC \u0627\u0633\u062A.": "The game name is invalid or too long.",
+    "\u0627\u06CC\u0646 \u0628\u0627\u0632\u06CC \u0642\u0628\u0644\u0627\u064B \u0630\u062E\u06CC\u0631\u0647 \u0634\u062F\u0647 \u0627\u0633\u062A. \u0627\u0632 \u0630\u062E\u06CC\u0631\u0647 \u0645\u062C\u062F\u062F \u062A\u06A9\u0631\u0627\u0631\u06CC \u062C\u0644\u0648\u06AF\u06CC\u0631\u06CC \u0634\u062F.": "This game was already saved; duplicate saving was prevented.",
+    "\u062D\u0631\u06A9\u0627\u062A \u0627\u0631\u0633\u0627\u0644\u200C\u0634\u062F\u0647 \u0628\u0627 PGN \u0645\u0637\u0627\u0628\u0642\u062A \u0646\u062F\u0627\u0631\u0646\u062F.": "The submitted moves do not match the PGN.",
+    "\u062F\u0631\u062E\u0648\u0627\u0633\u062A \u0627\u0631\u0633\u0627\u0644\u200C\u0634\u062F\u0647 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A.": "The request is invalid.",
+    "\u0631\u0648\u0634 \u062F\u0631\u062E\u0648\u0627\u0633\u062A \u0645\u062C\u0627\u0632 \u0646\u06CC\u0633\u062A.": "This request method is not allowed.",
+    "\u0646\u062A\u06CC\u062C\u0647 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A. \u06CC\u06A9\u06CC \u0627\u0632 \u0645\u0642\u0627\u062F\u06CC\u0631 1-0\u060C 0-1\u060C 1/2-1/2 \u06CC\u0627 * \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F.": "Invalid result. Choose 1-0, 0-1, 1/2-1/2, or *.",
+    "\u0634\u0646\u0627\u0633\u0647 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A.": "The game ID is invalid.",
+    "\u062A\u062D\u0644\u06CC\u0644 \u0630\u062E\u06CC\u0631\u0647\u200C\u0627\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F.": "No cached analysis was found.",
+    "\u062A\u062D\u0644\u06CC\u0644 \u0630\u062E\u06CC\u0631\u0647\u200C\u0627\u06CC \u0628\u0631\u0627\u06CC \u0627\u06CC\u0646 \u0628\u0627\u0632\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F.": "No cached analysis was found for this game.",
+    "\u0627\u06CC\u0646 \u0628\u0627\u0632\u06CC \u0647\u06CC\u0686 \u062D\u0631\u06A9\u062A\u06CC \u0628\u0631\u0627\u06CC \u062A\u062D\u0644\u06CC\u0644 \u0646\u062F\u0627\u0631\u062F.": "This game has no moves to analyze.",
+    // Analysis service and persistence.
+    "\u0635\u0641 \u062A\u062D\u0644\u06CC\u0644 \u067E\u0631 \u0627\u0633\u062A.": "The analysis queue is full.",
+    "\u0633\u0631\u0648\u06CC\u0633 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0633\u062A\u0647 \u0634\u062F\u0647 \u0627\u0633\u062A.": "The analysis service is closed.",
+    "\u062A\u062D\u0644\u06CC\u0644 \u062A\u0648\u0633\u0637 \u06A9\u0627\u0631\u0628\u0631 \u0645\u062A\u0648\u0642\u0641 \u0634\u062F.": "The analysis was stopped by the user.",
+    "Stockfish \u06CC\u0627\u0641\u062A \u0646\u0634\u062F. \u0627\u0628\u062A\u062F\u0627 \u0646\u0635\u0628 \u06A9\u0646\u06CC\u062F: pkg install stockfish \u06CC\u0627 \u0645\u0633\u06CC\u0631 \u0631\u0627 \u0628\u0627 CHESSAI_ENGINE_PATH \u0645\u0634\u062E\u0635 \u06A9\u0646\u06CC\u062F.": "Stockfish was not found. Install it, or set its path with CHESSAI_ENGINE_PATH.",
+    "\u0633\u0637\u062D \u0642\u062F\u0631\u062A \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A.": "Invalid strength level.",
+    "\u0647\u06CC\u0686 \u062D\u0631\u06A9\u062A \u0642\u0627\u0646\u0648\u0646\u06CC \u062F\u0631 \u0627\u06CC\u0646 \u0645\u0648\u0642\u0639\u06CC\u062A \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F.": "There are no legal moves in this position.",
+    "\u0647\u06CC\u0686 \u0628\u0633\u062A\u0647\u0654 \u06A9\u0627\u0645\u0644 \u062A\u062D\u0644\u06CC\u0644 \u06CC\u0627\u0641\u062A \u0646\u0634\u062F.": "No complete analysis batch was found.",
+    "\u0647\u06CC\u0686 \u06A9\u0627\u0646\u062F\u06CC\u062F\u0627\u06CC \u0642\u0627\u0646\u0648\u0646\u06CC \u0645\u0639\u062A\u0628\u0631\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F.": "No valid legal candidate was found.",
+    "\u062D\u0631\u06A9\u062A \u0627\u0646\u062A\u062E\u0627\u0628\u200C\u0634\u062F\u0647 \u0642\u0627\u0646\u0648\u0646\u06CC \u0646\u0628\u0648\u062F\u061B \u0627\u062C\u0631\u0627 \u0646\u0634\u062F.": "The selected move was not legal and was not played.",
+    "\u0645\u0648\u062A\u0648\u0631 \u0647\u06CC\u0686 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0645\u0639\u062A\u0628\u0631\u06CC \u0628\u0631\u0627\u06CC \u0627\u06CC\u0646 \u0645\u0648\u0642\u0639\u06CC\u062A \u0627\u0631\u0633\u0627\u0644 \u0646\u06A9\u0631\u062F.": "The engine did not send a valid evaluation for this position.",
+    "FEN \u062A\u062D\u0644\u06CC\u0644 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0628\u0648\u062F.": "The analysis FEN was invalid.",
+    "\u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC \u06A9\u0627\u0645\u0644 \u0646\u0634\u062F\u061B \u0646\u062A\u06CC\u062C\u0647\u200C\u0627\u06CC \u062B\u0628\u062A \u0646\u0634\u062F.": "Game analysis did not complete; no result was saved.",
+    "\u0628\u0627\u0632\u06CC \u062F\u0631 \u062D\u06CC\u0646 \u062A\u062D\u0644\u06CC\u0644 \u062A\u063A\u06CC\u06CC\u0631 \u06A9\u0631\u062F\u061B \u0646\u062A\u06CC\u062C\u0647 \u0642\u062F\u06CC\u0645\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0646\u0634\u062F.": "The game changed during analysis; the stale result was not saved.",
+    "\u0646\u062A\u06CC\u062C\u0647 \u062A\u062D\u0644\u06CC\u0644 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A \u0648 \u0630\u062E\u06CC\u0631\u0647 \u0646\u0634\u062F.": "The analysis result was invalid and was not saved.",
+    "\u062A\u062D\u0644\u06CC\u0644 \u062C\u062F\u06CC\u062F\u062A\u0631 \u062F\u06CC\u06AF\u0631\u06CC \u0628\u0631\u0627\u06CC \u0627\u06CC\u0646 \u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0634\u062F\u0647 \u0627\u0633\u062A.": "A newer analysis was already saved for this game.",
+    "\u0646\u062A\u06CC\u062C\u0647 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627 \u062A\u0646\u0638\u06CC\u0645\u0627\u062A \u062F\u06CC\u06AF\u0631\u06CC \u0627\u06CC\u062C\u0627\u062F \u0634\u062F\u0647 \u0627\u0633\u062A.": "The stored analysis was created with different settings.",
+    "\u0646\u062A\u06CC\u062C\u0647 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627 \u0646\u0633\u062E\u0647 \u062F\u06CC\u06AF\u0631\u06CC \u0627\u0632 \u0645\u0648\u062A\u0648\u0631 \u0627\u06CC\u062C\u0627\u062F \u0634\u062F\u0647 \u0627\u0633\u062A.": "The stored analysis was created with a different engine version.",
+    "\u0646\u062A\u06CC\u062C\u0647 \u062A\u062D\u0644\u06CC\u0644 \u0645\u0631\u0628\u0648\u0637 \u0628\u0647 \u0645\u062D\u062A\u0648\u0627\u06CC \u062F\u06CC\u06AF\u0631\u06CC \u0627\u0632 \u0627\u06CC\u0646 \u0628\u0627\u0632\u06CC \u0627\u0633\u062A.": "The stored analysis belongs to different game content.",
+    "\u0648\u0631\u0648\u062F\u06CC \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A.": "The input is invalid.",
+    "\u0641\u0627\u06CC\u0644 PGN \u062E\u0627\u0644\u06CC \u0627\u0633\u062A.": "The PGN file is empty."
+  };
+  var MESSAGE_PREFIX_EN = [
+    ["\u062E\u0637\u0627 \u062F\u0631 \u0628\u0627\u0631\u06AF\u0630\u0627\u0631\u06CC \u0628\u0627\u0632\u06CC\u200C\u0647\u0627\u06CC \u0630\u062E\u06CC\u0631\u0647\u200C\u0634\u062F\u0647: ", "Error loading saved games: "],
+    ["\u062E\u0637\u0627 \u062F\u0631 \u0628\u0627\u0632\u06A9\u0631\u062F\u0646 \u0628\u0627\u0632\u06CC: ", "Error opening game: "],
+    ["\u062E\u0637\u0627 \u062F\u0631 \u0627\u062F\u0627\u0645\u0647\u0654 \u0628\u0627\u0632\u06CC: ", "Error resuming game: "],
+    ["\u0630\u062E\u06CC\u0631\u0647 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F: ", "Saving the game failed: "],
+    ["\u062E\u0637\u0627 \u062F\u0631 \u062D\u0630\u0641 \u0628\u0627\u0632\u06CC: ", "Error deleting game: "],
+    ["\u062E\u0637\u0627 \u062F\u0631 \u0635\u062F\u0648\u0631 PGN: ", "Error exporting PGN: "],
+    ["\u0648\u0627\u0631\u062F \u06A9\u0631\u062F\u0646 PGN \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F: ", "PGN import failed: "],
+    ["\u062A\u063A\u06CC\u06CC\u0631 \u0646\u0627\u0645 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F: ", "Renaming the game failed: "],
+    ["\u062E\u0637\u0627 \u062F\u0631 \u062F\u0631\u06CC\u0627\u0641\u062A \u067E\u06CC\u0634\u0631\u0641\u062A \u062A\u062D\u0644\u06CC\u0644: ", "Error fetching analysis progress: "],
+    ["\u062E\u0637\u0627 \u062F\u0631 \u062C\u0633\u062A\u062C\u0648\u06CC \u0628\u0627\u0632\u06CC: ", "Game search error: "],
+    ["\u0641\u0639\u0627\u0644\u200C\u0633\u0627\u0632\u06CC \u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F: ", "Enabling the wake lock failed: "],
+    ["\u0622\u0632\u0627\u062F\u0633\u0627\u0632\u06CC \u0642\u0641\u0644 \u0628\u06CC\u062F\u0627\u0631\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F: ", "Releasing the wake lock failed: "],
+    ["\u0646\u062A\u06CC\u062C\u0647 \u062A\u062D\u0644\u06CC\u0644 \u0630\u062E\u06CC\u0631\u0647 \u0646\u0634\u062F: ", "The analysis result could not be saved: "],
+    ["\u062A\u0646\u0638\u06CC\u0645\u0627\u062A \u062A\u062D\u0644\u06CC\u0644 \u0632\u0646\u062F\u0647 \u0628\u0627\u0632\u06AF\u0631\u062F\u0627\u0646\u062F\u0647 \u0646\u0634\u062F: ", "Live analysis options could not be restored: "],
+    ["PGN \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A \u0648 \u0642\u0627\u0628\u0644 \u062B\u0628\u062A \u0646\u06CC\u0633\u062A. ", "The PGN is invalid and cannot be imported. "]
+  ];
+  var IMPORTED_MOVES = /^PGN معتبر بود و (\d+) حرکت وارد شد\.$/;
+  function normalizeMessage(text2) {
+    return text2.replace(/\u064a/g, "\u06CC").replace(/\u0643/g, "\u06A9").replace(/[\u200c\u200e\u200f]/g, "").replace(/\s+/g, " ").trim();
+  }
+  var NORMALIZED_EN = new Map(
+    Object.entries(MESSAGE_EN).map(([fa, en]) => [normalizeMessage(fa), en])
+  );
+  var NORMALIZED_PREFIXES = MESSAGE_PREFIX_EN.map(
+    ([fa, en]) => [normalizeMessage(fa), en]
+  );
+  function translateMessage(text2, lang2) {
+    if (lang2 === "fa" || !text2) return text2;
+    const normalized = normalizeMessage(text2);
+    const exact = NORMALIZED_EN.get(normalized);
+    if (exact) return exact;
+    for (const [prefix, english] of NORMALIZED_PREFIXES) {
+      if (normalized.startsWith(prefix)) {
+        return english + translateMessage(normalized.slice(prefix.length).trim(), lang2);
+      }
+    }
+    const imported = IMPORTED_MOVES.exec(normalized);
+    if (imported) return "PGN was valid; ".concat(imported[1], " moves imported.");
+    return text2;
+  }
+
+  // web/sessionSnapshot.ts
+  var SESSION_STORAGE_KEY = "chessai.session.v1";
+  var SESSION_VERSION = 1;
+  var MAX_PGN_CHARS = 2e5;
+  var MAX_TEXT_CHARS = 200;
+  var MAX_ID_CHARS = 100;
+  var MAX_CURSOR = 1e4;
+  var MAX_SNAPSHOT_CHARS = 512e3;
+  var RESULTS = /* @__PURE__ */ new Set(["*", "1-0", "0-1", "1/2-1/2"]);
+  function record(value) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+    return value;
+  }
+  function text(value, maxLength) {
+    return typeof value === "string" && value.length <= maxLength ? value : null;
+  }
+  function optionalText(value, maxLength) {
+    if (value === null || value === void 0) return null;
+    const parsed = text(value, maxLength);
+    return parsed && parsed.length > 0 ? parsed : null;
+  }
+  function idValue(value) {
+    if (typeof value !== "string" || value.length === 0 || value.length > MAX_ID_CHARS) {
+      return null;
+    }
+    return value;
+  }
+  function sideValue(value) {
+    return value === "w" || value === "b" ? value : null;
+  }
+  function booleanValue(value, fallback = false) {
+    return typeof value === "boolean" ? value : fallback;
+  }
+  function integerValue(value, fallback, max) {
+    return typeof value === "number" && Number.isInteger(value) ? Math.max(0, Math.min(max, value)) : fallback;
+  }
+  function resultValue(value) {
+    return typeof value === "string" && RESULTS.has(value) ? value : "*";
+  }
+  function playLevelValue(value) {
+    if (value === "max") return "max";
+    return typeof value === "number" && isPlayLevel(value) ? value : null;
+  }
+  function clockValue(value) {
+    const saved = normalizeSavedClock(value);
+    const source = record(value);
+    if (!saved || !source) return null;
+    const deadlineAt = typeof source.deadlineAt === "number" && Number.isFinite(source.deadlineAt) ? source.deadlineAt : null;
+    const running = source.running === true && deadlineAt !== null;
+    return {
+      ...saved,
+      running,
+      deadlineAt: running ? deadlineAt : null
+    };
+  }
+  function reviewValue(value) {
+    var _a, _b;
+    const source = record(value);
+    if (!source) return null;
+    const pgn2 = text(source.pgn, MAX_PGN_CHARS);
+    const color = sideValue(source.color);
+    const savedClock = normalizeSavedClock(source.savedClock);
+    if (!pgn2 || !color || !savedClock) return null;
+    return {
+      pgn: pgn2,
+      color,
+      savedClock,
+      paused: booleanValue(source.paused),
+      winner: sideValue(source.winner),
+      white: (_a = text(source.white, MAX_TEXT_CHARS)) != null ? _a : "",
+      black: (_b = text(source.black, MAX_TEXT_CHARS)) != null ? _b : "",
+      result: resultValue(source.result)
+    };
+  }
+  function playValue(value) {
+    const source = record(value);
+    if (!source) return null;
+    const pgn2 = text(source.pgn, MAX_PGN_CHARS);
+    const playMode2 = source.playMode === "pvp" ? "pvp" : source.playMode === "ai" ? "ai" : null;
+    const playHumanColor2 = sideValue(source.playHumanColor);
+    const playPlayerLevel2 = playLevelValue(source.playPlayerLevel);
+    const playOpponentLevel2 = playLevelValue(source.playOpponentLevel);
+    if (!pgn2 || !playMode2 || !playHumanColor2 || playPlayerLevel2 === null || playOpponentLevel2 === null) {
+      return null;
+    }
+    return {
+      pgn: pgn2,
+      playGameId: idValue(source.playGameId),
+      playMode: playMode2,
+      playHumanColor: playHumanColor2,
+      playPlayerLevel: playPlayerLevel2,
+      playOpponentLevel: playOpponentLevel2,
+      resumeClock: normalizeSavedClock(source.resumeClock),
+      resumeMoveCount: integerValue(source.resumeMoveCount, 0, MAX_CURSOR)
+    };
+  }
+  function decodeSessionSnapshot(value) {
+    var _a, _b, _c;
+    const source = record(value);
+    if (!source || source.version !== SESSION_VERSION) return null;
+    const mode = source.mode;
+    if (mode !== "analysis" && mode !== "review" && mode !== "play") return null;
+    const pgn2 = source.pgn === null || source.pgn === void 0 ? null : text(source.pgn, MAX_PGN_CHARS);
+    if (source.pgn !== null && source.pgn !== void 0 && pgn2 === null) return null;
+    const activeGameId2 = idValue(source.activeGameId);
+    const play = playValue(source.play);
+    const activeSideTab2 = typeof source.activeSideTab === "string" && isSideTab(source.activeSideTab) ? source.activeSideTab : "analysis";
+    if (mode === "play") {
+      if (!play || activeGameId2 !== null) return null;
+    } else if (mode === "review") {
+      if (!activeGameId2 || !pgn2 || play !== null) return null;
+    } else if (activeGameId2 !== null || play !== null) {
+      return null;
+    }
+    return {
+      version: SESSION_VERSION,
+      mode,
+      pgn: pgn2,
+      cursor: integerValue(source.cursor, 0, MAX_CURSOR),
+      activeGameId: activeGameId2,
+      playGameId: mode === "play" ? (_a = play == null ? void 0 : play.playGameId) != null ? _a : null : null,
+      playEnabled: mode === "play",
+      playerColor: normalizePlayerColor(source.playerColor),
+      savedBoardOrientation: sideValue(source.savedBoardOrientation),
+      activeSideTab: activeSideTab2,
+      currentSavedName: optionalText(source.currentSavedName, MAX_TEXT_CHARS),
+      whiteName: (_b = text(source.whiteName, MAX_TEXT_CHARS)) != null ? _b : "",
+      blackName: (_c = text(source.blackName, MAX_TEXT_CHARS)) != null ? _c : "",
+      result: resultValue(source.result),
+      clock: clockValue(source.clock),
+      clockPausedByUser: booleanValue(source.clockPausedByUser),
+      clockWinner: sideValue(source.clockWinner),
+      clockPausedBeforePlay: booleanValue(source.clockPausedBeforePlay),
+      reviewReturn: mode === "review" ? reviewValue(source.reviewReturn) : null,
+      play
+    };
+  }
+  function readSessionSnapshot(storage) {
+    if (!storage) return null;
+    try {
+      const raw = storage.getItem(SESSION_STORAGE_KEY);
+      if (!raw) return null;
+      return decodeSessionSnapshot(JSON.parse(raw));
+    } catch (e2) {
+      return null;
+    }
+  }
+  function writeSessionSnapshot(storage, snapshot) {
+    if (!storage || snapshot.version !== SESSION_VERSION) return false;
+    try {
+      const raw = JSON.stringify(snapshot);
+      if (raw.length > MAX_SNAPSHOT_CHARS) return false;
+      storage.setItem(SESSION_STORAGE_KEY, raw);
+      return true;
+    } catch (e2) {
+      return false;
+    }
+  }
+  function clearSessionSnapshot(storage) {
+    if (!storage) return;
+    try {
+      storage.removeItem(SESSION_STORAGE_KEY);
+    } catch (e2) {
+    }
+  }
+
   // web/statusView.ts
   function statusView(input) {
     var _a;
@@ -7699,26 +7989,26 @@
         className: "status timeout"
       };
     }
-    let text = T2(lang2, "\u0646\u0648\u0628\u062A ".concat(sideName(lang2, input.turn)), "".concat(sideName(lang2, input.turn), " to move"));
+    let text2 = T2(lang2, "\u0646\u0648\u0628\u062A ".concat(sideName(lang2, input.turn)), "".concat(sideName(lang2, input.turn), " to move"));
     if (input.status === "check") {
-      text = T2(
+      text2 = T2(
         lang2,
         "\u06A9\u06CC\u0634 \u2014 \u0646\u0648\u0628\u062A ".concat(sideName(lang2, input.turn)),
         "Check \u2014 ".concat(sideName(lang2, input.turn), " to move")
       );
     } else if (input.status === "checkmate") {
       const winner = input.turn === "w" ? "b" : "w";
-      text = T2(
+      text2 = T2(
         lang2,
         "\u06A9\u06CC\u0634 \u0648 \u0645\u0627\u062A \u2014 ".concat(sideName(lang2, winner), " \u0628\u0631\u0646\u062F\u0647"),
         "Checkmate \u2014 ".concat(sideName(lang2, winner), " wins")
       );
     } else if (input.status === "stalemate") {
-      text = T2(lang2, "\u067E\u0627\u062A \u2014 \u062A\u0633\u0627\u0648\u06CC", "Stalemate \u2014 Draw");
+      text2 = T2(lang2, "\u067E\u0627\u062A \u2014 \u062A\u0633\u0627\u0648\u06CC", "Stalemate \u2014 Draw");
     } else if (input.status === "draw") {
-      text = T2(lang2, "\u062A\u0633\u0627\u0648\u06CC", "Draw");
+      text2 = T2(lang2, "\u062A\u0633\u0627\u0648\u06CC", "Draw");
     }
-    return { text, className: "status ".concat(input.status) };
+    return { text: text2, className: "status ".concat(input.status) };
   }
 
   // web/toolbarView.ts
@@ -7856,8 +8146,6 @@
   var sideNavEl = el("side-nav");
   var statusEl = el("status");
   var engineBadge = el("engine-badge");
-  var engineState = el("engine-state");
-  var engineDepth = el("engine-depth");
   var langSwitch = el("lang-switch");
   var btnMenu = el("btn-menu");
   var appMenu = el("app-menu");
@@ -8030,7 +8318,13 @@
   }
   var targetColor = storedTargetColor(preferredPlayerColor);
   var BOARD_SKIN_KEY = "chessai.boardSkin";
-  var BOARD_SKINS = ["classic", "wooden", "legacy"];
+  var BOARD_SKINS = [
+    "classic",
+    "wooden",
+    "tournament",
+    "ocean",
+    "legacy"
+  ];
   function storedBoardSkin() {
     try {
       const raw = localStorage.getItem(BOARD_SKIN_KEY);
@@ -8041,7 +8335,7 @@
   }
   var boardSkin = storedBoardSkin();
   function pieceSrc(color, type) {
-    const folder = boardSkin === "legacy" ? "pieces" : "skins/".concat(boardSkin);
+    const folder = boardSkin === "legacy" ? "pieces" : boardSkin === "tournament" || boardSkin === "ocean" ? "skins/classic" : "skins/".concat(boardSkin);
     return "/assets/".concat(folder, "/").concat(color).concat(type, ".svg");
   }
   var PLAY_ENABLED_KEY = "chessai.play.enabled";
@@ -8229,6 +8523,9 @@
   var gameAnalysisTimer = null;
   var gameAnalysisPolling = false;
   var cachedAnalysisSeq = 0;
+  var sessionReady = false;
+  var sessionSaveTimer = null;
+  var lastSessionPayload = null;
   function escapeHtml(value) {
     return value.replace(/[&<>"']/g, (char) => {
       if (char === "&") return "&amp;";
@@ -8274,59 +8571,8 @@
     }
     return "".concat(value > 0 ? "+" : "").concat((value / 100).toFixed(2));
   }
-  var MESSAGE_EN = {
-    "\u062E\u0637\u0627\u06CC \u0646\u0627\u0645\u0634\u062E\u0635 \u0633\u0631\u0648\u0631 \u0645\u062D\u0644\u06CC.": "Unknown local server error.",
-    "\u062F\u0631 \u062D\u0627\u0644 \u0628\u0631\u0631\u0633\u06CC\u2026": "Checking\u2026",
-    "\u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647\u200C\u0634\u062F\u0647 \u0628\u0627\u0632 \u0634\u062F. \u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u06CC\u062F \u062D\u0631\u06A9\u0627\u062A \u0631\u0627 \u0628\u0627\u0632\u0628\u06CC\u0646\u06CC \u06A9\u0646\u06CC\u062F.": "Saved game opened. You can review the moves.",
-    "\u0627\u06CC\u0646 \u0628\u0627\u0632\u06CC \u062A\u0645\u0627\u0645 \u0634\u062F\u0647 \u0627\u0633\u062A\u061B \u0642\u0627\u0628\u0644 \u0627\u062F\u0627\u0645\u0647 \u0646\u06CC\u0633\u062A. \u0622\u0646\u0631\u0627 \u0628\u0627\u0632\u0628\u06CC\u0646\u06CC \u06A9\u0646\u06CC\u062F.": "This game is finished and cannot be resumed. Review it instead.",
-    "\u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647\u200C\u0634\u062F\u0647 \u0627\u0632 \u0622\u062E\u0631\u06CC\u0646 position \u0627\u062F\u0627\u0645\u0647 \u0645\u06CC\u200C\u06CC\u0627\u0628\u062F.": "The saved game resumes from its last position.",
-    "\u0647\u06CC\u0686 \u062D\u0631\u06A9\u062A\u06CC \u0628\u0631\u0627\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F.": "There are no moves to save.",
-    "\u0630\u062E\u06CC\u0631\u0647 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.": "Saving the game failed.",
-    "\u062A\u063A\u06CC\u06CC\u0631 \u062C\u062F\u06CC\u062F\u06CC \u0628\u0631\u0627\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F\u061B \u0631\u06A9\u0648\u0631\u062F \u0642\u0628\u0644\u06CC \u062F\u0633\u062A\u200C\u0646\u062E\u0648\u0631\u062F\u0647 \u0645\u0627\u0646\u062F.": "Nothing new to save; the previous record was left unchanged.",
-    "\u0627\u062F\u0627\u0645\u0647\u0654 \u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0648 \u0622\u062E\u0631\u06CC\u0646 \u0648\u0636\u0639\u06CC\u062A \u0628\u0647\u200C\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06CC \u0634\u062F.": "The game was saved and its latest state updated.",
-    "\u0628\u0627\u0632\u06CC \u062D\u0627\u0644\u062A \u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0634\u062F.": "The play-mode game was saved.",
-    "\u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0634\u062F. \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC \u0641\u0639\u0644\u06CC \u062F\u0631 \u062D\u0627\u0641\u0638\u0647 \u0628\u0648\u062F\u061B \u0628\u0631\u0627\u06CC \u067E\u06CC\u0648\u0646\u062F \u0622\u0646 \u0628\u0647 \u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647\u200C\u0634\u062F\u0647\u060C \u0628\u0627\u0632\u06CC \u0631\u0627 \u0628\u0627\u0632 \u06A9\u0646\u06CC\u062F \u0648 \u062F\u0648\u0628\u0627\u0631\u0647 \u062A\u062D\u0644\u06CC\u0644 \u0631\u0627 \u0622\u063A\u0627\u0632 \u06A9\u0646\u06CC\u062F.": "Game saved. The current analysis was only in memory; open the saved game and start the analysis again to link it.",
-    "\u0628\u0627\u0632\u06CC \u0628\u0627 \u0645\u0648\u0641\u0642\u06CC\u062A \u0630\u062E\u06CC\u0631\u0647 \u0634\u062F.": "Game saved successfully.",
-    "\u0628\u0627\u0632\u06CC \u062D\u0630\u0641 \u0634\u062F.": "Game deleted.",
-    "\u0641\u0627\u06CC\u0644 PGN \u0635\u0627\u062F\u0631 \u0634\u062F.": "PGN file exported.",
-    "\u0641\u0627\u06CC\u0644 PGN \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0628\u0632\u0631\u06AF \u0627\u0633\u062A.": "The PGN file is too large.",
-    "\u0648\u0627\u0631\u062F \u06A9\u0631\u062F\u0646 PGN \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.": "PGN import failed.",
-    "\u0646\u0627\u0645 \u0628\u0627\u0632\u06CC \u0628\u0647\u200C\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06CC \u0634\u062F.": "Game name updated.",
-    "\u062A\u063A\u06CC\u06CC\u0631 \u0646\u0627\u0645 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.": "Renaming the game failed.",
-    "\u062A\u062D\u0644\u06CC\u0644 \u06A9\u0627\u0645\u0644 \u0634\u062F\u060C \u0627\u0645\u0627 \u0630\u062E\u06CC\u0631\u0647\u0654 \u0646\u062A\u06CC\u062C\u0647 \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F\u061B \u0646\u062A\u06CC\u062C\u0647 \u0641\u0642\u0637 \u062F\u0631 \u062D\u0627\u0641\u0638\u0647 \u0627\u0633\u062A.": "Analysis finished, but saving the result failed; it exists only in memory.",
-    "\u062A\u062D\u0644\u06CC\u0644 \u0645\u062A\u0648\u0642\u0641 \u0634\u062F \u0648 \u0646\u062A\u06CC\u062C\u0647\u200C\u0627\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0646\u0634\u062F.": "Analysis stopped without saving a result.",
-    "\u0647\u06CC\u0686 \u062D\u0631\u06A9\u062A\u06CC \u0628\u0631\u0627\u06CC \u062A\u062D\u0644\u06CC\u0644 \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F.": "There are no moves to analyze.",
-    "\u0634\u0631\u0648\u0639 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.": "Starting game analysis failed.",
-    "\u062F\u0631 \u062D\u0627\u0644\u062A \u0628\u0627\u0632\u0628\u06CC\u0646\u06CC \u0646\u0645\u06CC\u200C\u062A\u0648\u0627\u0646 \u062D\u0631\u06A9\u062A \u062C\u062F\u06CC\u062F \u0632\u062F. \u0627\u0628\u062A\u062F\u0627 \u0628\u0647 \u0628\u0627\u0632\u06CC \u062C\u062F\u06CC\u062F \u0628\u0627\u0632\u06AF\u0631\u062F\u06CC\u062F.": "You cannot make a new move while reviewing. Return to a new game first.",
-    "\u0634\u0631\u0648\u0639 \u062C\u0633\u062A\u062C\u0648\u06CC \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.": "Starting the game search failed.",
-    "\u062C\u0633\u062A\u062C\u0648 \u0646\u062A\u06CC\u062C\u0647\u200C\u0627\u06CC \u0646\u062F\u0627\u062F.": "The search returned no result.",
-    "\u062D\u0631\u06A9\u062A \u0627\u0646\u062A\u062E\u0627\u0628\u200C\u0634\u062F\u0647 \u0642\u0627\u0646\u0648\u0646\u06CC \u0646\u0628\u0648\u062F \u0648 \u0627\u062C\u0631\u0627 \u0646\u0634\u062F.": "The selected move was not legal and was not played.",
-    "\u062C\u0633\u062A\u062C\u0648 \u062A\u0648\u0633\u0637 \u06A9\u0627\u0631\u0628\u0631 \u0645\u062A\u0648\u0642\u0641 \u0634\u062F.": "The search was stopped by the user.",
-    " \xB7 \u062A\u0648\u0642\u0641 \u0627\u06CC\u0645\u0646\u06CC \u062F\u0633\u062A\u06AF\u0627\u0647\u060C \u0646\u062A\u06CC\u062C\u0647 \u0646\u0627\u067E\u0627\u06CC\u062F\u0627\u0631": " \xB7 device safety stop, unstable result",
-    " \xB7 \u0646\u062A\u06CC\u062C\u0647 \u0646\u0627\u067E\u0627\u06CC\u062F\u0627\u0631": " \xB7 unstable result"
-  };
-  var MESSAGE_PREFIX_EN = [
-    ["\u062E\u0637\u0627 \u062F\u0631 \u0628\u0627\u0631\u06AF\u0630\u0627\u0631\u06CC \u0628\u0627\u0632\u06CC\u200C\u0647\u0627\u06CC \u0630\u062E\u06CC\u0631\u0647\u200C\u0634\u062F\u0647: ", "Error loading saved games: "],
-    ["\u062E\u0637\u0627 \u062F\u0631 \u0628\u0627\u0632\u06A9\u0631\u062F\u0646 \u0628\u0627\u0632\u06CC: ", "Error opening game: "],
-    ["\u062E\u0637\u0627 \u062F\u0631 \u0627\u062F\u0627\u0645\u0647\u0654 \u0628\u0627\u0632\u06CC: ", "Error resuming game: "],
-    ["\u0630\u062E\u06CC\u0631\u0647 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F: ", "Saving the game failed: "],
-    ["\u062E\u0637\u0627 \u062F\u0631 \u062D\u0630\u0641 \u0628\u0627\u0632\u06CC: ", "Error deleting game: "],
-    ["\u062E\u0637\u0627 \u062F\u0631 \u0635\u062F\u0648\u0631 PGN: ", "Error exporting PGN: "],
-    ["\u0648\u0627\u0631\u062F \u06A9\u0631\u062F\u0646 PGN \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F: ", "PGN import failed: "],
-    ["\u062A\u063A\u06CC\u06CC\u0631 \u0646\u0627\u0645 \u0628\u0627\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F: ", "Renaming the game failed: "],
-    ["\u062E\u0637\u0627 \u062F\u0631 \u062F\u0631\u06CC\u0627\u0641\u062A \u067E\u06CC\u0634\u0631\u0641\u062A \u062A\u062D\u0644\u06CC\u0644: ", "Error fetching analysis progress: "],
-    ["\u062E\u0637\u0627 \u062F\u0631 \u062C\u0633\u062A\u062C\u0648\u06CC \u0628\u0627\u0632\u06CC: ", "Game search error: "]
-  ];
-  function localizeMessage(text) {
-    if (lang === "fa" || !text) return text;
-    const exact = MESSAGE_EN[text];
-    if (exact) return exact;
-    for (const [prefix, en] of MESSAGE_PREFIX_EN) {
-      if (text.startsWith(prefix)) return en + text.slice(prefix.length);
-    }
-    const imported = /^PGN معتبر بود و (\d+) حرکت وارد شد\.$/.exec(text);
-    if (imported) return "PGN was valid; ".concat(imported[1], " moves imported.");
-    return text;
+  function localizeMessage(text2) {
+    return translateMessage(text2, lang);
   }
   function formatSavedDate(iso) {
     try {
@@ -8372,8 +8618,8 @@
       "".concat(prefix, " \xB7 ").concat(moveLabel, " \xB7 Move ").concat(westernDigits(ply), " of ").concat(westernDigits(snapshot.moves.length))
     );
   }
-  function showSavedMessage(text, isError = false) {
-    savedMessage.textContent = localizeMessage(text);
+  function showSavedMessage(text2, isError = false) {
+    savedMessage.textContent = localizeMessage(text2);
     savedMessage.classList.toggle("error", isError);
     savedMessage.hidden = false;
   }
@@ -8386,8 +8632,8 @@
       return "\u062E\u0637\u0627\u06CC \u0646\u0627\u0645\u0634\u062E\u0635 \u0633\u0631\u0648\u0631 \u0645\u062D\u0644\u06CC.";
     }
   }
-  function showGameAnalysisMessage(text, isError = false) {
-    gameAnalysisMessage.textContent = localizeMessage(text);
+  function showGameAnalysisMessage(text2, isError = false) {
+    gameAnalysisMessage.textContent = localizeMessage(text2);
     gameAnalysisMessage.classList.toggle("error", isError);
     gameAnalysisMessage.hidden = false;
   }
@@ -8644,7 +8890,6 @@
   function renderAnalysis(snapshot) {
     var _a;
     renderEval(snapshot);
-    engineDepth.textContent = analysis && analysis.ok ? String(analysis.depth) : "\u2014";
     if (analyzing) {
       analysisBody.innerHTML = '<div class="analyzing"><span class="spinner"></span> '.concat(T2(lang, "\u062F\u0631 \u062D\u0627\u0644 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627 Stockfish\u2026", "Analyzing with Stockfish\u2026"), "</div>");
       return;
@@ -8654,7 +8899,7 @@
       return;
     }
     if (!analysis.ok) {
-      analysisBody.innerHTML = '<div class="engine-error"><strong>'.concat(T2(lang, "\u062E\u0637\u0627\u06CC \u0645\u0648\u062A\u0648\u0631", "Engine error"), "</strong><p>").concat(escapeHtml(analysis.error), "</p></div>");
+      analysisBody.innerHTML = '<div class="engine-error"><strong>'.concat(T2(lang, "\u062E\u0637\u0627\u06CC \u0645\u0648\u062A\u0648\u0631", "Engine error"), "</strong><p>").concat(escapeHtml(localizeMessage(analysis.error)), "</p></div>");
       return;
     }
     if (analysis.lines.length === 0) {
@@ -8671,16 +8916,14 @@
     ];
     const colors = ["green", "blue", "yellow"];
     const targetTurn = sideToMove2 === targetColor;
-    const bestVerdict = focusVerdict(best.score, sideToMove2, targetColor);
     const cards = analysis.lines.slice(0, 3).map((line, index) => {
       var _a2, _b;
       const first = (_b = (_a2 = line.pv[0]) != null ? _a2 : analysis.bestmove) != null ? _b : "\u2014";
       const san = uciToSan(baseFen, line.pv);
       const score = scoreText(line.score, sideToMove2);
-      const verdict = focusVerdict(line.score, sideToMove2, targetColor);
-      return '<button class="suggestion '.concat(colors[index], '" data-pv="').concat(line.pv.join(" "), '">\n        <span class="rank-dot">').concat(index === 0 ? "\u2713" : "", '</span>\n        <span class="suggestion-main">\n          <strong>').concat(labels[index], '</strong>\n          <span class="pv">').concat(san || first, "</span>\n          <small>").concat(T2(lang, "\u0639\u0645\u0642", "Depth"), " ").concat(line.depth, '</small>\n          <small class="focus-line">').concat(T2(lang, "\u062F\u06CC\u062F", "View"), " ").concat(colorText(targetColor), ": ").concat(escapeHtml(focusScoreFor(line.score, sideToMove2, targetColor)), " \xB7 ").concat(escapeHtml(focusAdviceText(verdict)), '</small>\n        </span>\n        <span class="score">').concat(score.white, "</span>\n      </button>");
+      return '<button class="suggestion '.concat(colors[index], '" data-pv="').concat(line.pv.join(" "), '">\n        <span class="rank-dot">').concat(index === 0 ? "\u2713" : "", '</span>\n        <span class="suggestion-main">\n          <span class="pv">').concat(san || first, '</span>\n          <span class="suggestion-meta">').concat(labels[index], " \xB7 ").concat(T2(lang, "\u0639\u0645\u0642", "depth"), " ").concat(line.depth, '</span>\n        </span>\n        <span class="score">').concat(score.white, "</span>\n      </button>");
     }).join("");
-    analysisBody.innerHTML = '\n    <div class="focus-note" data-target="'.concat(targetColor, '">\n      ').concat(T2(lang, "\u0631\u0646\u06AF \u0647\u062F\u0641", "Target color"), ": <strong>").concat(colorText(targetColor), "</strong> \xB7\n      ").concat(targetTurn ? T2(lang, "\u0646\u0648\u0628\u062A \u0631\u0646\u06AF \u0647\u062F\u0641 \u2014 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u0647\u0627 \u0645\u0633\u062A\u0642\u06CC\u0645\u0627\u064B \u0628\u0631\u0627\u06CC \u0631\u0646\u06AF \u0647\u062F\u0641\u200C\u0627\u0646\u062F", "Target color to move \u2014 suggestions are for the target color") : T2(lang, "\u0646\u0648\u0628\u062A \u062D\u0631\u06CC\u0641 \u2014 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u0647\u0627 \u062D\u0631\u06A9\u0627\u062A \u062D\u0631\u06CC\u0641\u200C\u0627\u0646\u062F \u0648 \u062F\u06CC\u062F \u0631\u0646\u06AF \u0647\u062F\u0641 \u062F\u0631 \u0646\u0648\u0627\u0631 \u0646\u0634\u0627\u0646 \u062F\u0627\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F", "Opponent to move \u2014 suggestions are the opponent's moves; the target color's view is shown below"), '\n      <span class="focus-verdict">').concat(escapeHtml(focusAdviceText(bestVerdict)), '</span>\n    </div>\n    <div class="analysis-summary">\n      <div><span class="label">').concat(T2(lang, "\u0627\u0631\u0632\u06CC\u0627\u0628\u06CC", "Evaluation"), "</span><strong>").concat(scoreText(best.score, sideToMove2).white, '</strong></div>\n      <div><span class="label">').concat(T2(lang, "\u0639\u0645\u0642", "Depth"), "</span><strong>").concat(analysis.depth, '</strong></div>\n      <div><span class="label">').concat(T2(lang, "\u062E\u0637\u0648\u0637", "Lines"), "</span><strong>").concat(analysis.lines.length, '</strong></div>\n      <div><span class="label">').concat(T2(lang, "\u0632\u0645\u0627\u0646", "Time"), "</span><strong>").concat(analysis.elapsedMs, 'ms</strong></div>\n    </div>\n    <div class="best-line">').concat(T2(lang, "\u0628\u0647\u062A\u0631\u06CC\u0646", "Best"), ": <strong>").concat(uciToSan(baseFen, best.pv), '</strong></div>\n    <div class="suggestions">').concat(cards, '</div>\n    <div class="engine-path">').concat(analysis.enginePath, "</div>");
+    analysisBody.innerHTML = "\n    ".concat(targetTurn ? "" : '<div class="focus-note" data-target="'.concat(targetColor, '">').concat(T2(lang, "\u0646\u0648\u0628\u062A \u062D\u0631\u06CC\u0641", "Opponent to move"), "</div>"), '\n    <div class="analysis-summary">\n      <div><span class="label">').concat(T2(lang, "\u0627\u0631\u0632\u06CC\u0627\u0628\u06CC", "Evaluation"), "</span><strong>").concat(scoreText(best.score, sideToMove2).white, '</strong></div>\n      <div><span class="label">').concat(T2(lang, "\u0639\u0645\u0642", "Depth"), "</span><strong>").concat(analysis.depth, '</strong></div>\n      <div><span class="label">').concat(T2(lang, "\u062E\u0637\u0648\u0637", "Lines"), "</span><strong>").concat(analysis.lines.length, '</strong></div>\n      <div><span class="label">').concat(T2(lang, "\u0632\u0645\u0627\u0646", "Time"), "</span><strong>").concat(analysis.elapsedMs, 'ms</strong></div>\n    </div>\n    <div class="suggestions">').concat(cards, "</div>");
   }
   function summaryCell(label, value) {
     return '<div class="summary-cell"><span>'.concat(label, "</span><strong>").concat(value, "</strong></div>");
@@ -8819,13 +9062,21 @@
       toolbarEl
     );
   }
+  function playHistoryMoveSound(fromPly, toPly) {
+    if (fromPly === toPly) return;
+    const index = (toPly > fromPly ? toPly : fromPly) - 1;
+    const move = game.getHistory()[index];
+    if (move) playMoveSound(move.isCapture);
+  }
   function reviewNavigate(action) {
     exitPreview();
     clearSelection();
+    const before = game.snapshot().cursor;
     if (action === "first") game.goToPly(0);
     else if (action === "prev") game.undo();
     else if (action === "next") game.redo();
     else game.goToPly(game.getHistory().length);
+    playHistoryMoveSound(before, game.snapshot().cursor);
     renderAll();
     void requestAnalysis();
   }
@@ -8865,10 +9116,11 @@
   }
   function renderTargetFocus() {
     settingTargetColor.value = targetColor;
-    targetFocusBadge.textContent = T2(
+    targetFocusBadge.textContent = "".concat(T2(lang, "\u0631\u0646\u06AF \u0647\u062F\u0641", "Target color"), ": ").concat(colorText(targetColor));
+    targetFocusBadge.title = T2(
       lang,
-      "\u0631\u0646\u06AF \u0647\u062F\u0641: ".concat(colorText(targetColor), " \u2014 \u062A\u062D\u0644\u06CC\u0644 \u0648 \u0627\u0634\u062A\u0628\u0627\u0647\u0627\u062A \u0627\u0632 \u062F\u06CC\u062F ").concat(colorText(targetColor)),
-      "Target color: ".concat(colorText(targetColor), " \u2014 analysis and mistakes from ").concat(colorText(targetColor), "'s view")
+      "\u062A\u062D\u0644\u06CC\u0644 \u0648 \u0627\u0634\u062A\u0628\u0627\u0647\u0627\u062A \u0627\u0632 \u062F\u06CC\u062F \u0627\u06CC\u0646 \u0631\u0646\u06AF",
+      "Analysis and mistakes from this color's view"
     );
     targetFocusBadge.dataset.target = targetColor;
   }
@@ -8895,18 +9147,13 @@
     reviewBar.hidden = !activeGameId;
     if (activeGameId) reviewInfo.textContent = reviewText(snapshot);
     settingPlayEnabled.checked = playEnabled;
-  }
-  function setEngineState(online) {
-    engineState.textContent = online ? T2(lang, "\u0622\u0646\u0644\u0627\u06CC\u0646", "Online") : T2(lang, "\u0622\u0641\u0644\u0627\u06CC\u0646", "Offline");
-    engineState.className = "engine-state ".concat(online ? "online" : "offline");
+    scheduleSessionSave();
   }
   async function checkEngineStatus() {
-    var _a;
     try {
       const response = await api.status();
       const status = await response.json();
       if (status.connected && status.engine) {
-        setEngineState(true);
         engineBadge.textContent = T2(
           lang,
           "Stockfish \u0645\u062A\u0635\u0644 \u2014 ".concat(status.engine.path.split("/").pop()),
@@ -8914,13 +9161,13 @@
         );
         engineBadge.className = "engine-badge ok";
       } else {
-        setEngineState(false);
-        engineBadge.textContent = (_a = status.error) != null ? _a : T2(lang, "Stockfish \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0646\u06CC\u0633\u062A", "Stockfish unavailable");
+        engineBadge.textContent = status.error && localizeMessage(status.error) || T2(lang, "Stockfish \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0646\u06CC\u0633\u062A", "Stockfish unavailable");
         engineBadge.className = "engine-badge error";
       }
     } catch (error) {
-      setEngineState(false);
-      engineBadge.textContent = "".concat(T2(lang, "\u062E\u0637\u0627\u06CC \u0633\u0631\u0648\u0631 \u0645\u062D\u0644\u06CC", "Local server error"), ": ").concat(error instanceof Error ? error.message : error);
+      engineBadge.textContent = "".concat(T2(lang, "\u062E\u0637\u0627\u06CC \u0633\u0631\u0648\u0631 \u0645\u062D\u0644\u06CC", "Local server error"), ": ").concat(localizeMessage(
+        error instanceof Error ? error.message : String(error)
+      ));
       engineBadge.className = "engine-badge error";
     }
   }
@@ -9219,8 +9466,8 @@
       const response = await api.getGame(id);
       if (!response.ok) throw new Error(await apiErrorMessage(response));
       const data = await response.json();
-      const record = data.game;
-      currentSavedName = displayGameName(record.name, record.createdAt);
+      const record2 = data.game;
+      currentSavedName = displayGameName(record2.name, record2.createdAt);
       if (!activeGameId && !playEnabled && game.getHistory().length > 0) {
         reviewReturn = {
           pgn: game.exportFullPgn(),
@@ -9233,24 +9480,24 @@
           result: saveResult.value
         };
       }
-      applySession(enterReview(currentSession(), record.id));
-      game.importPgn(record.pgn);
-      savedBoardOrientation = boardOrientationFromRecord(record);
+      applySession(enterReview(currentSession(), record2.id));
+      game.importPgn(record2.pgn);
+      savedBoardOrientation = boardOrientationFromRecord(record2);
       playerColor = savedBoardOrientation;
-      clock = clockFromSaved((_a = normalizeSavedClock(record.clock)) != null ? _a : defaultSavedClock(preferredClockConfig));
+      clock = clockFromSaved((_a = normalizeSavedClock(record2.clock)) != null ? _a : defaultSavedClock(preferredClockConfig));
       clockPausedByUser = true;
       clockWinner = clock.winner;
       if (clockWinner) saveResult.value = clockWinner === "w" ? "1-0" : "0-1";
       resetGameAnalysis();
-      saveWhite.value = record.white;
-      saveBlack.value = record.black;
-      saveResult.value = ["*", "1-0", "0-1", "1/2-1/2"].includes(record.result) ? record.result : "*";
+      saveWhite.value = record2.white;
+      saveBlack.value = record2.black;
+      saveResult.value = ["*", "1-0", "0-1", "1/2-1/2"].includes(record2.result) ? record2.result : "*";
       clearSelection();
       exitPreview();
       applySideTab("history");
       renderAll();
       void requestAnalysis();
-      void loadCachedGameAnalysis(record.id);
+      void loadCachedGameAnalysis(record2.id);
       showSavedMessage("\u0628\u0627\u0632\u06CC \u0630\u062E\u06CC\u0631\u0647\u0634\u062F\u0647 \u0628\u0627\u0632 \u0634\u062F. \u0645\u06CC\u062A\u0648\u0627\u0646\u06CC\u062F \u062D\u0631\u06A9\u0627\u062A \u0631\u0627 \u0628\u0627\u0632\u0628\u06CC\u0646\u06CC \u06A9\u0646\u06CC\u062F.");
     } catch (error) {
       showSavedMessage(
@@ -9266,44 +9513,44 @@
       const response = await api.getGame(id);
       if (!response.ok) throw new Error(await apiErrorMessage(response));
       const data = await response.json();
-      const record = data.game;
-      currentSavedName = displayGameName(record.name, record.createdAt);
+      const record2 = data.game;
+      currentSavedName = displayGameName(record2.name, record2.createdAt);
       const resumed = new ChessGame();
-      resumed.importPgn(record.pgn);
+      resumed.importPgn(record2.pgn);
       const state = resumed.snapshot();
-      const finished = state.isGameOver || ["1-0", "0-1", "1/2-1/2"].includes(record.result);
+      const finished = state.isGameOver || ["1-0", "0-1", "1/2-1/2"].includes(record2.result);
       if (finished) {
         showSavedMessage("\u0627\u06CC\u0646 \u0628\u0627\u0632\u06CC \u062A\u0645\u0627\u0645 \u0634\u062F\u0647 \u0627\u0633\u062A\u061B \u0642\u0627\u0628\u0644 \u0627\u062F\u0627\u0645\u0647 \u0646\u06CC\u0633\u062A. \u0622\u0646\u0631\u0627 \u0628\u0627\u0632\u0628\u06CC\u0646\u06CC \u06A9\u0646\u06CC\u062F.", true);
         return;
       }
-      if (record.playMode === "pvp" || record.playMode === "ai") {
-        playMode = record.playMode;
+      if (record2.playMode === "pvp" || record2.playMode === "ai") {
+        playMode = record2.playMode;
       }
-      if (record.playHumanColor === "w" || record.playHumanColor === "b") {
-        playHumanColor = record.playHumanColor;
+      if (record2.playHumanColor === "w" || record2.playHumanColor === "b") {
+        playHumanColor = record2.playHumanColor;
       }
-      if (isPlayLevel(record.playPlayerLevel)) {
-        playPlayerLevel = record.playPlayerLevel;
+      if (isPlayLevel(record2.playPlayerLevel)) {
+        playPlayerLevel = record2.playPlayerLevel;
       }
-      if (isPlayLevel(record.playOpponentLevel)) {
-        playOpponentLevel = record.playOpponentLevel;
+      if (isPlayLevel(record2.playOpponentLevel)) {
+        playOpponentLevel = record2.playOpponentLevel;
       }
       persistPlayLevel(PLAY_PLAYER_LEVEL_KEY, playPlayerLevel);
       persistPlayLevel(PLAY_OPPONENT_LEVEL_KEY, playOpponentLevel);
-      saveWhite.value = record.white;
-      saveBlack.value = record.black;
-      saveResult.value = ["*", "1-0", "0-1", "1/2-1/2"].includes(record.result) ? record.result : "*";
-      applySession(resumeGame(currentSession(), record.id));
+      saveWhite.value = record2.white;
+      saveBlack.value = record2.black;
+      saveResult.value = ["*", "1-0", "0-1", "1/2-1/2"].includes(record2.result) ? record2.result : "*";
+      applySession(resumeGame(currentSession(), record2.id));
       resetGameAnalysis();
-      playResumeClock = normalizeSavedClock(record.clock);
+      playResumeClock = normalizeSavedClock(record2.clock);
       playResumeMoveCount = resumed.getHistory().length;
       savedBoardOrientation = null;
       activatePlayGame(
         resumed,
-        record.id,
-        boardOrientationFromRecord(record),
+        record2.id,
+        boardOrientationFromRecord(record2),
         resumeSavedClockForPlay(
-          record.clock,
+          record2.clock,
           state.turn,
           preferredClockConfig,
           Date.now()
@@ -9576,6 +9823,7 @@
     btnPlayStop.disabled = !playBusy;
     previewBar.hidden = true;
     reviewBar.hidden = true;
+    scheduleSessionSave();
   }
   function stopPlayPolling() {
     if (playTimer !== null) {
@@ -10037,9 +10285,11 @@
     const button = event.target.closest("[data-ply]");
     if (!button) return;
     const ply = Number(button.dataset.ply);
+    const before = game.snapshot().cursor;
     exitPreview();
     clearSelection();
     game.goToPly(ply);
+    playHistoryMoveSound(before, game.snapshot().cursor);
     renderAll();
     void requestAnalysis();
   });
@@ -10054,9 +10304,11 @@
     const button = event.target.closest("[data-analysis-ply]");
     if (!button) return;
     const ply = Number(button.dataset.analysisPly);
+    const before = game.snapshot().cursor;
     exitPreview();
     clearSelection();
     game.goToPly(ply);
+    playHistoryMoveSound(before, game.snapshot().cursor);
     renderAll();
     void requestAnalysis();
   });
@@ -10357,6 +10609,193 @@
     refresh();
     window.setInterval(refresh, 500);
   }
+  function sessionStore() {
+    try {
+      return localStorage;
+    } catch (e2) {
+      return null;
+    }
+  }
+  function sessionClock() {
+    const running = clock.running && clock.deadlineAt !== null;
+    return {
+      initialSeconds: clock.initialSeconds,
+      incrementSeconds: clock.incrementSeconds,
+      whiteRemainingMs: clock.whiteRemainingMs,
+      blackRemainingMs: clock.blackRemainingMs,
+      active: clock.active,
+      winner: clock.winner,
+      running,
+      deadlineAt: running ? clock.deadlineAt : null
+    };
+  }
+  function currentSessionSnapshot() {
+    var _a;
+    const mode = activeGameId ? "review" : isPlayView() ? "play" : "analysis";
+    const live = mode === "play" ? playGame : game;
+    const snapshot = live == null ? void 0 : live.snapshot();
+    return {
+      version: 1,
+      mode,
+      pgn: mode !== "play" && game.getHistory().length > 0 ? game.exportFullPgn() : null,
+      cursor: (_a = snapshot == null ? void 0 : snapshot.cursor) != null ? _a : 0,
+      activeGameId,
+      playGameId,
+      playEnabled,
+      playerColor,
+      savedBoardOrientation,
+      activeSideTab,
+      currentSavedName,
+      whiteName: saveWhite.value,
+      blackName: saveBlack.value,
+      result: saveResult.value,
+      clock: sessionClock(),
+      clockPausedByUser,
+      clockWinner,
+      clockPausedBeforePlay,
+      reviewReturn,
+      play: mode === "play" && playGame ? {
+        pgn: playGame.exportFullPgn(),
+        playGameId,
+        playMode,
+        playHumanColor,
+        playPlayerLevel,
+        playOpponentLevel,
+        resumeClock: playResumeClock,
+        resumeMoveCount: playResumeMoveCount
+      } : null
+    };
+  }
+  function persistSessionNow() {
+    if (!sessionReady) return;
+    if (sessionSaveTimer !== null) {
+      clearTimeout(sessionSaveTimer);
+      sessionSaveTimer = null;
+    }
+    try {
+      const snapshot = currentSessionSnapshot();
+      const payload = JSON.stringify(snapshot);
+      if (payload === lastSessionPayload) return;
+      if (writeSessionSnapshot(sessionStore(), snapshot)) {
+        lastSessionPayload = payload;
+      }
+    } catch (e2) {
+    }
+  }
+  function scheduleSessionSave() {
+    if (!sessionReady || sessionSaveTimer !== null) return;
+    sessionSaveTimer = setTimeout(() => {
+      sessionSaveTimer = null;
+      persistSessionNow();
+    }, 150);
+  }
+  function clockFromSession(value) {
+    if (!value) return null;
+    const saved = normalizeSavedClock(value);
+    if (!saved) return null;
+    const deadlineAt = value.running ? value.deadlineAt : null;
+    const running = deadlineAt !== null;
+    return {
+      ...saved,
+      running,
+      deadlineAt: running ? deadlineAt : null
+    };
+  }
+  function restoreSessionSnapshot() {
+    var _a;
+    const store = sessionStore();
+    const snapshot = readSessionSnapshot(store);
+    if (!snapshot) {
+      sessionReady = true;
+      return false;
+    }
+    let playTarget = null;
+    let mainPgn = null;
+    try {
+      if (snapshot.mode === "play" && snapshot.play) {
+        playTarget = new ChessGame();
+        playTarget.importPgn(snapshot.play.pgn);
+      } else if (snapshot.pgn) {
+        const probe = new ChessGame();
+        probe.importPgn(snapshot.pgn);
+        mainPgn = snapshot.pgn;
+      }
+    } catch (e2) {
+      clearSessionSnapshot(store);
+      sessionReady = true;
+      return false;
+    }
+    saveWhite.value = snapshot.whiteName || T2(lang, "\u0633\u0641\u06CC\u062F", "White");
+    saveBlack.value = snapshot.blackName || T2(lang, "\u0633\u06CC\u0627\u0647", "Black");
+    saveResult.value = snapshot.result;
+    currentSavedName = snapshot.currentSavedName;
+    activeSideTab = snapshot.activeSideTab;
+    playerColor = normalizePlayerColor(snapshot.playerColor);
+    savedBoardOrientation = snapshot.savedBoardOrientation;
+    clockPausedByUser = snapshot.clockPausedByUser;
+    clockWinner = snapshot.clockWinner;
+    clockPausedBeforePlay = snapshot.clockPausedBeforePlay;
+    const restoredClock = clockFromSession(snapshot.clock);
+    if (snapshot.mode === "play" && snapshot.play && playTarget) {
+      activeGameId = null;
+      playEnabled = true;
+      playGame = playTarget;
+      playGameId = snapshot.play.playGameId;
+      playMode = snapshot.play.playMode;
+      playHumanColor = snapshot.play.playHumanColor;
+      playPlayerLevel = snapshot.play.playPlayerLevel;
+      playOpponentLevel = snapshot.play.playOpponentLevel;
+      playResumeClock = snapshot.play.resumeClock;
+      playResumeMoveCount = snapshot.play.resumeMoveCount;
+      playArrows = [];
+      playMessage = "";
+      playBusy = false;
+      applySession({
+        activeGameId: null,
+        playGameId: snapshot.play.playGameId,
+        playEnabled: true
+      });
+      savedBoardOrientation = null;
+      activeSideTab = "history";
+      clock = restoredClock != null ? restoredClock : createClockForSide(
+        preferredClockConfig,
+        playTarget.snapshot().turn,
+        Date.now()
+      );
+      clockWinner = clock.winner;
+      clockPausedByUser = !clock.running || Boolean(clock.winner);
+    } else {
+      activeGameId = snapshot.activeGameId;
+      playEnabled = false;
+      playGame = null;
+      playGameId = null;
+      if (mainPgn) {
+        game.importPgn(mainPgn);
+        game.goToPly(Math.min(snapshot.cursor, game.getHistory().length));
+      } else {
+        game.newGame();
+      }
+      clock = restoredClock != null ? restoredClock : createClockForSide(
+        preferredClockConfig,
+        game.snapshot().turn,
+        Date.now()
+      );
+      clockWinner = (_a = snapshot.clockWinner) != null ? _a : clock.winner;
+      savedBoardOrientation = snapshot.savedBoardOrientation;
+      reviewReturn = snapshot.reviewReturn;
+      applySession({
+        activeGameId: snapshot.activeGameId,
+        playGameId: null,
+        playEnabled: false
+      });
+    }
+    resetGameAnalysis(false);
+    clearSelection();
+    exitPreview();
+    lastSessionPayload = null;
+    sessionReady = true;
+    return true;
+  }
   function openSaveModal() {
     saveName.value = currentSavedName != null ? currentSavedName : "";
     saveModal.hidden = false;
@@ -10442,6 +10881,7 @@
       pendingDeleteId = null;
     }
   });
+  restoreSessionSnapshot();
   updateTimeControlUi();
   applyBoardSkin();
   gameAnalysisModeSelect.value = gameAnalysisMode;
@@ -10455,7 +10895,21 @@
   void loadSavedGames();
   void checkEngineStatus();
   void refreshWakeLockStatus();
-  void requestAnalysis();
+  if (isPlayView()) {
+    const snapshot = playGame == null ? void 0 : playGame.snapshot();
+    if (snapshot && !snapshot.isGameOver && !clockWinner) {
+      void startPlaySearch(
+        playMode === "ai" && snapshot.turn !== playHumanColor
+      );
+    }
+  } else {
+    void requestAnalysis();
+    if (activeGameId) void loadCachedGameAnalysis(activeGameId);
+  }
+  window.addEventListener("pagehide", () => persistSessionNow());
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) persistSessionNow();
+  });
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       void navigator.serviceWorker.register("/sw.js").catch(() => {

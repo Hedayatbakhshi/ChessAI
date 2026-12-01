@@ -82,7 +82,7 @@ test("save name field is present in the modal and board button opens it", () => 
   expect(html).toContain('id="rename-input"');
   expect(app).toContain("btnSaveBoard.addEventListener(\"click\", openSaveModal)");
   expect(app).toContain("saveName.value = currentSavedName ?? \"\"");
-  expect(css).toContain(".board-actions");
+  expect(css).toContain(".topbar-action");
 });
 
 test("renaming is wired to the server PATCH endpoint", () => {

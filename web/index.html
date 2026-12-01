@@ -32,19 +32,19 @@
         <div class="topbar-row">
           <div class="topbar-start">
             <button id="btn-menu" class="menu-toggle" type="button" aria-label="منو" aria-expanded="false" aria-controls="app-menu" title="منو">☰</button>
-            <div class="engine-identity">
-              <span class="engine-avatar" aria-hidden="true">♞</span>
+            <div class="topbar-brand">
+              <span class="topbar-mark" aria-hidden="true">♞</span>
               <div>
-                <h1>Stockfish 19 <span id="engine-state" class="engine-state">…</span></h1>
-                <p class="engine-tagline">تحلیل عمیق، موتور قدرتمند</p>
+                <span class="topbar-title">Chess AI Analyzer</span>
+                <span class="topbar-subtitle">تحلیل آفلاین</span>
               </div>
             </div>
           </div>
           <div class="topbar-tools">
-            <div class="depth-pill" title="عمق تحلیل موتور">
-              <span class="depth-pill-label">عمق</span>
-              <strong id="engine-depth" dir="ltr">—</strong>
-            </div>
+            <button id="btn-save-board" class="topbar-action" type="button" title="ذخیره بازی فعلی" aria-label="ذخیره بازی فعلی">
+              <span class="save-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></svg></span>
+              <span class="topbar-action-label">ذخیره</span>
+            </button>
             <div id="lang-switch" class="lang-switch" role="group" aria-label="Language">
               <button type="button" data-lang="fa" aria-pressed="false">FA</button>
               <button type="button" data-lang="en" class="active" aria-pressed="true">EN</button>
@@ -62,9 +62,6 @@
       <main class="layout">
     <section id="board-column" class="board-column">
       <div id="player-black" class="player black"></div>
-      <div class="board-actions">
-        <button id="btn-save-board" type="button" title="ذخیره بازی فعلی"><span class="save-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></svg></span> ذخیره</button>
-      </div>
 
       <div class="board-shell">
         <div id="eval-wrap" class="eval-wrap" dir="ltr">
@@ -151,13 +148,6 @@
         </div>
         <div id="target-focus-badge" class="target-focus-badge" dir="auto"></div>
         <div id="analysis-body" class="analysis-body"></div>
-        <div class="quick-tip">
-          <span class="quick-tip-icon" aria-hidden="true">ⓘ</span>
-          <div>
-            <strong>نکته سریع</strong>
-            <p>حرکت‌های پیشنهادی موتور را بررسی کنید تا بهترین ادامه را پیدا کنید.</p>
-          </div>
-        </div>
       </section>
 
       <section id="history-panel" class="panel history-panel" role="tabpanel" aria-labelledby="side-tab-history" hidden>
@@ -232,6 +222,8 @@
               <select id="setting-board-skin">
                 <option value="classic">Professional Classic</option>
                 <option value="wooden">3D Wooden</option>
+                <option value="tournament">تورنمنت (سیاه و کرم)</option>
+                <option value="ocean">اقیانوس (آبی و کرم)</option>
                 <option value="legacy">پوستهٔ قبلی (Staunton)</option>
               </select>
             </label>

@@ -30,9 +30,12 @@ browser or in an Android WebView.
 - **Your games stay yours.** Save, rename, replay, resume and export games as
   PGN. Analysis is cached per game and invalidated when the game or engine
   settings change.
-- **Made for small screens.** RTL Persian and LTR English UI, wood board
-  themes, 12 locally generated SVG pieces, tabbed workspace, touch/drag input,
-  and an installable offline PWA.
+- **Reload-safe session.** The active position, move cursor, clock and
+  analysis/play/review mode are restored after a reload; a running clock
+  continues from its stored deadline.
+- **Made for small screens.** RTL Persian and LTR English UI, five board
+  themes (classic, walnut, tournament, ocean, legacy), 12 locally generated SVG
+  pieces, tabbed workspace, touch/drag input, and an installable offline PWA.
 
 | Desktop | Mobile |
 | --- | --- |
@@ -137,7 +140,8 @@ command whitelist); invalid input returns 422. Try `curl -sS http://127.0.0.1:87
 
 ## Known limits
 
-- Game review of an unsaved game lives in memory only.
+- Review of an unsaved game is kept in browser storage, not written to disk until you save it.
+- Session restore is per browser and origin; clearing site data or switching browsers starts fresh.
 - Review edits stay in memory until you save; saving updates the existing record instead of creating a duplicate.
 - The Windows sidecar is not packaged yet; PWA is the supported install path.
 - The desktop app has not been exercised end to end; the UI screenshots above
