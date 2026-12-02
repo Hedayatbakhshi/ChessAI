@@ -119,6 +119,14 @@ test("premoves are a setting and run only between engine turns", () => {
   expect(css).toContain(".square.premove-from");
 });
 
+test("play arrows are bound to the position they were searched for", () => {
+  expect(app).toContain("function setPlayArrows");
+  expect(app).toContain("let playArrowFen");
+  expect(app).toContain("if (!fen || playArrowFen !== fen) return [];");
+  expect(app).toContain("if (!legal?.has(uci)) return null;");
+  expect(app).toContain("setPlayArrows(result.arrows)");
+});
+
 test("no automatic move without a complete candidate batch", () => {
   expect(service).toContain("هیچ بستهٔ کامل تحلیل یافت نشد");
   expect(service).toContain("حرکت انتخابشده قانونی نبود");

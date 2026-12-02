@@ -619,6 +619,8 @@ let playTimer: number | null = null;
 let playSeq = 0;
 let playAutoApply = false;
 let playArrows: string[] = [];
+/** Position the current play arrows were searched for, so they never outlive it. */
+let playArrowFen: string | null = null;
 let playMessage = "";
 /** The current search is an explicit full-strength hint, not a suggestion. */
 let playHintMode = false;
@@ -2629,6 +2631,11 @@ async function importPgnFile(): Promise<void> {
   }
 }
 
+function setPlayArrows(moves: string[]): void {
+  playArrows = moves;
+  playArrowFen = moves.length > 0 ? playGame?.getFen() ?? null : null;
+}
+
 function renderPlayArrows(): BoardArrow[] {
   if (
     !shouldShowPlayArrows({
@@ -2644,12 +2651,28 @@ function renderPlayArrows(): BoardArrow[] {
   ) {
     return [];
   }
+  // A suggestion belongs to the position it was searched for. If the board has
+  // moved on (engine reply, takeback, premove), never draw it on the new one.
+  const fen = playGame?.getFen() ?? null;
+  if (!fen || playArrowFen !== fen) return [];
+  // Only legal moves of that exact position may become arrows, so the tail
+  // always starts on a square holding the piece that moves.
+  let legal: Set<string> | null = null;
+  try {
+    legal = new Set(
+      new Chess(fen)
+        .moves({ verbose: true })
+        .map((move) => `${move.from}${move.to}${move.promotion ?? ""}`),
+    );
+  } catch {
+    legal = null;
+  }
   const colors = ["#4ade80", "#facc15", "#60a5fa"];
   const offsets = [0, -12, 12];
   return playArrows
     .slice(0, 3)
     .map((uci, i) => {
-      if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) return null;
+      if (!legal?.has(uci)) return null;
       return boardArrow(
         uci.slice(0, 2),
         uci.slice(2, 4),
@@ -2980,7 +3003,7 @@ async function pollPlay(seq: number): Promise<void> {
       playArrows = [];
     } else if (playHintMode) {
       // A hint is a request, never a move: show the best line and name it.
-      playArrows = result.arrows;
+      setPlayArrows(result.arrows);
       const best = result.chosen ?? result.arrows[0] ?? null;
       playMessage = best
         ? T(
@@ -2992,11 +3015,12 @@ async function pollPlay(seq: number): Promise<void> {
     } else {
       // Never display the opponent's analysis arrows. Suggestions are only
       // shown for the human player's own turn.
-      playArrows =
+      setPlayArrows(
         !playAutoApply &&
-        (playMode === "pvp" || playGame?.snapshot().turn === playHumanColor)
+          (playMode === "pvp" || playGame?.snapshot().turn === playHumanColor)
           ? result.arrows
-          : [];
+          : [],
+      );
       const warning = result.stable
         ? ""
         : result.safetyStopped

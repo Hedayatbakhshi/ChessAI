@@ -8804,6 +8804,7 @@
   var playSeq = 0;
   var playAutoApply = false;
   var playArrows = [];
+  var playArrowFen = null;
   var playMessage = "";
   var playHintMode = false;
   function persistPlayLevel(key, value) {
@@ -10407,8 +10408,13 @@
       pgnFile.value = "";
     }
   }
-  function renderPlayArrows() {
+  function setPlayArrows(moves) {
     var _a;
+    playArrows = moves;
+    playArrowFen = moves.length > 0 ? (_a = playGame == null ? void 0 : playGame.getFen()) != null ? _a : null : null;
+  }
+  function renderPlayArrows() {
+    var _a, _b;
     if (!shouldShowPlayArrows({
       playEnabled,
       showArrows,
@@ -10421,11 +10427,24 @@
     })) {
       return [];
     }
+    const fen = (_b = playGame == null ? void 0 : playGame.getFen()) != null ? _b : null;
+    if (!fen || playArrowFen !== fen) return [];
+    let legal = null;
+    try {
+      legal = new Set(
+        new Chess(fen).moves({ verbose: true }).map((move) => {
+          var _a2;
+          return "".concat(move.from).concat(move.to).concat((_a2 = move.promotion) != null ? _a2 : "");
+        })
+      );
+    } catch (e2) {
+      legal = null;
+    }
     const colors = ["#4ade80", "#facc15", "#60a5fa"];
     const offsets = [0, -12, 12];
     return playArrows.slice(0, 3).map((uci, i2) => {
       var _a2;
-      if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) return null;
+      if (!(legal == null ? void 0 : legal.has(uci))) return null;
       return boardArrow(
         uci.slice(0, 2),
         uci.slice(2, 4),
@@ -10703,7 +10722,7 @@
         playMessage = (_b = (_a = result == null ? void 0 : result.error) != null ? _a : progress.error) != null ? _b : "\u062C\u0633\u062A\u062C\u0648 \u0646\u062A\u06CC\u062C\u0647\u0627\u06CC \u0646\u062F\u0627\u062F.";
         playArrows = [];
       } else if (playHintMode) {
-        playArrows = result.arrows;
+        setPlayArrows(result.arrows);
         const best = (_d = (_c = result.chosen) != null ? _c : result.arrows[0]) != null ? _d : null;
         playMessage = best ? T2(
           lang,
@@ -10711,7 +10730,9 @@
           "Hint: ".concat(sanForUci(best), " (full strength)")
         ) : T2(lang, "\u0631\u0627\u0647\u0646\u0645\u0627\u06CC\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F.", "No hint was found.");
       } else {
-        playArrows = !playAutoApply && (playMode === "pvp" || (playGame == null ? void 0 : playGame.snapshot().turn) === playHumanColor) ? result.arrows : [];
+        setPlayArrows(
+          !playAutoApply && (playMode === "pvp" || (playGame == null ? void 0 : playGame.snapshot().turn) === playHumanColor) ? result.arrows : []
+        );
         const warning = result.stable ? "" : result.safetyStopped ? " \xB7 \u062A\u0648\u0642\u0641 \u0627\u06CC\u0645\u0646\u06CC \u062F\u0633\u062A\u06AF\u0627\u0647\u060C \u0646\u062A\u06CC\u062C\u0647 \u0646\u0627\u067E\u0627\u06CC\u062F\u0627\u0631" : " \xB7 \u0646\u062A\u06CC\u062C\u0647 \u0646\u0627\u067E\u0627\u06CC\u062F\u0627\u0631";
         playMessage = "".concat(warning);
         if (playAutoApply && result.chosen && playGame && !clockWinner) {
