@@ -8920,6 +8920,15 @@
       return "".concat(premove.from, "\u2013").concat(premove.to);
     }
   }
+  function queuePremove(from, to) {
+    if (!playGame) return false;
+    const view = withSideToMove(playGame.getFen(), playHumanColor);
+    if (!view || !premoveUci(view, from, to)) return false;
+    premove = { from, to };
+    clearSelection();
+    playMessage = T2(lang, "\u067E\u06CC\u0634\u200C\u062D\u0631\u06A9\u062A \u062B\u0628\u062A \u0634\u062F.", "Premove queued.");
+    return true;
+  }
   function handlePremoveClick(square) {
     const live = playGame;
     if (!live) return;
@@ -8931,16 +8940,9 @@
       return;
     }
     const selected = boardSession.selected;
-    const view = withSideToMove(live.getFen(), playHumanColor);
-    if (selected && view) {
-      const uci = premoveUci(view, selected, square);
-      if (uci) {
-        premove = { from: selected, to: square };
-        clearSelection();
-        playMessage = T2(lang, "\u067E\u06CC\u0634\u200C\u062D\u0631\u06A9\u062A \u062B\u0628\u062A \u0634\u062F.", "Premove queued.");
-        renderPlayAll();
-        return;
-      }
+    if (selected && queuePremove(selected, square)) {
+      renderPlayAll();
+      return;
     }
     const piece = pieceAt(live.getBoard(), square);
     if (piece && piece.color === playHumanColor) {
@@ -10948,14 +10950,17 @@
   var arrowDrag = null;
   var suppressBoardClick = false;
   var suppressBoardClickTimer = null;
-  function dragGame() {
+  function dragContext() {
     if (boardSession.previewFen || clockWinner || activeGameId && !playEnabled) return null;
     if (playEnabled) {
-      if (!playGame || playReviewGame || playOutcome || playMode === "ai" && playGame.snapshot().turn !== playHumanColor) return null;
+      if (!playGame || playReviewGame || playOutcome) return null;
+      if (playMode === "ai" && playGame.snapshot().turn !== playHumanColor) {
+        return premoveAllowed() ? { game: playGame, premove: true } : null;
+      }
       if (playBusy && playAutoApply) return null;
-      return playGame;
+      return { game: playGame, premove: false };
     }
-    return game;
+    return { game, premove: false };
   }
   function clearBoardDrag(keepGhost = false) {
     if (boardDrag == null ? void 0 : boardDrag.tiltTimer) clearTimeout(boardDrag.tiltTimer);
@@ -10998,12 +11003,12 @@
     const square = event.target.closest("[data-square]");
     const from = square == null ? void 0 : square.dataset.square;
     if (!square || !from) return;
-    const activeGame = dragGame();
-    if (!activeGame) return;
-    const piece = pieceAt(activeGame.getBoard(), from);
-    const snapshot = activeGame.snapshot();
-    if (!piece || piece.color !== snapshot.turn) return;
-    const moves = activeGame.getLegalMoves(from);
+    const context = dragContext();
+    if (!context) return;
+    const piece = pieceAt(context.game.getBoard(), from);
+    const moverColor = context.premove ? playHumanColor : context.game.snapshot().turn;
+    if (!piece || piece.color !== moverColor) return;
+    const moves = context.premove ? premoveMoves(context.game.getFen(), playHumanColor, from) : context.game.getLegalMoves(from);
     if (moves.length === 0) return;
     boardDrag = {
       pointerId: event.pointerId,
@@ -11012,6 +11017,7 @@
       startY: event.clientY,
       lastX: event.clientX,
       offsetY: event.pointerType === "mouse" ? 0 : -18,
+      premove: context.premove,
       moves,
       ghost: null,
       moved: false,
@@ -11079,6 +11085,7 @@
     if (!drag || drag.pointerId !== event.pointerId) return;
     const moved = drag.moved;
     const from = drag.from;
+    const isPremove = drag.premove;
     const destination = moved ? (_a = boardSquareAt(event.clientX, event.clientY)) == null ? void 0 : _a.dataset.square : void 0;
     const legalMove = destination ? drag.moves.find((move) => move.slice(2, 4) === destination) : void 0;
     const ghost = drag.ghost;
@@ -11104,6 +11111,19 @@
       settleDragGhost(ghost, fromSquare);
       dismissUserArrows();
       handleSquareClick(from);
+      return;
+    }
+    if (isPremove) {
+      if (queuePremove(from, destination)) {
+        renderPlayAll();
+        settleDragGhost(
+          ghost,
+          boardEl.querySelector('[data-square="'.concat(destination, '"]')),
+          destination
+        );
+      } else {
+        settleDragGhost(ghost, fromSquare);
+      }
       return;
     }
     const promotionMoves = drag.moves.filter(

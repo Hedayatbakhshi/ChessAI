@@ -83,6 +83,16 @@ test("play actions include a full-strength hint and a real takeback", () => {
   expect(app).toContain('btnPlayTakeback?.addEventListener("click", takebackPlay)');
 });
 
+test("premoves can be dragged, not only clicked", () => {
+  expect(app).toContain("premove: boolean");
+  expect(app).toContain("const context = dragContext()");
+  expect(app).toContain(
+    "premoveMoves(context.game.getFen(), playHumanColor, from)",
+  );
+  expect(app).toContain("const isPremove = drag.premove");
+  expect(app).toContain("if (queuePremove(from, destination))");
+});
+
 test("premoves are a setting and run only between engine turns", () => {
   expect(html).toContain('id="setting-play-premoves"');
   expect(html).toContain('id="play-premove-field"');

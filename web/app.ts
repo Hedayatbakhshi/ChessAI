@@ -765,6 +765,17 @@ function premoveSan(): string {
   }
 }
 
+/** Queue a premove if it is legal in the speculative (human-to-move) view. */
+function queuePremove(from: string, to: string): boolean {
+  if (!playGame) return false;
+  const view = withSideToMove(playGame.getFen(), playHumanColor);
+  if (!view || !premoveUci(view, from, to)) return false;
+  premove = { from, to };
+  clearSelection();
+  playMessage = T(lang, "پیش‌حرکت ثبت شد.", "Premove queued.");
+  return true;
+}
+
 /** Board clicks while the engine is thinking queue or clear a premove. */
 function handlePremoveClick(square: string): void {
   const live = playGame;
@@ -778,16 +789,9 @@ function handlePremoveClick(square: string): void {
     return;
   }
   const selected = boardSession.selected;
-  const view = withSideToMove(live.getFen(), playHumanColor);
-  if (selected && view) {
-    const uci = premoveUci(view, selected, square);
-    if (uci) {
-      premove = { from: selected, to: square };
-      clearSelection();
-      playMessage = T(lang, "پیش‌حرکت ثبت شد.", "Premove queued.");
-      renderPlayAll();
-      return;
-    }
+  if (selected && queuePremove(selected, square)) {
+    renderPlayAll();
+    return;
   }
   const piece = pieceAt(live.getBoard(), square);
   if (piece && piece.color === playHumanColor) {
@@ -3278,6 +3282,8 @@ type BoardDrag = {
   lastX: number;
   /** Keeps the drag image above a finger so the touch does not hide it. */
   offsetY: number;
+  /** Dragged squares are premove targets; drop queues instead of moving. */
+  premove: boolean;
   moves: string[];
   ghost: HTMLImageElement | null;
   moved: boolean;
@@ -3289,14 +3295,20 @@ let arrowDrag: { pointerId: number; from: string } | null = null;
 let suppressBoardClick = false;
 let suppressBoardClickTimer: ReturnType<typeof setTimeout> | null = null;
 
-function dragGame(): ChessGame | null {
+type DragContext = { game: ChessGame; premove: boolean };
+
+function dragContext(): DragContext | null {
   if (boardSession.previewFen || clockWinner || (activeGameId && !playEnabled)) return null;
   if (playEnabled) {
-    if (!playGame || playReviewGame || playOutcome || (playMode === "ai" && playGame.snapshot().turn !== playHumanColor)) return null;
+    if (!playGame || playReviewGame || playOutcome) return null;
+    if (playMode === "ai" && playGame.snapshot().turn !== playHumanColor) {
+      // Waiting for the engine: dragging also prepares a premove.
+      return premoveAllowed() ? { game: playGame, premove: true } : null;
+    }
     if (playBusy && playAutoApply) return null;
-    return playGame;
+    return { game: playGame, premove: false };
   }
-  return game;
+  return { game, premove: false };
 }
 
 function clearBoardDrag(keepGhost = false): void {
@@ -3352,13 +3364,17 @@ function onBoardPointerDown(event: PointerEvent): void {
   const square = (event.target as HTMLElement).closest<HTMLElement>("[data-square]");
   const from = square?.dataset.square;
   if (!square || !from) return;
-  const activeGame = dragGame();
-  if (!activeGame) return;
-  const piece = pieceAt(activeGame.getBoard(), from);
-  const snapshot = activeGame.snapshot();
-  if (!piece || piece.color !== snapshot.turn) return;
+  const context = dragContext();
+  if (!context) return;
+  const piece = pieceAt(context.game.getBoard(), from);
+  const moverColor = context.premove
+    ? playHumanColor
+    : context.game.snapshot().turn;
+  if (!piece || piece.color !== moverColor) return;
 
-  const moves = activeGame.getLegalMoves(from);
+  const moves = context.premove
+    ? premoveMoves(context.game.getFen(), playHumanColor, from)
+    : context.game.getLegalMoves(from);
   if (moves.length === 0) return;
   boardDrag = {
     pointerId: event.pointerId,
@@ -3367,6 +3383,7 @@ function onBoardPointerDown(event: PointerEvent): void {
     startY: event.clientY,
     lastX: event.clientX,
     offsetY: event.pointerType === "mouse" ? 0 : -18,
+    premove: context.premove,
     moves,
     ghost: null,
     moved: false,
@@ -3441,6 +3458,7 @@ function finishBoardPointer(event: PointerEvent, cancelled = false): void {
   if (!drag || drag.pointerId !== event.pointerId) return;
   const moved = drag.moved;
   const from = drag.from;
+  const isPremove = drag.premove;
   const destination = moved ? boardSquareAt(event.clientX, event.clientY)?.dataset.square : undefined;
   const legalMove = destination
     ? drag.moves.find((move) => move.slice(2, 4) === destination)
@@ -3473,6 +3491,22 @@ function finishBoardPointer(event: PointerEvent, cancelled = false): void {
     settleDragGhost(ghost, fromSquare);
     dismissUserArrows();
     handleSquareClick(from);
+    return;
+  }
+
+  // A premove skips the promotion dialog: it queue as a queen and is checked
+  // against the real position after the engine replies.
+  if (isPremove) {
+    if (queuePremove(from, destination)) {
+      renderPlayAll();
+      settleDragGhost(
+        ghost,
+        boardEl.querySelector<HTMLElement>(`[data-square="${destination}"]`),
+        destination,
+      );
+    } else {
+      settleDragGhost(ghost, fromSquare);
+    }
     return;
   }
 
