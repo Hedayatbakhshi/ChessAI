@@ -222,6 +222,10 @@ const settingLayoutMode = document.getElementById(
   "setting-layout-mode",
 ) as HTMLSelectElement | null;
 const btnExitFocus = document.getElementById("btn-exit-focus") as HTMLButtonElement | null;
+const playActions = document.getElementById("play-actions") as HTMLDivElement | null;
+const btnPlayDraw = document.getElementById("btn-play-draw") as HTMLButtonElement | null;
+const btnPlayResign = document.getElementById("btn-play-resign") as HTMLButtonElement | null;
+const btnPlayRematch = document.getElementById("btn-play-rematch") as HTMLButtonElement | null;
 const targetFocusBadge = el<HTMLDivElement>("target-focus-badge");
 const newGameTime = el<HTMLSelectElement>("new-game-time");
 const newGameCustom = el<HTMLInputElement>("new-game-custom");
@@ -527,6 +531,9 @@ let playEnabled = false;
 let playGame: ChessGame | null = null;
 /** Read-only clone used when browsing a live play game's history. */
 let playReviewGame: ChessGame | null = null;
+/** Local outcome for resign/draw; the game store is separate from the PGN. */
+let playOutcome: "resign" | "draw" | null = null;
+let playResignedBy: Side | null = null;
 /** Saved-game id when the active play session was resumed; used for PUT updates. */
 let playGameId: string | null = null;
 
@@ -1738,6 +1745,7 @@ function renderAll(): void {
   reviewBar.hidden = !activeGameId;
   if (activeGameId) reviewInfo.textContent = reviewText(snapshot);
   btnReviewNew.textContent = T(lang, "بازگشت به بازی", "Back to game");
+  if (playActions) playActions.hidden = true;
   settingPlayEnabled.checked = playEnabled;
   scheduleSessionSave();
 }
@@ -2512,6 +2520,50 @@ function playStatusText(): string {
   return `${colorText(turn)} · ${label}${playMessage ? ` — ${localizeMessage(playMessage)}` : ""}`;
 }
 
+function stopPlayForOutcome(): void {
+  playSeq++;
+  stopPlayPolling();
+  playBusy = false;
+  playAutoApply = false;
+  playArrows = [];
+  void api.playStop().catch(() => undefined);
+  clockPausedByUser = true;
+  clock = pauseClock(clock, Date.now());
+}
+
+function resignPlay(): void {
+  if (!playGame || playOutcome || clockWinner) return;
+  const snapshot = playGame.snapshot();
+  if (snapshot.isGameOver) return;
+  const loser = playMode === "ai" ? playHumanColor : snapshot.turn;
+  const winner = loser === "w" ? "b" : "w";
+  playOutcome = "resign";
+  playResignedBy = loser;
+  saveResult.value = winner === "w" ? "1-0" : "0-1";
+  stopPlayForOutcome();
+  renderPlayAll();
+}
+
+function drawPlay(): void {
+  if (!playGame || playOutcome || clockWinner) return;
+  if (playGame.snapshot().isGameOver) return;
+  playOutcome = "draw";
+  playResignedBy = null;
+  saveResult.value = "1/2-1/2";
+  stopPlayForOutcome();
+  renderPlayAll();
+}
+
+function rematchPlay(): void {
+  if (!playGame) return;
+  saveResult.value = "*";
+  activatePlayGame(
+    new ChessGame(),
+    null,
+    playMode === "ai" ? playHumanColor : playerColor,
+  );
+}
+
 function enterPlayReview(): ChessGame | null {
   if (!playGame) return null;
   const clone = new ChessGame();
@@ -2539,7 +2591,7 @@ function exitPlayReview(): void {
   exitPreview();
   renderPlayAll();
   const live = playGame?.snapshot();
-  if (live && !live.isGameOver && !clockWinner) {
+  if (live && !live.isGameOver && !clockWinner && !playOutcome) {
     void startPlaySearch(
       playMode === "ai" && live.turn !== playHumanColor,
     );
@@ -2568,9 +2620,31 @@ function renderPlayAll(): void {
   settingPlayHumanColor.value = playHumanColor;
   settingPlayPlayerLevel.value = String(playPlayerLevel);
   settingPlayOpponentLevel.value = String(playOpponentLevel);
-  playStatusEl.textContent = playReviewGame
-    ? T(lang, "مرور تاریخچه — بازی زنده موقتاً متوقف است", "Reviewing history — live game paused")
-    : playStatusText();
+  const resignedWinner =
+    playResignedBy === "w" ? "b" : playResignedBy === "b" ? "w" : null;
+  playStatusEl.textContent =
+    playOutcome === "draw"
+      ? T(lang, "تساوی توافقی", "Draw agreed")
+      : playOutcome === "resign" && playResignedBy && resignedWinner
+        ? T(
+            lang,
+            `${colorText(playResignedBy)} تسلیم شد — ${colorText(resignedWinner)} برنده`,
+            `${colorText(playResignedBy)} resigned — ${colorText(resignedWinner)} wins`,
+          )
+        : playReviewGame
+          ? T(lang, "مرور تاریخچه — بازی زنده موقتاً متوقف است", "Reviewing history — live game paused")
+          : playStatusText();
+  if (playActions) {
+    playActions.hidden = false;
+    const finished =
+      Boolean(playOutcome) ||
+      Boolean(playReviewGame) ||
+      Boolean(clockWinner) ||
+      liveSnapshot.isGameOver;
+    if (btnPlayDraw) btnPlayDraw.disabled = finished;
+    if (btnPlayResign) btnPlayResign.disabled = finished;
+    if (btnPlayRematch) btnPlayRematch.disabled = false;
+  }
   btnPlayStop.disabled = !playBusy;
   previewBar.hidden = true;
   reviewBar.hidden = !playReviewGame;
@@ -2596,7 +2670,7 @@ function stopPlayPolling(): void {
 }
 
 async function startPlaySearch(autoApply: boolean): Promise<void> {
-  if (!playEnabled || !playGame || playReviewGame) return;
+  if (!playEnabled || !playGame || playReviewGame || playOutcome) return;
   const seq = ++playSeq;
   playBusy = true;
   playAutoApply = autoApply;
@@ -2755,7 +2829,7 @@ function animateCapture(move: MoveRecord): void {
 }
 
 function playCommitMove(uci: string): void {
-  if (!playGame || playReviewGame || clockWinner) return;
+  if (!playGame || playReviewGame || playOutcome || clockWinner) return;
   const mover = playGame.snapshot().turn;
   const result = playGame.playMove(uci);
   clearSelection();
@@ -2784,6 +2858,8 @@ function activatePlayGame(
   playEnabled = true;
   playGame = source;
   playReviewGame = null;
+  playOutcome = null;
+  playResignedBy = null;
   clearUserArrows();
   playGameId = gameId;
   playArrows = [];
@@ -2832,6 +2908,8 @@ async function exitPlayMode(): Promise<void> {
   applySession(exitPlayState(currentSession()));
   playGame = null;
   playReviewGame = null;
+  playOutcome = null;
+  playResignedBy = null;
   playResumeClock = null;
   playResumeMoveCount = 0;
   playArrows = [];
@@ -2872,6 +2950,7 @@ function handleSquareClick(square: string): void {
   }
   if (playEnabled) {
     if (!playGame) return;
+    if (playOutcome) return;
     if (playReviewGame) {
       playMessage = T(lang, "ابتدا به بازی زنده بازگردید", "Return to the live game first");
       renderPlayAll();
@@ -2954,7 +3033,7 @@ let suppressBoardClickTimer: ReturnType<typeof setTimeout> | null = null;
 function dragGame(): ChessGame | null {
   if (boardSession.previewFen || clockWinner || (activeGameId && !playEnabled)) return null;
   if (playEnabled) {
-    if (!playGame || playReviewGame || (playMode === "ai" && playGame.snapshot().turn !== playHumanColor)) return null;
+    if (!playGame || playReviewGame || playOutcome || (playMode === "ai" && playGame.snapshot().turn !== playHumanColor)) return null;
     if (playBusy && playAutoApply) return null;
     return playGame;
   }
@@ -3506,6 +3585,9 @@ btnPlayStop.addEventListener("click", () => {
     if (playEnabled) renderPlayAll();
   }).catch(() => undefined);
 });
+btnPlayDraw?.addEventListener("click", drawPlay);
+btnPlayResign?.addEventListener("click", resignPlay);
+btnPlayRematch?.addEventListener("click", rematchPlay);
 settingCoordinates?.addEventListener("change", () => {
   showCoordinates = Boolean(settingCoordinates.checked);
   persistFlag(COORDINATES_KEY, showCoordinates);

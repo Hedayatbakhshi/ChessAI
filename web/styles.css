@@ -2897,3 +2897,31 @@ body[data-skin="slate"] .preview-square.dark { background: #5f7f9a; }
 body[data-skin="slate"] .square {
   background-image: linear-gradient(150deg, rgba(255, 255, 255, .05), rgba(0, 0, 0, .045));
 }
+
+/* Play-mode result controls */
+.play-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.play-actions[hidden] { display: none !important; }
+.play-actions button {
+  flex: 1;
+  min-height: 38px;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.play-actions button:hover:not(:disabled) { color: var(--text); border-color: var(--line-strong); }
+.play-actions button.primary {
+  color: #fff;
+  background: linear-gradient(145deg, #7c5cfc, #5f3fd8);
+  border-color: rgba(183, 164, 255, .45);
+}
+.play-actions button.danger { color: #fda4af; }
+.play-actions button:disabled { opacity: .45; cursor: default; }
+body[data-layout="theater"] .play-actions { display: none !important; }

@@ -105,6 +105,18 @@ test("play history is browsable through a read-only review clone", () => {
   expect(app).toContain("function exitPlayReview");
   expect(app).toContain('"Return to live"');
   expect(app).toContain("void api.playStop()");
-  expect(app).toContain("if (!playEnabled || !playGame || playReviewGame) return;");
+  expect(app).toContain(
+    "if (!playEnabled || !playGame || playReviewGame || playOutcome) return;",
+  );
   expect(app).toContain("playGame.playMove(uci)");
+});
+
+test("play result controls record resign, draw and rematch locally", () => {
+  expect(app).toContain("function resignPlay");
+  expect(app).toContain('saveResult.value = winner === "w" ? "1-0" : "0-1"');
+  expect(app).toContain("function drawPlay");
+  expect(app).toContain('saveResult.value = "1/2-1/2"');
+  expect(app).toContain("function rematchPlay");
+  expect(app).toContain("btnPlayResign?.addEventListener");
+  expect(app).toContain("playOutcome");
 });

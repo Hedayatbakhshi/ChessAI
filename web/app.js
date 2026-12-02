@@ -7225,6 +7225,9 @@
       "\u0628\u0627\u062E\u062A": "Losses",
       "\u062A\u0633\u0627\u0648\u06CC": "Draws",
       "\u0628\u0627\u0632\u06CC": "Games",
+      "\u0645\u0633\u0627\u0648\u06CC": "Draw",
+      "\u062A\u0633\u0644\u06CC\u0645": "Resign",
+      "\u0628\u0627\u0632\u06CC \u0645\u062C\u062F\u062F": "Rematch",
       "\u0631\u0648\u0634\u0646 \u0645\u0627\u0646\u062F\u0646 \u0635\u0641\u062D\u0647 \u0647\u0646\u06AF\u0627\u0645 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC": "Keep the screen awake during game analysis",
       "\u0635\u062F\u0627\u06CC \u062D\u0631\u06A9\u062A \u0645\u0647\u0631\u0647\u200C\u0647\u0627": "Piece move sounds",
       "\u0622\u0632\u0645\u0627\u06CC\u0634 \u0635\u062F\u0627": "Test sound",
@@ -8406,6 +8409,10 @@
     "setting-layout-mode"
   );
   var btnExitFocus = document.getElementById("btn-exit-focus");
+  var playActions = document.getElementById("play-actions");
+  var btnPlayDraw = document.getElementById("btn-play-draw");
+  var btnPlayResign = document.getElementById("btn-play-resign");
+  var btnPlayRematch = document.getElementById("btn-play-rematch");
   var targetFocusBadge = el("target-focus-badge");
   var newGameTime = el("new-game-time");
   var newGameCustom = el("new-game-custom");
@@ -8646,6 +8653,8 @@
   var playEnabled = false;
   var playGame = null;
   var playReviewGame = null;
+  var playOutcome = null;
+  var playResignedBy = null;
   var playGameId = null;
   function isPlayView() {
     return playEnabled && playGame !== null && activeGameId === null;
@@ -9580,6 +9589,7 @@
     reviewBar.hidden = !activeGameId;
     if (activeGameId) reviewInfo.textContent = reviewText(snapshot);
     btnReviewNew.textContent = T2(lang, "\u0628\u0627\u0632\u06AF\u0634\u062A \u0628\u0647 \u0628\u0627\u0632\u06CC", "Back to game");
+    if (playActions) playActions.hidden = true;
     settingPlayEnabled.checked = playEnabled;
     scheduleSessionSave();
   }
@@ -10226,6 +10236,46 @@
     }
     return "".concat(colorText(turn), " \xB7 ").concat(label).concat(playMessage ? " \u2014 ".concat(localizeMessage(playMessage)) : "");
   }
+  function stopPlayForOutcome() {
+    playSeq++;
+    stopPlayPolling();
+    playBusy = false;
+    playAutoApply = false;
+    playArrows = [];
+    void api.playStop().catch(() => void 0);
+    clockPausedByUser = true;
+    clock = pauseClock(clock, Date.now());
+  }
+  function resignPlay() {
+    if (!playGame || playOutcome || clockWinner) return;
+    const snapshot = playGame.snapshot();
+    if (snapshot.isGameOver) return;
+    const loser = playMode === "ai" ? playHumanColor : snapshot.turn;
+    const winner = loser === "w" ? "b" : "w";
+    playOutcome = "resign";
+    playResignedBy = loser;
+    saveResult.value = winner === "w" ? "1-0" : "0-1";
+    stopPlayForOutcome();
+    renderPlayAll();
+  }
+  function drawPlay() {
+    if (!playGame || playOutcome || clockWinner) return;
+    if (playGame.snapshot().isGameOver) return;
+    playOutcome = "draw";
+    playResignedBy = null;
+    saveResult.value = "1/2-1/2";
+    stopPlayForOutcome();
+    renderPlayAll();
+  }
+  function rematchPlay() {
+    if (!playGame) return;
+    saveResult.value = "*";
+    activatePlayGame(
+      new ChessGame(),
+      null,
+      playMode === "ai" ? playHumanColor : playerColor
+    );
+  }
   function enterPlayReview() {
     if (!playGame) return null;
     const clone2 = new ChessGame();
@@ -10252,7 +10302,7 @@
     exitPreview();
     renderPlayAll();
     const live = playGame == null ? void 0 : playGame.snapshot();
-    if (live && !live.isGameOver && !clockWinner) {
+    if (live && !live.isGameOver && !clockWinner && !playOutcome) {
       void startPlaySearch(
         playMode === "ai" && live.turn !== playHumanColor
       );
@@ -10277,7 +10327,19 @@
     settingPlayHumanColor.value = playHumanColor;
     settingPlayPlayerLevel.value = String(playPlayerLevel);
     settingPlayOpponentLevel.value = String(playOpponentLevel);
-    playStatusEl.textContent = playReviewGame ? T2(lang, "\u0645\u0631\u0648\u0631 \u062A\u0627\u0631\u06CC\u062E\u0686\u0647 \u2014 \u0628\u0627\u0632\u06CC \u0632\u0646\u062F\u0647 \u0645\u0648\u0642\u062A\u0627\u064B \u0645\u062A\u0648\u0642\u0641 \u0627\u0633\u062A", "Reviewing history \u2014 live game paused") : playStatusText();
+    const resignedWinner = playResignedBy === "w" ? "b" : playResignedBy === "b" ? "w" : null;
+    playStatusEl.textContent = playOutcome === "draw" ? T2(lang, "\u062A\u0633\u0627\u0648\u06CC \u062A\u0648\u0627\u0641\u0642\u06CC", "Draw agreed") : playOutcome === "resign" && playResignedBy && resignedWinner ? T2(
+      lang,
+      "".concat(colorText(playResignedBy), " \u062A\u0633\u0644\u06CC\u0645 \u0634\u062F \u2014 ").concat(colorText(resignedWinner), " \u0628\u0631\u0646\u062F\u0647"),
+      "".concat(colorText(playResignedBy), " resigned \u2014 ").concat(colorText(resignedWinner), " wins")
+    ) : playReviewGame ? T2(lang, "\u0645\u0631\u0648\u0631 \u062A\u0627\u0631\u06CC\u062E\u0686\u0647 \u2014 \u0628\u0627\u0632\u06CC \u0632\u0646\u062F\u0647 \u0645\u0648\u0642\u062A\u0627\u064B \u0645\u062A\u0648\u0642\u0641 \u0627\u0633\u062A", "Reviewing history \u2014 live game paused") : playStatusText();
+    if (playActions) {
+      playActions.hidden = false;
+      const finished = Boolean(playOutcome) || Boolean(playReviewGame) || Boolean(clockWinner) || liveSnapshot.isGameOver;
+      if (btnPlayDraw) btnPlayDraw.disabled = finished;
+      if (btnPlayResign) btnPlayResign.disabled = finished;
+      if (btnPlayRematch) btnPlayRematch.disabled = false;
+    }
     btnPlayStop.disabled = !playBusy;
     previewBar.hidden = true;
     reviewBar.hidden = !playReviewGame;
@@ -10302,7 +10364,7 @@
   }
   async function startPlaySearch(autoApply) {
     var _a;
-    if (!playEnabled || !playGame || playReviewGame) return;
+    if (!playEnabled || !playGame || playReviewGame || playOutcome) return;
     const seq = ++playSeq;
     playBusy = true;
     playAutoApply = autoApply;
@@ -10424,7 +10486,7 @@
     window.setTimeout(() => burst.remove(), 560);
   }
   function playCommitMove(uci) {
-    if (!playGame || playReviewGame || clockWinner) return;
+    if (!playGame || playReviewGame || playOutcome || clockWinner) return;
     const mover = playGame.snapshot().turn;
     const result = playGame.playMove(uci);
     clearSelection();
@@ -10445,6 +10507,8 @@
     playEnabled = true;
     playGame = source;
     playReviewGame = null;
+    playOutcome = null;
+    playResignedBy = null;
     clearUserArrows();
     playGameId = gameId;
     playArrows = [];
@@ -10485,6 +10549,8 @@
     applySession(exitPlay(currentSession()));
     playGame = null;
     playReviewGame = null;
+    playOutcome = null;
+    playResignedBy = null;
     playResumeClock = null;
     playResumeMoveCount = 0;
     playArrows = [];
@@ -10522,6 +10588,7 @@
     }
     if (playEnabled) {
       if (!playGame) return;
+      if (playOutcome) return;
       if (playReviewGame) {
         playMessage = T2(lang, "\u0627\u0628\u062A\u062F\u0627 \u0628\u0647 \u0628\u0627\u0632\u06CC \u0632\u0646\u062F\u0647 \u0628\u0627\u0632\u06AF\u0631\u062F\u06CC\u062F", "Return to the live game first");
         renderPlayAll();
@@ -10582,7 +10649,7 @@
   function dragGame() {
     if (boardSession.previewFen || clockWinner || activeGameId && !playEnabled) return null;
     if (playEnabled) {
-      if (!playGame || playReviewGame || playMode === "ai" && playGame.snapshot().turn !== playHumanColor) return null;
+      if (!playGame || playReviewGame || playOutcome || playMode === "ai" && playGame.snapshot().turn !== playHumanColor) return null;
       if (playBusy && playAutoApply) return null;
       return playGame;
     }
@@ -11067,6 +11134,9 @@
       if (playEnabled) renderPlayAll();
     }).catch(() => void 0);
   });
+  btnPlayDraw == null ? void 0 : btnPlayDraw.addEventListener("click", drawPlay);
+  btnPlayResign == null ? void 0 : btnPlayResign.addEventListener("click", resignPlay);
+  btnPlayRematch == null ? void 0 : btnPlayRematch.addEventListener("click", rematchPlay);
   settingCoordinates == null ? void 0 : settingCoordinates.addEventListener("change", () => {
     showCoordinates = Boolean(settingCoordinates.checked);
     persistFlag(COORDINATES_KEY, showCoordinates);
