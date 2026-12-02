@@ -3621,6 +3621,19 @@
       this.replayTo(ply);
       return { ok: true, snapshot: this.snapshot() };
     }
+    /**
+     * Remove plies from the end of the recorded line (play-mode takeback).
+     * Unlike `undo`, the moves are discarded, so neither `exportFullPgn()` nor a
+     * later save can resurrect them. Requesting more plies than exist clears the
+     * line instead of throwing.
+     */
+    takeBack(plies = 1) {
+      const remove = Math.min(Math.max(0, Math.floor(plies)), this.moves.length);
+      if (remove === 0) return { ok: false, snapshot: this.snapshot() };
+      this.moves.length -= remove;
+      this.replayTo(Math.min(this.cursor, this.moves.length));
+      return { ok: true, snapshot: this.snapshot() };
+    }
     /** Position payload for the UCI layer, including move history for repetition. */
     getEnginePosition() {
       const uciMoves = this.moves.slice(0, this.cursor).map((move) => move.uci);
@@ -3886,6 +3899,19 @@
     const left = remainingFor(state, state.active);
     if (left <= 0) return flagClock(state, now);
     return { ...state, running: true, deadlineAt: now + left };
+  }
+  function alignClockSide(state, side2, now = Date.now()) {
+    if (state.winner || state.active === side2) return state;
+    const wasRunning = state.running;
+    const stopped = freeze(state, now);
+    const left = remainingFor(stopped, side2);
+    if (left <= 0) return flagClock({ ...stopped, active: side2 }, now);
+    return {
+      ...stopped,
+      active: side2,
+      running: wasRunning,
+      deadlineAt: wasRunning ? now + left : null
+    };
   }
   function applyMoveClock(state, mover, now = Date.now()) {
     if (state.winner || state.active !== mover) return state;
@@ -6097,7 +6123,7 @@
     };
   }
   function shouldShowPlayArrows(options) {
-    if (!options.playEnabled || !options.showArrows || options.autoApply || !options.hasArrows) {
+    if (!options.playEnabled || !options.showArrows && !options.hint || options.autoApply || !options.hasArrows) {
       return false;
     }
     return options.mode === "pvp" || options.turn === options.humanColor;
@@ -7063,52 +7089,20 @@
         view.coordinates.file ? /* @__PURE__ */ u2("span", { class: "coord file", children: view.coordinates.file }) : null,
         view.coordinates.rank ? /* @__PURE__ */ u2("span", { class: "coord rank", children: view.coordinates.rank }) : null
       ] }, view.square)),
-      arrows.length > 0 ? /* @__PURE__ */ u2("svg", { class: "arrows", viewBox: "0 0 800 800", "aria-hidden": "true", children: [
-        /* @__PURE__ */ u2("defs", { children: arrows.map((arrow) => /* @__PURE__ */ u2(
-          "marker",
+      arrows.length > 0 ? /* @__PURE__ */ u2("svg", { class: "arrows", viewBox: "0 0 800 800", "aria-hidden": "true", children: arrows.map((arrow) => /* @__PURE__ */ u2("g", { opacity: "0.82", children: [
+        /* @__PURE__ */ u2(
+          "path",
           {
-            id: arrow.marker,
-            viewBox: "0 0 10 10",
-            refX: "8",
-            refY: "5",
-            markerWidth: "4.4",
-            markerHeight: "4.4",
-            orient: "auto-start-reverse",
-            children: /* @__PURE__ */ u2("path", { d: "M0 1 L10 5 L0 9 z", fill: arrow.color, opacity: "0.95" })
-          },
-          arrow.marker
-        )) }),
-        arrows.map(
-          (arrow) => arrow.via ? /* @__PURE__ */ u2(
-            "path",
-            {
-              d: "M".concat(arrow.x1, " ").concat(arrow.y1, " L").concat(arrow.via.x, " ").concat(arrow.via.y, " L").concat(arrow.x2, " ").concat(arrow.y2),
-              fill: "none",
-              stroke: arrow.color,
-              "stroke-width": "8",
-              "stroke-linecap": "round",
-              "stroke-linejoin": "round",
-              opacity: "0.9",
-              "marker-end": "url(#".concat(arrow.marker, ")")
-            },
-            arrow.marker
-          ) : /* @__PURE__ */ u2(
-            "line",
-            {
-              x1: arrow.x1,
-              y1: arrow.y1,
-              x2: arrow.x2,
-              y2: arrow.y2,
-              stroke: arrow.color,
-              "stroke-width": "8",
-              "stroke-linecap": "round",
-              opacity: "0.9",
-              "marker-end": "url(#".concat(arrow.marker, ")")
-            },
-            arrow.marker
-          )
-        )
-      ] }) : null
+            d: arrow.path,
+            fill: "none",
+            stroke: arrow.color,
+            "stroke-width": "10",
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
+        ),
+        /* @__PURE__ */ u2("polygon", { points: arrow.head, fill: arrow.color })
+      ] }, arrow.marker)) }) : null
     ] });
   }
 
@@ -7196,6 +7190,12 @@
       "\u0648\u0627\u0631\u062F \u06A9\u0631\u062F\u0646 PGN": "Import PGN",
       "\u062C\u0647\u062A \u0635\u0641\u062D\u0647": "Board orientation",
       "\u0646\u0645\u0627\u06CC\u0634 \u062A\u062E\u062A\u0647": "Board display",
+      "\u062A\u0631\u062C\u06CC\u062D\u0627\u062A": "Preferences",
+      "\u0686\u06CC\u062F\u0645\u0627\u0646\u060C \u0631\u0646\u06AF\u060C \u067E\u0648\u0633\u062A\u0647 \u0648 \u062C\u0632\u0626\u06CC\u0627\u062A \u062A\u062E\u062A\u0647.": "Layout, colours, theme and board details.",
+      "\u0635\u0641\u062D\u0647\u060C \u0635\u062F\u0627 \u0648 \u0646\u06AF\u0647\u062F\u0627\u0631\u06CC \u0646\u0634\u0633\u062A.": "Screen, sound and session.",
+      "\u0642\u062F\u0631\u062A\u060C \u0631\u0646\u06AF \u0648 \u0631\u0641\u062A\u0627\u0631 \u0628\u0627\u0632\u06CC.": "Strength, colour and play behaviour.",
+      "\u067E\u06CC\u0634\u200C\u062D\u0631\u06A9\u062A (Premove)": "Premove",
+      "\u0627\u062C\u0627\u0632\u0647\u0654 \u0622\u0645\u0627\u062F\u0647\u200C\u06A9\u0631\u062F\u0646 \u062D\u0631\u06A9\u062A \u067E\u06CC\u0634 \u0627\u0632 \u0646\u0648\u0628\u062A \u0634\u0645\u0627": "Queue a move before your turn",
       "\u062D\u0627\u0644\u062A \u0646\u0645\u0627\u06CC\u0634": "Layout",
       "\u0627\u0633\u062A\u0627\u0646\u062F\u0627\u0631\u062F": "Standard",
       "\u0641\u0634\u0631\u062F\u0647": "Compact",
@@ -7226,6 +7226,8 @@
       "\u062A\u0633\u0627\u0648\u06CC": "Draws",
       "\u0628\u0627\u0632\u06CC": "Games",
       "\u0645\u0633\u0627\u0648\u06CC": "Draw",
+      "\u0631\u0627\u0647\u0646\u0645\u0627": "Hint",
+      "\u067E\u0633\u200C\u06AF\u06CC\u0631\u06CC \u062D\u0631\u06A9\u062A": "Takeback",
       "\u062A\u0633\u0644\u06CC\u0645": "Resign",
       "\u0628\u0627\u0632\u06CC \u0645\u062C\u062F\u062F": "Rematch",
       "\u0631\u0648\u0634\u0646 \u0645\u0627\u0646\u062F\u0646 \u0635\u0641\u062D\u0647 \u0647\u0646\u06AF\u0627\u0645 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC": "Keep the screen awake during game analysis",
@@ -7852,6 +7854,36 @@
   }
 
   // web/arrowGeometry.ts
+  var TAIL_GAP = 10;
+  var TIP_GAP = 6;
+  var HEAD_LENGTH = 40;
+  var HEAD_HALF_WIDTH = 17;
+  function round2(value) {
+    return Math.round(value * 100) / 100;
+  }
+  function at(point) {
+    return "".concat(round2(point.x), ",").concat(round2(point.y));
+  }
+  function pointFrom(from, to, distance) {
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const length = Math.hypot(dx, dy) || 1;
+    return {
+      x: from.x + dx / length * distance,
+      y: from.y + dy / length * distance
+    };
+  }
+  function headPolygon(tip, ux, uy) {
+    const baseX = tip.x - ux * HEAD_LENGTH;
+    const baseY = tip.y - uy * HEAD_LENGTH;
+    const px = -uy * HEAD_HALF_WIDTH;
+    const py = ux * HEAD_HALF_WIDTH;
+    return [
+      at(tip),
+      at({ x: baseX + px, y: baseY + py }),
+      at({ x: baseX - px, y: baseY - py })
+    ].join(" ");
+  }
   function isKnightVector(from, to) {
     var _a, _b;
     const fileDelta = Math.abs(
@@ -7861,24 +7893,86 @@
     return fileDelta === 1 && rankDelta === 2 || fileDelta === 2 && rankDelta === 1;
   }
   function arrowGeometry(from, to, playerColor2, offset = 0) {
-    const a2 = squareCenter(from, playerColor2);
-    const b2 = squareCenter(to, playerColor2);
-    const dx = b2.x - a2.x;
-    const dy = b2.y - a2.y;
+    const a0 = squareCenter(from, playerColor2);
+    const b0 = squareCenter(to, playerColor2);
+    const dx = b0.x - a0.x;
+    const dy = b0.y - a0.y;
     const length = Math.hypot(dx, dy) || 1;
     const ox = -dy / length * offset;
     const oy = dx / length * offset;
+    const a2 = { x: a0.x + ox, y: a0.y + oy };
+    const b2 = { x: b0.x + ox, y: b0.y + oy };
     let via;
     if (isKnightVector(from, to)) {
       via = Math.abs(dy) > Math.abs(dx) ? { x: a2.x, y: b2.y } : { x: b2.x, y: a2.y };
     }
-    return {
-      x1: a2.x + ox,
-      y1: a2.y + oy,
-      x2: b2.x + ox,
-      y2: b2.y + oy,
-      ...via ? { via: { x: via.x + ox, y: via.y + oy } } : {}
+    const finalFrom = via != null ? via : a2;
+    const fdx = b2.x - finalFrom.x;
+    const fdy = b2.y - finalFrom.y;
+    const finalLength = Math.hypot(fdx, fdy) || 1;
+    const ux = fdx / finalLength;
+    const uy = fdy / finalLength;
+    const tip = { x: b2.x - ux * TIP_GAP, y: b2.y - uy * TIP_GAP };
+    const headBase = {
+      x: tip.x - ux * HEAD_LENGTH,
+      y: tip.y - uy * HEAD_LENGTH
     };
+    const tail = via ? pointFrom(a2, via, TAIL_GAP) : pointFrom(a2, b2, TAIL_GAP);
+    const path = via ? "M".concat(at(tail), " L").concat(at(via), " L").concat(at(headBase)) : "M".concat(at(tail), " L").concat(at(headBase));
+    return {
+      x1: a2.x,
+      y1: a2.y,
+      x2: b2.x,
+      y2: b2.y,
+      ...via ? { via } : {},
+      path,
+      head: headPolygon(tip, ux, uy),
+      angle: Math.round(Math.atan2(uy, ux) * 180 / Math.PI)
+    };
+  }
+
+  // web/premove.ts
+  function withSideToMove(fen, side2) {
+    const parts = fen.trim().split(/\s+/);
+    if (parts.length < 4) return null;
+    parts[1] = side2;
+    parts[3] = "-";
+    const view = parts.join(" ");
+    try {
+      new Chess(view);
+      return view;
+    } catch (e2) {
+      return null;
+    }
+  }
+  function legalUcis(fen, from) {
+    try {
+      const probe = new Chess(fen);
+      const piece = probe.get(from);
+      if (!piece || piece.color !== probe.turn()) return [];
+      const moves = probe.moves({
+        square: from,
+        verbose: true
+      });
+      return moves.map((move) => {
+        var _a;
+        return "".concat(move.from).concat(move.to).concat((_a = move.promotion) != null ? _a : "");
+      });
+    } catch (e2) {
+      return [];
+    }
+  }
+  function premoveMoves(fen, side2, from) {
+    const view = withSideToMove(fen, side2);
+    return view ? legalUcis(view, from) : [];
+  }
+  function premoveUci(fen, from, to) {
+    var _a, _b;
+    const matches = legalUcis(fen, from).filter(
+      (uci) => uci.slice(0, 4) === "".concat(from).concat(to)
+    );
+    if (matches.length === 0) return null;
+    return (_b = (_a = matches.find((uci) => uci.endsWith("q"))) != null ? _a : matches.find((uci) => uci.length === 4)) != null ? _b : matches[0];
   }
 
   // web/moveKeys.ts
@@ -8413,6 +8507,10 @@
   var btnPlayDraw = document.getElementById("btn-play-draw");
   var btnPlayResign = document.getElementById("btn-play-resign");
   var btnPlayRematch = document.getElementById("btn-play-rematch");
+  var btnPlayHint = document.getElementById("btn-play-hint");
+  var btnPlayTakeback = document.getElementById("btn-play-takeback");
+  var settingPlayPremoves = el("setting-play-premoves");
+  var playPremoveField = el("play-premove-field");
   var targetFocusBadge = el("target-focus-badge");
   var newGameTime = el("new-game-time");
   var newGameCustom = el("new-game-custom");
@@ -8692,12 +8790,17 @@
     }
   }
   var playMode = storedPlayMode();
+  var PREMOVES_KEY = "chessai.play.premoves";
+  var playPremovesEnabled = storedFlag(PREMOVES_KEY);
+  var premove = null;
   function updatePlayModeUi() {
     settingPlayMode.value = playMode;
     playHumanColorField.hidden = playMode === "pvp";
     settingPlayHumanColor.hidden = playMode === "pvp";
     playPlayerLevelLabel.textContent = playMode === "pvp" ? T2(lang, "\u0642\u062F\u0631\u062A \u0645\u0647\u0631\u0647 \u0633\u0641\u06CC\u062F (\u0633\u0637\u062D \u0647\u062F\u0641 \u062A\u0642\u0631\u06CC\u0628\u06CC)", "White strength (approximate target)") : T2(lang, "\u0642\u062F\u0631\u062A \u0628\u0627\u0632\u06CC\u06A9\u0646 (\u0633\u0637\u062D \u0647\u062F\u0641 \u062A\u0642\u0631\u06CC\u0628\u06CC)", "Player strength (approximate target)");
     playOpponentLevelLabel.textContent = playMode === "pvp" ? T2(lang, "\u0642\u062F\u0631\u062A \u0645\u0647\u0631\u0647 \u0633\u06CC\u0627\u0647 (\u0633\u0637\u062D \u0647\u062F\u0641 \u062A\u0642\u0631\u06CC\u0628\u06CC)", "Black strength (approximate target)") : T2(lang, "\u0642\u062F\u0631\u062A \u062D\u0631\u06CC\u0641 (\u0633\u0637\u062D \u0647\u062F\u0641 \u062A\u0642\u0631\u06CC\u0628\u06CC)", "Opponent strength (approximate target)");
+    settingPlayPremoves.checked = playPremovesEnabled;
+    playPremoveField.hidden = playMode === "pvp";
   }
   var playBusy = false;
   var playPolling = false;
@@ -8706,6 +8809,7 @@
   var playAutoApply = false;
   var playArrows = [];
   var playMessage = "";
+  var playHintMode = false;
   function persistPlayLevel(key, value) {
     try {
       localStorage.setItem(key, String(value));
@@ -8778,6 +8882,105 @@
       return turn === "w" ? playPlayerLevel : playOpponentLevel;
     }
     return turn === playHumanColor ? playPlayerLevel : playOpponentLevel;
+  }
+  function takebackPlies() {
+    if (!playGame) return 0;
+    const moves = playGame.getHistory();
+    if (moves.length === 0) return 0;
+    if (playMode === "pvp") return 1;
+    for (let index = moves.length - 1; index >= 0; index--) {
+      if (moves[index].color === playHumanColor) return moves.length - index;
+    }
+    return 0;
+  }
+  function playHasFinished() {
+    if (!playGame || playReviewGame || playOutcome || clockWinner) return true;
+    return playGame.snapshot().isGameOver;
+  }
+  function playCanHint() {
+    if (!playGame || playHasFinished()) return false;
+    const turn = playGame.snapshot().turn;
+    return playMode === "pvp" || turn === playHumanColor;
+  }
+  function premoveAllowed() {
+    if (!playEnabled || !playGame || !playPremovesEnabled) return false;
+    if (playMode !== "ai" || playReviewGame || playOutcome || clockWinner) return false;
+    if (boardSession.previewFen) return false;
+    const snapshot = playGame.snapshot();
+    return !snapshot.isGameOver && snapshot.turn !== playHumanColor;
+  }
+  function premoveSan() {
+    if (!premove) return "";
+    const view = playGame ? withSideToMove(playGame.getFen(), playHumanColor) : null;
+    const uci = view ? premoveUci(view, premove.from, premove.to) : null;
+    if (!view || !uci) return "".concat(premove.from, "\u2013").concat(premove.to);
+    try {
+      return new Chess(view).move(uciToDescriptor(uci)).san;
+    } catch (e2) {
+      return "".concat(premove.from, "\u2013").concat(premove.to);
+    }
+  }
+  function handlePremoveClick(square) {
+    const live = playGame;
+    if (!live) return;
+    if (premove && premove.to === square) {
+      premove = null;
+      clearSelection();
+      playMessage = T2(lang, "\u067E\u06CC\u0634\u200C\u062D\u0631\u06A9\u062A \u0644\u063A\u0648 \u0634\u062F.", "Premove cancelled.");
+      renderPlayAll();
+      return;
+    }
+    const selected = boardSession.selected;
+    const view = withSideToMove(live.getFen(), playHumanColor);
+    if (selected && view) {
+      const uci = premoveUci(view, selected, square);
+      if (uci) {
+        premove = { from: selected, to: square };
+        clearSelection();
+        playMessage = T2(lang, "\u067E\u06CC\u0634\u200C\u062D\u0631\u06A9\u062A \u062B\u0628\u062A \u0634\u062F.", "Premove queued.");
+        renderPlayAll();
+        return;
+      }
+    }
+    const piece = pieceAt(live.getBoard(), square);
+    if (piece && piece.color === playHumanColor) {
+      premove = null;
+      boardSession.select(
+        square,
+        premoveMoves(live.getFen(), playHumanColor, square)
+      );
+      renderPlayAll();
+      return;
+    }
+    premove = null;
+    clearSelection();
+    renderPlayAll();
+  }
+  function applyQueuedPremove() {
+    const queued = premove;
+    premove = null;
+    if (!queued || !playGame || playOutcome || clockWinner) return false;
+    const snapshot = playGame.snapshot();
+    if (snapshot.isGameOver || snapshot.turn !== playHumanColor) return false;
+    const uci = premoveUci(playGame.getFen(), queued.from, queued.to);
+    if (!uci) {
+      playMessage = T2(
+        lang,
+        "\u067E\u06CC\u0634\u200C\u062D\u0631\u06A9\u062A \u0645\u0645\u06A9\u0646 \u0646\u0628\u0648\u062F \u0648 \u062D\u0630\u0641 \u0634\u062F.",
+        "The premove was not possible and was discarded."
+      );
+      return false;
+    }
+    const mover = snapshot.turn;
+    const applied = playGame.playMove(uci);
+    if (!applied.ok) return false;
+    animateCapture(applied.move);
+    playMoveSound(applied.move.isCapture);
+    applyPlayClockForMove(mover);
+    playArrows = [];
+    clearSelection();
+    exitPreview();
+    return true;
   }
   function persistTargetColor(color) {
     try {
@@ -9142,6 +9345,17 @@
       (arrow, index) => boardArrow(arrow.from, arrow.to, "#f59e0b", "user-arrow-".concat(index))
     );
   }
+  function dismissUserArrows() {
+    if (userArrows.length === 0) return;
+    clearUserArrows();
+    renderAll();
+  }
+  function markPremoveSquares() {
+    var _a, _b;
+    if (!premove) return;
+    (_a = boardEl.querySelector('[data-square="'.concat(premove.from, '"]'))) == null ? void 0 : _a.classList.add("premove-from");
+    (_b = boardEl.querySelector('[data-square="'.concat(premove.to, '"]'))) == null ? void 0 : _b.classList.add("premove-to");
+  }
   function renderBoard(snapshot, overlayArrows) {
     var _a, _b;
     const displayGame = playEnabled ? (_a = playReviewGame != null ? playReviewGame : playGame) != null ? _a : game : game;
@@ -9166,6 +9380,7 @@
       }),
       boardEl
     );
+    markPremoveSquares();
   }
   function boardArrow(from, to, color, marker, offset = 0) {
     return {
@@ -10200,7 +10415,8 @@
       humanColor: playHumanColor,
       mode: playMode,
       autoApply: playAutoApply,
-      hasArrows: playArrows.length > 0
+      hasArrows: playArrows.length > 0,
+      hint: playHintMode
     })) {
       return [];
     }
@@ -10220,6 +10436,13 @@
   }
   function playStatusText() {
     if (!playGame) return "";
+    if (premove) {
+      return T2(
+        lang,
+        "\u067E\u06CC\u0634\u200C\u062D\u0631\u06A9\u062A ".concat(premoveSan(), " \u2014 \u062F\u0631 \u0627\u0646\u062A\u0638\u0627\u0631 \u062D\u0631\u06CC\u0641"),
+        "Premove ".concat(premoveSan(), " \u2014 waiting for the opponent")
+      );
+    }
     const turn = playGame.snapshot().turn;
     const level = playLevelForTurn();
     const label = level === "max" ? T2(lang, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u0642\u062F\u0631\u062A Stockfish", "Maximum Stockfish strength") : T2(
@@ -10228,6 +10451,13 @@
       "Approximate target level ".concat(westernDigits(level))
     );
     if (playBusy) {
+      if (playHintMode) {
+        return T2(
+          lang,
+          "\u062F\u0631 \u062D\u0627\u0644 \u0645\u062D\u0627\u0633\u0628\u0647\u0654 \u0631\u0627\u0647\u0646\u0645\u0627 \u2014 ".concat(colorText(turn)),
+          "Computing a hint \u2014 ".concat(colorText(turn))
+        );
+      }
       return T2(
         lang,
         "\u062F\u0631 \u062D\u0627\u0644 \u062C\u0633\u062A\u062C\u0648 \u2014 ".concat(colorText(turn), " \xB7 ").concat(label),
@@ -10241,6 +10471,8 @@
     stopPlayPolling();
     playBusy = false;
     playAutoApply = false;
+    playHintMode = false;
+    premove = null;
     playArrows = [];
     void api.playStop().catch(() => void 0);
     clockPausedByUser = true;
@@ -10276,6 +10508,44 @@
       playMode === "ai" ? playHumanColor : playerColor
     );
   }
+  function sanForUci(uci) {
+    if (!playGame) return uci;
+    try {
+      const probe = new Chess(playGame.getFen());
+      return probe.move(uciToDescriptor(uci)).san;
+    } catch (e2) {
+      return uci;
+    }
+  }
+  function requestHint() {
+    if (!playCanHint()) return;
+    clearUserArrows();
+    void startPlaySearch(false, true);
+  }
+  function takebackPlay() {
+    const plies = takebackPlies();
+    if (!playGame || plies === 0 || playHasFinished()) return;
+    playSeq++;
+    stopPlayPolling();
+    playBusy = false;
+    playAutoApply = false;
+    playHintMode = false;
+    premove = null;
+    playArrows = [];
+    playMessage = "";
+    void api.playStop().catch(() => void 0);
+    const result = playGame.takeBack(plies);
+    if (!result.ok) {
+      renderPlayAll();
+      return;
+    }
+    clearUserArrows();
+    clearSelection();
+    exitPreview();
+    clock = alignClockSide(clock, result.snapshot.turn, Date.now());
+    renderPlayAll();
+    void startPlaySearch(false);
+  }
   function enterPlayReview() {
     if (!playGame) return null;
     const clone2 = new ChessGame();
@@ -10290,6 +10560,8 @@
     stopPlayPolling();
     playBusy = false;
     playAutoApply = false;
+    playHintMode = false;
+    premove = null;
     playArrows = [];
     playMessage = "";
     void api.playStop().catch(() => void 0);
@@ -10339,6 +10611,10 @@
       if (btnPlayDraw) btnPlayDraw.disabled = finished;
       if (btnPlayResign) btnPlayResign.disabled = finished;
       if (btnPlayRematch) btnPlayRematch.disabled = false;
+      if (btnPlayHint) btnPlayHint.disabled = finished || !playCanHint();
+      if (btnPlayTakeback) {
+        btnPlayTakeback.disabled = finished || takebackPlies() === 0;
+      }
     }
     btnPlayStop.disabled = !playBusy;
     previewBar.hidden = true;
@@ -10362,12 +10638,13 @@
     }
     playPolling = false;
   }
-  async function startPlaySearch(autoApply) {
+  async function startPlaySearch(autoApply, hint = false) {
     var _a;
     if (!playEnabled || !playGame || playReviewGame || playOutcome) return;
     const seq = ++playSeq;
     playBusy = true;
-    playAutoApply = autoApply;
+    playAutoApply = autoApply && !hint;
+    playHintMode = hint;
     playArrows = [];
     playMessage = "";
     renderPlayAll();
@@ -10379,7 +10656,7 @@
       const response = await api.playStart({
         fen: snapshot.startFen,
         moves: playGame.getHistory().map((move) => move.uci),
-        level: playLevelForTurn(),
+        level: hint ? "max" : playLevelForTurn(),
         safetyMs
       });
       const data = await response.json();
@@ -10402,7 +10679,7 @@
     }
   }
   async function pollPlay(seq) {
-    var _a, _b;
+    var _a, _b, _c, _d;
     if (playPolling) return;
     playPolling = true;
     try {
@@ -10420,9 +10697,18 @@
       stopPlayPolling();
       playBusy = false;
       const result = progress.result;
+      let premoveRan = false;
       if (!result || result.error) {
         playMessage = (_b = (_a = result == null ? void 0 : result.error) != null ? _a : progress.error) != null ? _b : "\u062C\u0633\u062A\u062C\u0648 \u0646\u062A\u06CC\u062C\u0647\u0627\u06CC \u0646\u062F\u0627\u062F.";
         playArrows = [];
+      } else if (playHintMode) {
+        playArrows = result.arrows;
+        const best = (_d = (_c = result.chosen) != null ? _c : result.arrows[0]) != null ? _d : null;
+        playMessage = best ? T2(
+          lang,
+          "\u0631\u0627\u0647\u0646\u0645\u0627: ".concat(sanForUci(best), " (\u062D\u062F\u0627\u06A9\u062B\u0631 \u0642\u062F\u0631\u062A)"),
+          "Hint: ".concat(sanForUci(best), " (full strength)")
+        ) : T2(lang, "\u0631\u0627\u0647\u0646\u0645\u0627\u06CC\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F.", "No hint was found.");
       } else {
         playArrows = !playAutoApply && (playMode === "pvp" || (playGame == null ? void 0 : playGame.snapshot().turn) === playHumanColor) ? result.arrows : [];
         const warning = result.stable ? "" : result.safetyStopped ? " \xB7 \u062A\u0648\u0642\u0641 \u0627\u06CC\u0645\u0646\u06CC \u062F\u0633\u062A\u06AF\u0627\u0647\u060C \u0646\u062A\u06CC\u062C\u0647 \u0646\u0627\u067E\u0627\u06CC\u062F\u0627\u0631" : " \xB7 \u0646\u062A\u06CC\u062C\u0647 \u0646\u0627\u067E\u0627\u06CC\u062F\u0627\u0631";
@@ -10435,13 +10721,19 @@
             playMoveSound(applied.move.isCapture);
             applyPlayClockForMove(mover);
             playArrows = [];
+            clearSelection();
+            premoveRan = applyQueuedPremove();
           } else {
             playMessage = "\u062D\u0631\u06A9\u062A \u0627\u0646\u062A\u062E\u0627\u0628\u0634\u062F\u0647 \u0642\u0627\u0646\u0648\u0646\u06CC \u0646\u0628\u0648\u062F \u0648 \u0627\u062C\u0631\u0627 \u0646\u0634\u062F.";
           }
         }
       }
       renderPlayAll();
-      if (!(result == null ? void 0 : result.error) && playAutoApply && playGame && !playGame.snapshot().isGameOver) {
+      if (premoveRan) {
+        if (playGame && !playGame.snapshot().isGameOver && !clockWinner) {
+          void startPlaySearch(true);
+        }
+      } else if (!(result == null ? void 0 : result.error) && playAutoApply && playGame && !playGame.snapshot().isGameOver) {
         void startPlaySearch(false);
       }
     } catch (error) {
@@ -10487,6 +10779,7 @@
   }
   function playCommitMove(uci) {
     if (!playGame || playReviewGame || playOutcome || clockWinner) return;
+    premove = null;
     const mover = playGame.snapshot().turn;
     const result = playGame.playMove(uci);
     clearSelection();
@@ -10498,6 +10791,7 @@
       playSeq++;
       stopPlayPolling();
       playBusy = false;
+      playHintMode = false;
       playArrows = [];
       renderPlayAll();
       void startPlaySearch(playMode === "ai");
@@ -10511,6 +10805,8 @@
     playResignedBy = null;
     clearUserArrows();
     playGameId = gameId;
+    playHintMode = false;
+    premove = null;
     playArrows = [];
     playMessage = "";
     clockPausedBeforePlay = clockPausedByUser;
@@ -10553,6 +10849,8 @@
     playResignedBy = null;
     playResumeClock = null;
     playResumeMoveCount = 0;
+    playHintMode = false;
+    premove = null;
     playArrows = [];
     playMessage = "";
     clockPausedByUser = clockPausedBeforePlay;
@@ -10592,6 +10890,10 @@
       if (playReviewGame) {
         playMessage = T2(lang, "\u0627\u0628\u062A\u062F\u0627 \u0628\u0647 \u0628\u0627\u0632\u06CC \u0632\u0646\u062F\u0647 \u0628\u0627\u0632\u06AF\u0631\u062F\u06CC\u062F", "Return to the live game first");
         renderPlayAll();
+        return;
+      }
+      if (premoveAllowed()) {
+        handlePremoveClick(square);
         return;
       }
       if (playMode === "ai" && playGame.snapshot().turn !== playHumanColor) return;
@@ -10800,6 +11102,7 @@
     }
     if (!legalMove || !destination) {
       settleDragGhost(ghost, fromSquare);
+      dismissUserArrows();
       handleSquareClick(from);
       return;
     }
@@ -10808,6 +11111,7 @@
     );
     if (promotionMoves.length > 0) {
       settleDragGhost(ghost, toSquare);
+      dismissUserArrows();
       promotionTarget = { from, to: destination };
       promotionModal.hidden = false;
       return;
@@ -10853,7 +11157,10 @@
       return;
     }
     const squareEl = event.target.closest("[data-square]");
-    if (squareEl == null ? void 0 : squareEl.dataset.square) handleSquareClick(squareEl.dataset.square);
+    if (squareEl == null ? void 0 : squareEl.dataset.square) {
+      dismissUserArrows();
+      handleSquareClick(squareEl.dataset.square);
+    }
   });
   function onMoveNavigationKey(event) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -11070,6 +11377,7 @@
     } catch (e2) {
     }
     updatePlayModeUi();
+    premove = null;
     playArrows = [];
     if (playEnabled && playGame) {
       renderPlayAll();
@@ -11086,6 +11394,7 @@
     } catch (e2) {
     }
     applyPlayerColor(playHumanColor, true);
+    premove = null;
     playArrows = [];
     if (playEnabled && playGame) {
       renderPlayAll();
@@ -11104,6 +11413,12 @@
     } else {
       void exitPlayMode();
     }
+  });
+  settingPlayPremoves.addEventListener("change", () => {
+    playPremovesEnabled = settingPlayPremoves.checked;
+    persistFlag(PREMOVES_KEY, playPremovesEnabled);
+    if (!playPremovesEnabled) premove = null;
+    if (playEnabled && playGame) renderPlayAll();
   });
   settingPlayPlayerLevel.addEventListener("change", () => {
     const value = settingPlayPlayerLevel.value;
@@ -11137,6 +11452,8 @@
   btnPlayDraw == null ? void 0 : btnPlayDraw.addEventListener("click", drawPlay);
   btnPlayResign == null ? void 0 : btnPlayResign.addEventListener("click", resignPlay);
   btnPlayRematch == null ? void 0 : btnPlayRematch.addEventListener("click", rematchPlay);
+  btnPlayHint == null ? void 0 : btnPlayHint.addEventListener("click", requestHint);
+  btnPlayTakeback == null ? void 0 : btnPlayTakeback.addEventListener("click", takebackPlay);
   settingCoordinates == null ? void 0 : settingCoordinates.addEventListener("change", () => {
     showCoordinates = Boolean(settingCoordinates.checked);
     persistFlag(COORDINATES_KEY, showCoordinates);

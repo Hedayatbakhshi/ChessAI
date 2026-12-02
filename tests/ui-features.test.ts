@@ -40,5 +40,22 @@ test("right-drag draws user arrows and knight arrows are bent", () => {
   expect(app).toContain("function renderUserArrows");
   expect(app).toContain('"#f59e0b"');
   expect(app).toContain("userArrowFen");
-  expect(board).toContain("arrow.via");
+  // Knight bends are curves in the shaft path, with a separate fixed head.
+  expect(board).toContain("arrow.path");
+  expect(board).toContain("arrow.head");
+});
+
+test("a left click on the board dismisses arrows the user drew", () => {
+  expect(app).toContain("function dismissUserArrows");
+  const helper = app.slice(
+    app.indexOf("function dismissUserArrows"),
+    app.indexOf("function renderBoard"),
+  );
+  expect(helper).toContain("clearUserArrows()");
+  expect(helper).toContain("renderAll()");
+  const clickHandler = app.slice(
+    app.indexOf('boardEl.addEventListener("click"'),
+    app.indexOf("function onMoveNavigationKey"),
+  );
+  expect(clickHandler).toContain("dismissUserArrows()");
 });

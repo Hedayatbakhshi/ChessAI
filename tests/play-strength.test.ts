@@ -12,6 +12,23 @@ import {
 } from "../src/shared/playStrength";
 import type { PlayCandidate } from "../src/shared/playStrength";
 
+test("an explicit hint shows arrows even when the suggestion toggle is off", () => {
+  const base = {
+    playEnabled: true,
+    showArrows: false,
+    turn: "w" as const,
+    humanColor: "w" as const,
+    mode: "ai" as const,
+    autoApply: false,
+    hasArrows: true,
+  };
+  expect(shouldShowPlayArrows(base)).toBe(false);
+  expect(shouldShowPlayArrows({ ...base, hint: true })).toBe(true);
+  // An engine move in flight, or the engine's own turn, never shows a hint.
+  expect(shouldShowPlayArrows({ ...base, hint: true, autoApply: true })).toBe(false);
+  expect(shouldShowPlayArrows({ ...base, hint: true, turn: "b" })).toBe(false);
+});
+
 const cp = (value: number) => ({ kind: "cp" as const, value });
 const mate = (value: number) => ({ kind: "mate" as const, value });
 

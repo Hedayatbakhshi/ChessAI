@@ -5,6 +5,7 @@ import { ChessGame } from "../src/chess/game";
 import { GameStore } from "../src/storage/gameStore";
 import { payloadFromGame } from "../src/storage/pgn";
 import {
+  alignClockSide,
   applyMoveClock,
   clockFromSaved,
   clockToSaved,
@@ -248,4 +249,28 @@ test("GameStore round-trips a frozen clock without changing the signature", asyn
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test("takeback realigns the active side without refunding or adding time", () => {
+  let clock = createClock({ initialSeconds: 300, incrementSeconds: 0 }, T0);
+  clock = applyMoveClock(clock, "w", T0 + 10_000);
+  expect(clock.active).toBe("b");
+
+  const aligned = alignClockSide(clock, "w", T0 + 14_000);
+  expect(aligned.active).toBe("w");
+  expect(aligned.whiteRemainingMs).toBe(290_000);
+  // Black was on the clock for 4s before the takeback; that time is kept.
+  expect(aligned.blackRemainingMs).toBe(296_000);
+  expect(aligned.running).toBe(true);
+  expect(aligned.deadlineAt).toBe(T0 + 14_000 + 290_000);
+
+  // A user-paused clock stays paused after the takeback.
+  const paused = alignClockSide(pauseClock(clock, T0 + 10_000), "w", T0 + 12_000);
+  expect(paused.active).toBe("w");
+  expect(paused.running).toBe(false);
+  expect(paused.deadlineAt).toBeNull();
+  expect(paused.whiteRemainingMs).toBe(290_000);
+
+  // Already aligned: the same object is returned, so no deadline is restarted.
+  expect(alignClockSide(aligned, "w", T0 + 20_000)).toBe(aligned);
 });

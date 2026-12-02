@@ -263,6 +263,29 @@ export function resumeClock(
 }
 
 /**
+ * Align the running side with a position that changed without a new move, e.g.
+ * a play-mode takeback. Time already spent is frozen as-is and never refunded,
+ * and no increment is granted. A paused clock stays paused.
+ */
+export function alignClockSide(
+  state: ClockState,
+  side: Side,
+  now: number = Date.now(),
+): ClockState {
+  if (state.winner || state.active === side) return state;
+  const wasRunning = state.running;
+  const stopped = freeze(state, now);
+  const left = remainingFor(stopped, side);
+  if (left <= 0) return flagClock({ ...stopped, active: side }, now);
+  return {
+    ...stopped,
+    active: side,
+    running: wasRunning,
+    deadlineAt: wasRunning ? now + left : null,
+  };
+}
+
+/**
  * Called only after chess.js confirms a legal move. The mover receives the
  * increment and the opponent's clock starts at `now`. A wrong-side (illegal)
  * request is a strict no-op so the clocks never react to illegal moves.

@@ -1,5 +1,6 @@
 import { afterAll, expect, test } from "bun:test";
 import { ChessGame } from "../src/chess/browser";
+import { arrowGeometry } from "../web/arrowGeometry";
 import { boardViewModel } from "../web/boardViewModel";
 import type { BoardArrow } from "../web/components/Board";
 import { installDom, removeDom } from "./dom";
@@ -95,22 +96,28 @@ test("orientation is already applied by the view model and stays in data-square"
   expect(nodes[0]!.querySelector("img")?.getAttribute("src")).toBe("/assets/pieces/wr.svg");
 });
 
-test("analysis arrows render one marker and one line per move", () => {
+test("each arrow renders one slim shaft and one fixed-size head", () => {
   const arrows: BoardArrow[] = [
-    { x1: 450, y1: 650, x2: 450, y2: 450, color: "#4ade80", marker: "arrow-0" },
-    { x1: 350, y1: 650, x2: 350, y2: 450, color: "#facc15", marker: "arrow-1" },
+    { ...arrowGeometry("e2", "e4", "w"), color: "#4ade80", marker: "arrow-0" },
+    { ...arrowGeometry("d2", "d4", "w"), color: "#facc15", marker: "arrow-1" },
   ];
   const { container } = render(<Board squares={squares()} pieceSrc={pieceSrc} arrows={arrows} />);
 
   const svg = container.querySelector("svg.arrows");
   expect(svg).not.toBeNull();
   expect(svg?.getAttribute("viewBox")).toBe("0 0 800 800");
-  expect(container.querySelectorAll("marker")).toHaveLength(2);
-  expect(container.querySelector("#arrow-0 path")?.getAttribute("fill")).toBe("#4ade80");
-  const lines = [...container.querySelectorAll("line")];
-  expect(lines).toHaveLength(2);
-  expect(lines[0]!.getAttribute("marker-end")).toBe("url(#arrow-0)");
-  expect(lines[1]!.getAttribute("stroke")).toBe("#facc15");
+  // No SVG markers: a marker scales with stroke-width and makes huge heads.
+  expect(container.querySelectorAll("marker")).toHaveLength(0);
+  const shafts = [...container.querySelectorAll("svg.arrows path")];
+  const heads = [...container.querySelectorAll("svg.arrows polygon")];
+  expect(shafts).toHaveLength(2);
+  expect(heads).toHaveLength(2);
+  expect(shafts[0]!.getAttribute("stroke")).toBe("#4ade80");
+  expect(shafts[0]!.getAttribute("stroke-width")).toBe("10");
+  // Shaft stops before the target; the head polygon sits in that gap.
+  expect(shafts[0]!.getAttribute("d")).toBe("M450,640 L450,496");
+  expect(heads[0]!.getAttribute("points")).toBe("450,456 467,496 433,496");
+  expect(shafts[1]!.getAttribute("stroke")).toBe("#facc15");
 });
 
 test("no arrows means no overlay svg in the board", () => {
@@ -118,36 +125,15 @@ test("no arrows means no overlay svg in the board", () => {
   expect(container.querySelector("svg.arrows")).toBeNull();
 });
 
-test("knight arrows render an L-shaped path", () => {
+test("knight arrows curve through the corner instead of a hard right angle", () => {
   const arrows: BoardArrow[] = [
-    {
-      x1: 650,
-      y1: 750,
-      x2: 550,
-      y2: 250,
-      via: { x: 650, y: 250 },
-      color: "#f59e0b",
-      marker: "user-arrow-0",
-    },
+    { ...arrowGeometry("g1", "f3", "w"), color: "#f59e0b", marker: "user-arrow-0" },
   ];
   const { container } = render(
     <Board squares={squares()} pieceSrc={pieceSrc} arrows={arrows} />,
   );
-  const path = container.querySelector('path[marker-end="url(#user-arrow-0)"]');
-  expect(path).not.toBeNull();
-  expect(path?.getAttribute("d")).toBe("M650 750 L650 250 L550 250");
-});
-
-test("board arrows use the slimmer shaft and smaller head", () => {
-  const arrows: BoardArrow[] = [
-    { x1: 450, y1: 650, x2: 450, y2: 450, color: "#4ade80", marker: "arrow-0" },
-  ];
-  const { container } = render(
-    <Board squares={squares()} pieceSrc={pieceSrc} arrows={arrows} />,
-  );
-  const line = container.querySelector("line");
-  const marker = container.querySelector("marker");
-  expect(line?.getAttribute("stroke-width")).toBe("8");
-  expect(marker?.getAttribute("markerWidth")).toBe("4.4");
-  expect(marker?.querySelector("path")?.getAttribute("d")).toBe("M0 1 L10 5 L0 9 z");
+  const path = container.querySelector("svg.arrows path");
+  expect(path?.getAttribute("d")).toBe("M650,740 L650,550 L596,550");
+  const head = container.querySelector("svg.arrows polygon");
+  expect(head?.getAttribute("points")).toBe("556,550 596,533 596,567");
 });

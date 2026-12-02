@@ -10,6 +10,9 @@ dist/*.apk
 # JetBrains IDE config
 .idea/
 
+# Local agent tooling
+.zcode/
+
 # Rust / Tauri build output
 src-tauri/target/
 src-tauri/gen/schemas/

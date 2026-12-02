@@ -70,6 +70,35 @@ test("two play modes are wired without a second engine", () => {
   expect(service).toContain("analysis.playSearch(");
 });
 
+test("play actions include a full-strength hint and a real takeback", () => {
+  expect(html).toContain('id="btn-play-hint"');
+  expect(html).toContain('id="btn-play-takeback"');
+  expect(app).toContain("function requestHint");
+  expect(app).toContain("function takebackPlay");
+  expect(app).toContain("playGame.takeBack(plies)");
+  expect(app).toContain('level: hint ? "max" : playLevelForTurn()');
+  expect(app).toContain("alignClockSide(clock, result.snapshot.turn, Date.now())");
+  expect(app).toContain("function takebackPlies");
+  expect(app).toContain('btnPlayHint?.addEventListener("click", requestHint)');
+  expect(app).toContain('btnPlayTakeback?.addEventListener("click", takebackPlay)');
+});
+
+test("premoves are a setting and run only between engine turns", () => {
+  expect(html).toContain('id="setting-play-premoves"');
+  expect(html).toContain('id="play-premove-field"');
+  expect(app).toContain('const PREMOVES_KEY = "chessai.play.premoves"');
+  expect(app).toContain("function premoveAllowed");
+  expect(app).toContain("function handlePremoveClick");
+  expect(app).toContain("function applyQueuedPremove");
+  expect(app).toContain("premoveMoves(");
+  expect(app).toContain("premoveUci(");
+  expect(app).toContain("handlePremoveClick(square)");
+  // A premove is validated again after the engine's move, then answered.
+  expect(app).toContain("premoveRan = applyQueuedPremove()");
+  expect(app).toContain("if (premoveRan) {");
+  expect(css).toContain(".square.premove-from");
+});
+
 test("no automatic move without a complete candidate batch", () => {
   expect(service).toContain("هیچ بستهٔ کامل تحلیل یافت نشد");
   expect(service).toContain("حرکت انتخابشده قانونی نبود");

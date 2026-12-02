@@ -150,6 +150,20 @@ export class ChessGame {
     return { ok: true, snapshot: this.snapshot() };
   }
 
+  /**
+   * Remove plies from the end of the recorded line (play-mode takeback).
+   * Unlike `undo`, the moves are discarded, so neither `exportFullPgn()` nor a
+   * later save can resurrect them. Requesting more plies than exist clears the
+   * line instead of throwing.
+   */
+  takeBack(plies = 1): NavigationResult {
+    const remove = Math.min(Math.max(0, Math.floor(plies)), this.moves.length);
+    if (remove === 0) return { ok: false, snapshot: this.snapshot() };
+    this.moves.length -= remove;
+    this.replayTo(Math.min(this.cursor, this.moves.length));
+    return { ok: true, snapshot: this.snapshot() };
+  }
+
   /** Position payload for the UCI layer, including move history for repetition. */
   getEnginePosition(): EnginePosition {
     const uciMoves = this.moves

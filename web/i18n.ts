@@ -90,6 +90,14 @@ const STATIC_EN: Record<string, string> = Object.fromEntries(
     "وارد کردن PGN": "Import PGN",
     "جهت صفحه": "Board orientation",
     "نمایش تخته": "Board display",
+    "ترجیحات": "Preferences",
+    "چیدمان، رنگ، پوسته و جزئیات تخته.":
+      "Layout, colours, theme and board details.",
+    "صفحه، صدا و نگهداری نشست.": "Screen, sound and session.",
+    "قدرت، رنگ و رفتار بازی.": "Strength, colour and play behaviour.",
+    "پیش‌حرکت (Premove)": "Premove",
+    "اجازهٔ آماده‌کردن حرکت پیش از نوبت شما":
+      "Queue a move before your turn",
     "حالت نمایش": "Layout",
     "استاندارد": "Standard",
     "فشرده": "Compact",
@@ -121,6 +129,8 @@ const STATIC_EN: Record<string, string> = Object.fromEntries(
     "تساوی": "Draws",
     "بازی": "Games",
     "مساوی": "Draw",
+    "راهنما": "Hint",
+    "پس‌گیری حرکت": "Takeback",
     "تسلیم": "Resign",
     "بازی مجدد": "Rematch",
     "روشن ماندن صفحه هنگام تحلیل بازی": "Keep the screen awake during game analysis",

@@ -6,6 +6,7 @@ import {
 } from "../src/chess/browser";
 import type { GameSnapshot, MoveRecord, Side } from "../src/chess/browser";
 import {
+  alignClockSide,
   applyMoveClock,
   clockFromSaved,
   clockToSaved,
@@ -95,6 +96,12 @@ import {
 import { moveListRows } from "./moveListView";
 import { buildEvalGraph } from "./evalGraph";
 import { arrowGeometry } from "./arrowGeometry";
+import {
+  premoveMoves,
+  premoveUci,
+  withSideToMove,
+  type Premove,
+} from "./premove";
 import { detectOpening } from "../src/chess/openings";
 import { moveKeyAction } from "./moveKeys";
 import {
@@ -226,6 +233,10 @@ const playActions = document.getElementById("play-actions") as HTMLDivElement | 
 const btnPlayDraw = document.getElementById("btn-play-draw") as HTMLButtonElement | null;
 const btnPlayResign = document.getElementById("btn-play-resign") as HTMLButtonElement | null;
 const btnPlayRematch = document.getElementById("btn-play-rematch") as HTMLButtonElement | null;
+const btnPlayHint = document.getElementById("btn-play-hint") as HTMLButtonElement | null;
+const btnPlayTakeback = document.getElementById("btn-play-takeback") as HTMLButtonElement | null;
+const settingPlayPremoves = el<HTMLInputElement>("setting-play-premoves");
+const playPremoveField = el<HTMLLabelElement>("play-premove-field");
 const targetFocusBadge = el<HTMLDivElement>("target-focus-badge");
 const newGameTime = el<HTMLSelectElement>("new-game-time");
 const newGameCustom = el<HTMLInputElement>("new-game-custom");
@@ -585,6 +596,10 @@ function storedPlayMode(): PlayMode {
   }
 }
 let playMode: PlayMode = storedPlayMode();
+const PREMOVES_KEY = "chessai.play.premoves";
+let playPremovesEnabled = storedFlag(PREMOVES_KEY);
+/** Queued while the engine is thinking; re-validated on the human's turn. */
+let premove: Premove | null = null;
 
 function updatePlayModeUi(): void {
   settingPlayMode.value = playMode;
@@ -598,6 +613,9 @@ function updatePlayModeUi(): void {
     playMode === "pvp"
       ? T(lang, "قدرت مهره سیاه (سطح هدف تقریبی)", "Black strength (approximate target)")
       : T(lang, "قدرت حریف (سطح هدف تقریبی)", "Opponent strength (approximate target)");
+  settingPlayPremoves.checked = playPremovesEnabled;
+  // Premoves only exist while waiting for the engine; PvP has no wait.
+  playPremoveField.hidden = playMode === "pvp";
 }
 let playBusy = false;
 let playPolling = false;
@@ -606,6 +624,8 @@ let playSeq = 0;
 let playAutoApply = false;
 let playArrows: string[] = [];
 let playMessage = "";
+/** The current search is an explicit full-strength hint, not a suggestion. */
+let playHintMode = false;
 
 function persistPlayLevel(key: string, value: PlayLevel): void {
   try {
@@ -692,6 +712,127 @@ function playLevelForTurn(): PlayLevel {
     return turn === "w" ? playPlayerLevel : playOpponentLevel;
   }
   return turn === playHumanColor ? playPlayerLevel : playOpponentLevel;
+}
+
+/**
+ * Plies a takeback must discard: one move in PvP, and in PvE everything back
+ * to (and including) the human's last move, so the engine's reply goes too.
+ * Returns 0 when the human has not moved yet (e.g. Black after 1.e4).
+ */
+function takebackPlies(): number {
+  if (!playGame) return 0;
+  const moves = playGame.getHistory();
+  if (moves.length === 0) return 0;
+  if (playMode === "pvp") return 1;
+  for (let index = moves.length - 1; index >= 0; index--) {
+    if (moves[index]!.color === playHumanColor) return moves.length - index;
+  }
+  return 0;
+}
+
+function playHasFinished(): boolean {
+  if (!playGame || playReviewGame || playOutcome || clockWinner) return true;
+  return playGame.snapshot().isGameOver;
+}
+
+/** A hint only makes sense on a human turn in a live, unfinished game. */
+function playCanHint(): boolean {
+  if (!playGame || playHasFinished()) return false;
+  const turn = playGame.snapshot().turn;
+  return playMode === "pvp" || turn === playHumanColor;
+}
+
+/** True only while the human is waiting for the engine's reply. */
+function premoveAllowed(): boolean {
+  if (!playEnabled || !playGame || !playPremovesEnabled) return false;
+  if (playMode !== "ai" || playReviewGame || playOutcome || clockWinner) return false;
+  if (boardSession.previewFen) return false;
+  const snapshot = playGame.snapshot();
+  return !snapshot.isGameOver && snapshot.turn !== playHumanColor;
+}
+
+function premoveSan(): string {
+  if (!premove) return "";
+  const view = playGame
+    ? withSideToMove(playGame.getFen(), playHumanColor)
+    : null;
+  const uci = view ? premoveUci(view, premove.from, premove.to) : null;
+  if (!view || !uci) return `${premove.from}–${premove.to}`;
+  try {
+    return new Chess(view).move(uciToDescriptor(uci) as never).san;
+  } catch {
+    return `${premove.from}–${premove.to}`;
+  }
+}
+
+/** Board clicks while the engine is thinking queue or clear a premove. */
+function handlePremoveClick(square: string): void {
+  const live = playGame;
+  if (!live) return;
+  // Tapping the queued destination again cancels it.
+  if (premove && premove.to === square) {
+    premove = null;
+    clearSelection();
+    playMessage = T(lang, "پیش‌حرکت لغو شد.", "Premove cancelled.");
+    renderPlayAll();
+    return;
+  }
+  const selected = boardSession.selected;
+  const view = withSideToMove(live.getFen(), playHumanColor);
+  if (selected && view) {
+    const uci = premoveUci(view, selected, square);
+    if (uci) {
+      premove = { from: selected, to: square };
+      clearSelection();
+      playMessage = T(lang, "پیش‌حرکت ثبت شد.", "Premove queued.");
+      renderPlayAll();
+      return;
+    }
+  }
+  const piece = pieceAt(live.getBoard(), square);
+  if (piece && piece.color === playHumanColor) {
+    premove = null;
+    boardSession.select(
+      square,
+      premoveMoves(live.getFen(), playHumanColor, square),
+    );
+    renderPlayAll();
+    return;
+  }
+  premove = null;
+  clearSelection();
+  renderPlayAll();
+}
+
+/**
+ * Apply the queued premove after the engine moved. chess.js re-checks it in
+ * the real position; the opponent's move may have refuted or captured it.
+ */
+function applyQueuedPremove(): boolean {
+  const queued = premove;
+  premove = null;
+  if (!queued || !playGame || playOutcome || clockWinner) return false;
+  const snapshot = playGame.snapshot();
+  if (snapshot.isGameOver || snapshot.turn !== playHumanColor) return false;
+  const uci = premoveUci(playGame.getFen(), queued.from, queued.to);
+  if (!uci) {
+    playMessage = T(
+      lang,
+      "پیش‌حرکت ممکن نبود و حذف شد.",
+      "The premove was not possible and was discarded.",
+    );
+    return false;
+  }
+  const mover = snapshot.turn;
+  const applied = playGame.playMove(uci);
+  if (!applied.ok) return false;
+  animateCapture(applied.move);
+  playMoveSound(applied.move.isCapture);
+  applyPlayClockForMove(mover);
+  playArrows = [];
+  clearSelection();
+  exitPreview();
+  return true;
 }
 
 function persistTargetColor(color: Side): void {
@@ -1136,6 +1277,23 @@ function renderUserArrows(fen: string): BoardArrow[] {
   );
 }
 
+/** A left click on the board dismisses the arrows the user drew with right-drag. */
+function dismissUserArrows(): void {
+  if (userArrows.length === 0) return;
+  clearUserArrows();
+  renderAll();
+}
+
+function markPremoveSquares(): void {
+  if (!premove) return;
+  boardEl
+    .querySelector<HTMLElement>(`[data-square="${premove.from}"]`)
+    ?.classList.add("premove-from");
+  boardEl
+    .querySelector<HTMLElement>(`[data-square="${premove.to}"]`)
+    ?.classList.add("premove-to");
+}
+
 function renderBoard(snapshot: GameSnapshot, overlayArrows?: BoardArrow[]): void {
   const displayGame = playEnabled ? playReviewGame ?? playGame ?? game : game;
   const squares = boardViewModel({
@@ -1161,6 +1319,7 @@ function renderBoard(snapshot: GameSnapshot, overlayArrows?: BoardArrow[]): void
     }),
     boardEl,
   );
+  markPremoveSquares();
 }
 
 function boardArrow(
@@ -2477,6 +2636,7 @@ function renderPlayArrows(): BoardArrow[] {
       mode: playMode,
       autoApply: playAutoApply,
       hasArrows: playArrows.length > 0,
+      hint: playHintMode,
     })
   ) {
     return [];
@@ -2500,6 +2660,13 @@ function renderPlayArrows(): BoardArrow[] {
 
 function playStatusText(): string {
   if (!playGame) return "";
+  if (premove) {
+    return T(
+      lang,
+      `پیش‌حرکت ${premoveSan()} — در انتظار حریف`,
+      `Premove ${premoveSan()} — waiting for the opponent`,
+    );
+  }
   const turn = playGame.snapshot().turn;
   const level = playLevelForTurn();
   const label =
@@ -2511,6 +2678,13 @@ function playStatusText(): string {
           `Approximate target level ${westernDigits(level)}`,
         );
   if (playBusy) {
+    if (playHintMode) {
+      return T(
+        lang,
+        `در حال محاسبهٔ راهنما — ${colorText(turn)}`,
+        `Computing a hint — ${colorText(turn)}`,
+      );
+    }
     return T(
       lang,
       `در حال جستجو — ${colorText(turn)} · ${label}`,
@@ -2525,6 +2699,8 @@ function stopPlayForOutcome(): void {
   stopPlayPolling();
   playBusy = false;
   playAutoApply = false;
+  playHintMode = false;
+  premove = null;
   playArrows = [];
   void api.playStop().catch(() => undefined);
   clockPausedByUser = true;
@@ -2564,6 +2740,52 @@ function rematchPlay(): void {
   );
 }
 
+function sanForUci(uci: string): string {
+  if (!playGame) return uci;
+  try {
+    const probe = new Chess(playGame.getFen());
+    return probe.move(uciToDescriptor(uci)).san;
+  } catch {
+    return uci;
+  }
+}
+
+/** Ask the shared engine for the strongest move; nothing is applied. */
+function requestHint(): void {
+  if (!playCanHint()) return;
+  clearUserArrows();
+  void startPlaySearch(false, true);
+}
+
+/** Discard the last human move (and the engine's reply in PvE). */
+function takebackPlay(): void {
+  const plies = takebackPlies();
+  if (!playGame || plies === 0 || playHasFinished()) return;
+  // Discard any search for the position that is being taken back.
+  playSeq++;
+  stopPlayPolling();
+  playBusy = false;
+  playAutoApply = false;
+  playHintMode = false;
+  premove = null;
+  playArrows = [];
+  playMessage = "";
+  void api.playStop().catch(() => undefined);
+
+  const result = playGame.takeBack(plies);
+  if (!result.ok) {
+    renderPlayAll();
+    return;
+  }
+  clearUserArrows();
+  clearSelection();
+  exitPreview();
+  // Time already spent is not refunded; only the running side is realigned.
+  clock = alignClockSide(clock, result.snapshot.turn, Date.now());
+  renderPlayAll();
+  void startPlaySearch(false);
+}
+
 function enterPlayReview(): ChessGame | null {
   if (!playGame) return null;
   const clone = new ChessGame();
@@ -2578,6 +2800,8 @@ function enterPlayReview(): ChessGame | null {
   stopPlayPolling();
   playBusy = false;
   playAutoApply = false;
+  playHintMode = false;
+  premove = null;
   playArrows = [];
   playMessage = "";
   void api.playStop().catch(() => undefined);
@@ -2644,6 +2868,10 @@ function renderPlayAll(): void {
     if (btnPlayDraw) btnPlayDraw.disabled = finished;
     if (btnPlayResign) btnPlayResign.disabled = finished;
     if (btnPlayRematch) btnPlayRematch.disabled = false;
+    if (btnPlayHint) btnPlayHint.disabled = finished || !playCanHint();
+    if (btnPlayTakeback) {
+      btnPlayTakeback.disabled = finished || takebackPlies() === 0;
+    }
   }
   btnPlayStop.disabled = !playBusy;
   previewBar.hidden = true;
@@ -2669,11 +2897,12 @@ function stopPlayPolling(): void {
   playPolling = false;
 }
 
-async function startPlaySearch(autoApply: boolean): Promise<void> {
+async function startPlaySearch(autoApply: boolean, hint = false): Promise<void> {
   if (!playEnabled || !playGame || playReviewGame || playOutcome) return;
   const seq = ++playSeq;
   playBusy = true;
-  playAutoApply = autoApply;
+  playAutoApply = autoApply && !hint;
+  playHintMode = hint;
   playArrows = [];
   playMessage = "";
   renderPlayAll();
@@ -2686,7 +2915,7 @@ async function startPlaySearch(autoApply: boolean): Promise<void> {
     const response = await api.playStart({
       fen: snapshot.startFen,
       moves: playGame.getHistory().map((move) => move.uci),
-      level: playLevelForTurn(),
+      level: hint ? "max" : playLevelForTurn(),
       safetyMs,
     });
     const data = (await response.json()) as { ok: boolean; error?: string };
@@ -2742,9 +2971,21 @@ async function pollPlay(seq: number): Promise<void> {
     stopPlayPolling();
     playBusy = false;
     const result = progress.result;
+    let premoveRan = false;
     if (!result || result.error) {
       playMessage = result?.error ?? progress.error ?? "جستجو نتیجهای نداد.";
       playArrows = [];
+    } else if (playHintMode) {
+      // A hint is a request, never a move: show the best line and name it.
+      playArrows = result.arrows;
+      const best = result.chosen ?? result.arrows[0] ?? null;
+      playMessage = best
+        ? T(
+            lang,
+            `راهنما: ${sanForUci(best)} (حداکثر قدرت)`,
+            `Hint: ${sanForUci(best)} (full strength)`,
+          )
+        : T(lang, "راهنمایی یافت نشد.", "No hint was found.");
     } else {
       // Never display the opponent's analysis arrows. Suggestions are only
       // shown for the human player's own turn.
@@ -2768,13 +3009,20 @@ async function pollPlay(seq: number): Promise<void> {
           applyPlayClockForMove(mover);
           // The arrows belonged to the position before the engine moved.
           playArrows = [];
+          clearSelection();
+          premoveRan = applyQueuedPremove();
         } else {
           playMessage = "حرکت انتخابشده قانونی نبود و اجرا نشد.";
         }
       }
     }
     renderPlayAll();
-    if (!result?.error && playAutoApply && playGame && !playGame.snapshot().isGameOver) {
+    if (premoveRan) {
+      // The human's premove is on the board: the engine has to answer it.
+      if (playGame && !playGame.snapshot().isGameOver && !clockWinner) {
+        void startPlaySearch(true);
+      }
+    } else if (!result?.error && playAutoApply && playGame && !playGame.snapshot().isGameOver) {
       void startPlaySearch(false);
     }
   } catch (error) {
@@ -2830,6 +3078,7 @@ function animateCapture(move: MoveRecord): void {
 
 function playCommitMove(uci: string): void {
   if (!playGame || playReviewGame || playOutcome || clockWinner) return;
+  premove = null;
   const mover = playGame.snapshot().turn;
   const result = playGame.playMove(uci);
   clearSelection();
@@ -2842,6 +3091,7 @@ function playCommitMove(uci: string): void {
     playSeq++;
     stopPlayPolling();
     playBusy = false;
+    playHintMode = false;
     playArrows = [];
     renderPlayAll();
     void startPlaySearch(playMode === "ai");
@@ -2862,6 +3112,8 @@ function activatePlayGame(
   playResignedBy = null;
   clearUserArrows();
   playGameId = gameId;
+  playHintMode = false;
+  premove = null;
   playArrows = [];
   playMessage = "";
   clockPausedBeforePlay = clockPausedByUser;
@@ -2912,6 +3164,8 @@ async function exitPlayMode(): Promise<void> {
   playResignedBy = null;
   playResumeClock = null;
   playResumeMoveCount = 0;
+  playHintMode = false;
+  premove = null;
   playArrows = [];
   playMessage = "";
   clockPausedByUser = clockPausedBeforePlay;
@@ -2954,6 +3208,11 @@ function handleSquareClick(square: string): void {
     if (playReviewGame) {
       playMessage = T(lang, "ابتدا به بازی زنده بازگردید", "Return to the live game first");
       renderPlayAll();
+      return;
+    }
+    // Waiting for the engine: clicks prepare a premove instead of moving.
+    if (premoveAllowed()) {
+      handlePremoveClick(square);
       return;
     }
     // In PvP both colours are played by the human; in PvE only one.
@@ -3212,6 +3471,7 @@ function finishBoardPointer(event: PointerEvent, cancelled = false): void {
   }
   if (!legalMove || !destination) {
     settleDragGhost(ghost, fromSquare);
+    dismissUserArrows();
     handleSquareClick(from);
     return;
   }
@@ -3221,6 +3481,7 @@ function finishBoardPointer(event: PointerEvent, cancelled = false): void {
   );
   if (promotionMoves.length > 0) {
     settleDragGhost(ghost, toSquare);
+    dismissUserArrows();
     promotionTarget = { from, to: destination };
     promotionModal.hidden = false;
     return;
@@ -3270,7 +3531,10 @@ boardEl.addEventListener("click", (event) => {
     return;
   }
   const squareEl = (event.target as HTMLElement).closest<HTMLElement>("[data-square]");
-  if (squareEl?.dataset.square) handleSquareClick(squareEl.dataset.square);
+  if (squareEl?.dataset.square) {
+    dismissUserArrows();
+    handleSquareClick(squareEl.dataset.square);
+  }
 });
 /** Arrow keys step through the move history; a modal or text field keeps them. */
 function onMoveNavigationKey(event: KeyboardEvent): void {
@@ -3520,6 +3784,7 @@ settingPlayMode.addEventListener("change", () => {
     // Optional preference.
   }
   updatePlayModeUi();
+  premove = null;
   playArrows = [];
   if (playEnabled && playGame) {
     renderPlayAll();
@@ -3537,6 +3802,7 @@ settingPlayHumanColor.addEventListener("change", () => {
     // Optional preference.
   }
   applyPlayerColor(playHumanColor, true);
+  premove = null;
   playArrows = [];
   if (playEnabled && playGame) {
     renderPlayAll();
@@ -3555,6 +3821,12 @@ settingPlayEnabled.addEventListener("change", () => {
   } else {
     void exitPlayMode();
   }
+});
+settingPlayPremoves.addEventListener("change", () => {
+  playPremovesEnabled = settingPlayPremoves.checked;
+  persistFlag(PREMOVES_KEY, playPremovesEnabled);
+  if (!playPremovesEnabled) premove = null;
+  if (playEnabled && playGame) renderPlayAll();
 });
 settingPlayPlayerLevel.addEventListener("change", () => {
   const value = settingPlayPlayerLevel.value;
@@ -3588,6 +3860,8 @@ btnPlayStop.addEventListener("click", () => {
 btnPlayDraw?.addEventListener("click", drawPlay);
 btnPlayResign?.addEventListener("click", resignPlay);
 btnPlayRematch?.addEventListener("click", rematchPlay);
+btnPlayHint?.addEventListener("click", requestHint);
+btnPlayTakeback?.addEventListener("click", takebackPlay);
 settingCoordinates?.addEventListener("change", () => {
   showCoordinates = Boolean(settingCoordinates.checked);
   persistFlag(COORDINATES_KEY, showCoordinates);

@@ -227,10 +227,12 @@ export function shouldShowPlayArrows(options: {
   mode: "pvp" | "ai";
   autoApply: boolean;
   hasArrows: boolean;
+  /** An explicit hint shows its arrows even when the suggestion toggle is off. */
+  hint?: boolean;
 }): boolean {
   if (
     !options.playEnabled ||
-    !options.showArrows ||
+    (!options.showArrows && !options.hint) ||
     options.autoApply ||
     !options.hasArrows
   ) {

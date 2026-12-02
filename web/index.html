@@ -142,6 +142,8 @@
         </div>
       </nav>
       <div id="play-actions" class="play-actions" hidden>
+        <button id="btn-play-hint" type="button">راهنما</button>
+        <button id="btn-play-takeback" type="button">پس‌گیری حرکت</button>
         <button id="btn-play-draw" type="button">مساوی</button>
         <button id="btn-play-resign" type="button" class="danger">تسلیم</button>
         <button id="btn-play-rematch" type="button" class="primary">بازی مجدد</button>
@@ -214,11 +216,18 @@
       <section id="settings-panel" class="panel settings-panel" role="tabpanel" aria-labelledby="side-tab-settings" hidden>
         <div class="panel-head">
           <h2><span class="panel-icon" aria-hidden="true">⚙</span>تنظیمات</h2>
-          <span class="panel-sub">جهت صفحه</span>
+          <span class="panel-sub">ترجیحات</span>
         </div>
         <div class="settings-body">
-            <div class="settings-group">
-            <h3>نمایش تخته</h3>
+            <section class="settings-card">
+              <div class="settings-card-head">
+                <span class="settings-card-icon" aria-hidden="true">▦</span>
+                <div>
+                  <h3>نمایش تخته</h3>
+                  <p class="settings-card-note">چیدمان، رنگ، پوسته و جزئیات تخته.</p>
+                </div>
+              </div>
+              <div class="settings-card-body">
             <label class="field"><span>حالت نمایش</span>
               <select id="setting-layout-mode">
                 <option value="standard">استاندارد</option>
@@ -253,16 +262,34 @@
             <label class="checkbox-field"><input id="setting-coordinates" type="checkbox" checked><span>مختصات خانه‌ها</span></label>
             <label class="checkbox-field"><input id="setting-last-move" type="checkbox" checked><span>برجسته‌کردن آخرین حرکت</span></label>
             <label class="checkbox-field"><input id="setting-piece-animations" type="checkbox" checked><span>انیمیشن حرکت مهره‌ها</span></label>
-          </div>
-          <div class="settings-group">
-            <h3>سیستم</h3>
+              </div>
+            </section>
+
+            <section class="settings-card">
+              <div class="settings-card-head">
+                <span class="settings-card-icon" aria-hidden="true">◐</span>
+                <div>
+                  <h3>سیستم</h3>
+                  <p class="settings-card-note">صفحه، صدا و نگهداری نشست.</p>
+                </div>
+              </div>
+              <div class="settings-card-body">
             <label class="checkbox-field"><input id="setting-wake-lock" type="checkbox"><span>روشن ماندن صفحه هنگام تحلیل بازی</span></label>
             <label class="checkbox-field"><input id="setting-move-sounds" type="checkbox" checked><span>صدای حرکت مهره‌ها</span></label>
             <button id="btn-test-move-sound" class="sound-test-button" type="button">آزمایش صدا</button>
             <div id="wake-lock-status" class="wake-lock-status" dir="auto">در حال بررسی…</div>
-          </div>
-          <div class="play-settings">
-            <h3>بازی با موتور</h3>
+              </div>
+            </section>
+
+            <section class="settings-card play-settings">
+              <div class="settings-card-head">
+                <span class="settings-card-icon" aria-hidden="true">♞</span>
+                <div>
+                  <h3>بازی با موتور</h3>
+                  <p class="settings-card-note">قدرت، رنگ و رفتار بازی.</p>
+                </div>
+              </div>
+              <div class="settings-card-body">
             <label class="checkbox-field"><input id="setting-play-enabled" type="checkbox"><span>حالت بازی با قدرت مستقل</span></label>
             <label class="field"><span>نوع بازی</span>
               <select id="setting-play-mode">
@@ -282,10 +309,14 @@
             <label class="field"><span id="play-opponent-level-label">قدرت حریف (سطح هدف تقریبی)</span>
               <select id="setting-play-opponent-level"></select>
             </label>
+            <div class="settings-divider" aria-hidden="true"></div>
+            <label class="checkbox-field" id="play-premove-field"><input id="setting-play-premoves" type="checkbox" checked><span>پیش‌حرکت (Premove)</span></label>
+            <p class="settings-hint">اجازهٔ آماده‌کردن حرکت پیش از نوبت شما</p>
             <div id="play-status" class="play-status" dir="auto"></div>
             <button id="btn-play-stop" type="button" disabled>توقف جستجوی بازی</button>
+              </div>
+            </section>
           </div>
-        </div>
       </section>
     </aside>
       </main>

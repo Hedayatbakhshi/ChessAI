@@ -1,21 +1,15 @@
-/**
- * 64-square board plus analysis arrows. Squares keep their real chess
+/** 64-square board plus analysis arrows. Squares keep their real chess
  * coordinates in `data-square`; the view model has already applied orientation.
  */
 import type { BoardPiece, Side } from "../../src/chess/browser";
+import type { ArrowGeometry } from "../arrowGeometry";
 import type { BoardSquareView } from "../boardViewModel";
 import { PIECE_LABELS } from "../pieceLabels";
 
-export type BoardArrow = {
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
+export type BoardArrow = ArrowGeometry & {
   color: string;
-  /** Unique SVG marker id, including the analysis/play prefix. */
+  /** Stable render key, including the analysis/play/user prefix. */
   marker: string;
-  /** Bend point for a knight's L-shaped arrow. */
-  via?: { x: number; y: number };
 };
 
 export type BoardProps = {
@@ -60,50 +54,19 @@ export function Board({ squares, pieceSrc, arrows }: BoardProps) {
       ))}
       {arrows.length > 0 ? (
         <svg class="arrows" viewBox="0 0 800 800" aria-hidden="true">
-          <defs>
-            {arrows.map((arrow) => (
-              <marker
-                id={arrow.marker}
-                viewBox="0 0 10 10"
-                refX="8"
-                refY="5"
-                markerWidth="4.4"
-                markerHeight="4.4"
-                orient="auto-start-reverse"
-                key={arrow.marker}
-              >
-                <path d="M0 1 L10 5 L0 9 z" fill={arrow.color} opacity="0.95" />
-              </marker>
-            ))}
-          </defs>
-          {arrows.map((arrow) =>
-            arrow.via ? (
+          {arrows.map((arrow) => (
+            <g key={arrow.marker} opacity="0.82">
               <path
-                d={`M${arrow.x1} ${arrow.y1} L${arrow.via.x} ${arrow.via.y} L${arrow.x2} ${arrow.y2}`}
+                d={arrow.path}
                 fill="none"
                 stroke={arrow.color}
-                stroke-width="8"
+                stroke-width="10"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                opacity="0.9"
-                marker-end={`url(#${arrow.marker})`}
-                key={arrow.marker}
               />
-            ) : (
-              <line
-                x1={arrow.x1}
-                y1={arrow.y1}
-                x2={arrow.x2}
-                y2={arrow.y2}
-                stroke={arrow.color}
-                stroke-width="8"
-                stroke-linecap="round"
-                opacity="0.9"
-                marker-end={`url(#${arrow.marker})`}
-                key={arrow.marker}
-              />
-            ),
-          )}
+              <polygon points={arrow.head} fill={arrow.color} />
+            </g>
+          ))}
         </svg>
       ) : null}
     </>

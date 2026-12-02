@@ -226,3 +226,36 @@ describe("chess rules core", () => {
     );
   });
 });
+
+test("takeBack discards moves so they cannot be saved or redone", () => {
+  const game = new ChessGame();
+  game.playMove("e2e4");
+  game.playMove("e7e5");
+  game.playMove("g1f3");
+
+  const afterE4 = new ChessGame();
+  afterE4.playMove("e2e4");
+  const takeback = game.takeBack(2);
+
+  expect(takeback.ok).toBe(true);
+  expect(game.getHistory().map((move) => move.uci)).toEqual(["e2e4"]);
+  expect(takeback.snapshot.cursor).toBe(1);
+  expect(takeback.snapshot.canRedo).toBe(false);
+  expect(game.getFen()).toBe(afterE4.getFen());
+  expect(game.exportFullPgn()).toContain("e4");
+  expect(game.exportFullPgn()).not.toContain("Nf3");
+
+  // The shortened line continues normally, with no hidden branch.
+  expect(game.playMove("e7e5").ok).toBe(true);
+  expect(game.getHistory().map((move) => move.uci)).toEqual(["e2e4", "e7e5"]);
+
+  // More plies than exist clears the game without throwing.
+  expect(game.takeBack(99).ok).toBe(true);
+  expect(game.getHistory()).toHaveLength(0);
+  expect(game.snapshot().cursor).toBe(0);
+  expect(game.getFen()).toBe(STANDARD_FEN);
+
+  // Nothing to take back is a no-op, not an error state.
+  expect(game.takeBack().ok).toBe(false);
+  expect(game.snapshot().cursor).toBe(0);
+});
