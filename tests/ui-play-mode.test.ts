@@ -93,6 +93,16 @@ test("premoves can be dragged, not only clicked", () => {
   expect(app).toContain("if (queuePremove(from, destination))");
 });
 
+test("a queued premove can be cancelled", () => {
+  expect(app).toContain("function cancelPremove");
+  expect(app).toContain("if (clickOnly && cancelPremove())");
+  const escapeHandler = app.slice(
+    app.indexOf('if (event.key === "Escape")'),
+    app.indexOf('if (event.key.toLowerCase() !== "f")'),
+  );
+  expect(escapeHandler).toContain("cancelPremove()");
+});
+
 test("premoves are a setting and run only between engine turns", () => {
   expect(html).toContain('id="setting-play-premoves"');
   expect(html).toContain('id="play-premove-field"');

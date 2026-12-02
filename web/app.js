@@ -8920,6 +8920,13 @@
       return "".concat(premove.from, "\u2013").concat(premove.to);
     }
   }
+  function cancelPremove() {
+    if (!premove) return false;
+    premove = null;
+    clearSelection();
+    playMessage = T2(lang, "\u067E\u06CC\u0634\u200C\u062D\u0631\u06A9\u062A \u0644\u063A\u0648 \u0634\u062F.", "Premove cancelled.");
+    return true;
+  }
   function queuePremove(from, to) {
     if (!playGame) return false;
     const view = withSideToMove(playGame.getFen(), playHumanColor);
@@ -8932,10 +8939,7 @@
   function handlePremoveClick(square) {
     const live = playGame;
     if (!live) return;
-    if (premove && premove.to === square) {
-      premove = null;
-      clearSelection();
-      playMessage = T2(lang, "\u067E\u06CC\u0634\u200C\u062D\u0631\u06A9\u062A \u0644\u063A\u0648 \u0634\u062F.", "Premove cancelled.");
+    if (premove && premove.to === square && cancelPremove()) {
       renderPlayAll();
       return;
     }
@@ -8954,7 +8958,10 @@
       renderPlayAll();
       return;
     }
-    premove = null;
+    if (premove) {
+      premove = null;
+      playMessage = T2(lang, "\u067E\u06CC\u0634\u200C\u062D\u0631\u06A9\u062A \u0644\u063A\u0648 \u0634\u062F.", "Premove cancelled.");
+    }
     clearSelection();
     renderPlayAll();
   }
@@ -10996,7 +11003,12 @@
       const from2 = square2 == null ? void 0 : square2.dataset.square;
       if (!square2 || !from2) return;
       event.preventDefault();
-      arrowDrag = { pointerId: event.pointerId, from: from2 };
+      arrowDrag = {
+        pointerId: event.pointerId,
+        from: from2,
+        startX: event.clientX,
+        startY: event.clientY
+      };
       return;
     }
     if (event.button !== 0 || boardDrag) return;
@@ -11147,6 +11159,11 @@
     const drag = arrowDrag;
     if (!drag || drag.pointerId !== event.pointerId) return;
     arrowDrag = null;
+    const clickOnly = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 6;
+    if (clickOnly && cancelPremove()) {
+      renderPlayAll();
+      return;
+    }
     const target = (_a = boardSquareAt(event.clientX, event.clientY)) == null ? void 0 : _a.dataset.square;
     const active = isPlayView() ? playReviewGame != null ? playReviewGame : playGame : game;
     if (!target || !active) return;
@@ -11351,6 +11368,10 @@
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       setMenuOpen(false);
+      if (cancelPremove()) {
+        renderPlayAll();
+        return;
+      }
       if (playReviewGame) {
         exitPlayReview();
         return;

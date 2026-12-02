@@ -765,6 +765,15 @@ function premoveSan(): string {
   }
 }
 
+/** Drop the queued premove without touching the game or clock. */
+function cancelPremove(): boolean {
+  if (!premove) return false;
+  premove = null;
+  clearSelection();
+  playMessage = T(lang, "پیش‌حرکت لغو شد.", "Premove cancelled.");
+  return true;
+}
+
 /** Queue a premove if it is legal in the speculative (human-to-move) view. */
 function queuePremove(from: string, to: string): boolean {
   if (!playGame) return false;
@@ -781,10 +790,7 @@ function handlePremoveClick(square: string): void {
   const live = playGame;
   if (!live) return;
   // Tapping the queued destination again cancels it.
-  if (premove && premove.to === square) {
-    premove = null;
-    clearSelection();
-    playMessage = T(lang, "پیش‌حرکت لغو شد.", "Premove cancelled.");
+  if (premove && premove.to === square && cancelPremove()) {
     renderPlayAll();
     return;
   }
@@ -803,7 +809,10 @@ function handlePremoveClick(square: string): void {
     renderPlayAll();
     return;
   }
-  premove = null;
+  if (premove) {
+    premove = null;
+    playMessage = T(lang, "پیش‌حرکت لغو شد.", "Premove cancelled.");
+  }
   clearSelection();
   renderPlayAll();
 }
@@ -3291,7 +3300,12 @@ type BoardDrag = {
 };
 
 let boardDrag: BoardDrag | null = null;
-let arrowDrag: { pointerId: number; from: string } | null = null;
+let arrowDrag: {
+  pointerId: number;
+  from: string;
+  startX: number;
+  startY: number;
+} | null = null;
 let suppressBoardClick = false;
 let suppressBoardClickTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -3357,7 +3371,12 @@ function onBoardPointerDown(event: PointerEvent): void {
     const from = square?.dataset.square;
     if (!square || !from) return;
     event.preventDefault();
-    arrowDrag = { pointerId: event.pointerId, from };
+    arrowDrag = {
+      pointerId: event.pointerId,
+      from,
+      startX: event.clientX,
+      startY: event.clientY,
+    };
     return;
   }
   if (event.button !== 0 || boardDrag) return;
@@ -3534,6 +3553,13 @@ window.addEventListener("pointerup", (event) => {
   const drag = arrowDrag;
   if (!drag || drag.pointerId !== event.pointerId) return;
   arrowDrag = null;
+  // A plain right-click (no right-drag) cancels a queued premove.
+  const clickOnly =
+    Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 6;
+  if (clickOnly && cancelPremove()) {
+    renderPlayAll();
+    return;
+  }
   const target = boardSquareAt(event.clientX, event.clientY)?.dataset.square;
   const active = isPlayView() ? playReviewGame ?? playGame : game;
   if (!target || !active) return;
@@ -3760,6 +3786,10 @@ document.addEventListener("click", (event) => {
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     setMenuOpen(false);
+    if (cancelPremove()) {
+      renderPlayAll();
+      return;
+    }
     if (playReviewGame) {
       exitPlayReview();
       return;
