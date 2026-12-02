@@ -67,12 +67,12 @@ export function Board({ squares, pieceSrc, arrows }: BoardProps) {
                 viewBox="0 0 10 10"
                 refX="8"
                 refY="5"
-                markerWidth="6"
-                markerHeight="6"
+                markerWidth="4.4"
+                markerHeight="4.4"
                 orient="auto-start-reverse"
                 key={arrow.marker}
               >
-                <path d="M0 0 L10 5 L0 10 z" fill={arrow.color} opacity="0.95" />
+                <path d="M0 1 L10 5 L0 9 z" fill={arrow.color} opacity="0.95" />
               </marker>
             ))}
           </defs>
@@ -82,7 +82,7 @@ export function Board({ squares, pieceSrc, arrows }: BoardProps) {
                 d={`M${arrow.x1} ${arrow.y1} L${arrow.via.x} ${arrow.via.y} L${arrow.x2} ${arrow.y2}`}
                 fill="none"
                 stroke={arrow.color}
-                stroke-width="12"
+                stroke-width="8"
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 opacity="0.9"
@@ -96,7 +96,7 @@ export function Board({ squares, pieceSrc, arrows }: BoardProps) {
                 x2={arrow.x2}
                 y2={arrow.y2}
                 stroke={arrow.color}
-                stroke-width="12"
+                stroke-width="8"
                 stroke-linecap="round"
                 opacity="0.9"
                 marker-end={`url(#${arrow.marker})`}

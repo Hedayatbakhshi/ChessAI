@@ -7071,10 +7071,10 @@
             viewBox: "0 0 10 10",
             refX: "8",
             refY: "5",
-            markerWidth: "6",
-            markerHeight: "6",
+            markerWidth: "4.4",
+            markerHeight: "4.4",
             orient: "auto-start-reverse",
-            children: /* @__PURE__ */ u2("path", { d: "M0 0 L10 5 L0 10 z", fill: arrow.color, opacity: "0.95" })
+            children: /* @__PURE__ */ u2("path", { d: "M0 1 L10 5 L0 9 z", fill: arrow.color, opacity: "0.95" })
           },
           arrow.marker
         )) }),
@@ -7085,7 +7085,7 @@
               d: "M".concat(arrow.x1, " ").concat(arrow.y1, " L").concat(arrow.via.x, " ").concat(arrow.via.y, " L").concat(arrow.x2, " ").concat(arrow.y2),
               fill: "none",
               stroke: arrow.color,
-              "stroke-width": "12",
+              "stroke-width": "8",
               "stroke-linecap": "round",
               "stroke-linejoin": "round",
               opacity: "0.9",
@@ -7100,7 +7100,7 @@
               x2: arrow.x2,
               y2: arrow.y2,
               stroke: arrow.color,
-              "stroke-width": "12",
+              "stroke-width": "8",
               "stroke-linecap": "round",
               opacity: "0.9",
               "marker-end": "url(#".concat(arrow.marker, ")")

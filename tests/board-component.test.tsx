@@ -137,3 +137,17 @@ test("knight arrows render an L-shaped path", () => {
   expect(path).not.toBeNull();
   expect(path?.getAttribute("d")).toBe("M650 750 L650 250 L550 250");
 });
+
+test("board arrows use the slimmer shaft and smaller head", () => {
+  const arrows: BoardArrow[] = [
+    { x1: 450, y1: 650, x2: 450, y2: 450, color: "#4ade80", marker: "arrow-0" },
+  ];
+  const { container } = render(
+    <Board squares={squares()} pieceSrc={pieceSrc} arrows={arrows} />,
+  );
+  const line = container.querySelector("line");
+  const marker = container.querySelector("marker");
+  expect(line?.getAttribute("stroke-width")).toBe("8");
+  expect(marker?.getAttribute("markerWidth")).toBe("4.4");
+  expect(marker?.querySelector("path")?.getAttribute("d")).toBe("M0 1 L10 5 L0 9 z");
+});
