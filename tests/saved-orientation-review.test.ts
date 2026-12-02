@@ -47,15 +47,13 @@ test("resume does not override restored orientation with the human colour", () =
   expect(activate).toContain("applyPlayerColor(orientation, gameId === null)");
 });
 
-test("review bar has four explicit navigation buttons", () => {
+test("review bar is an info strip, not a second navigation set", () => {
   for (const id of ["review-first", "review-prev", "review-next", "review-last"]) {
-    expect(html).toContain(`id="${id}"`);
+    expect(html).not.toContain(`id="${id}"`);
   }
-  expect(html).toContain("⏮");
-  expect(html).toContain("◀");
-  expect(html).toContain("▶");
-  expect(html).toContain("⏭");
-  expect(css).toContain(".review-controls");
+  expect(html).toContain('id="review-info"');
+  expect(html).toContain('id="btn-review-new"');
+  expect(css).not.toContain(".review-controls");
 });
 
 test("all navigation buttons use the same read-only game navigation", () => {
@@ -67,10 +65,9 @@ test("all navigation buttons use the same read-only game navigation", () => {
   expect(nav).toContain("game.undo()");
   expect(nav).toContain("game.redo()");
   expect(nav).toContain("game.getHistory().length");
-  for (const id of ["reviewFirst", "reviewPrev", "reviewNext", "reviewLast"]) {
-    expect(app).toContain(`${id}.addEventListener("click"`);
-  }
-  expect(app).toContain("reviewFirst.disabled = view.nav.first");
+  // Only the toolbar wires navigation; no duplicate listeners elsewhere.
+  expect(app).not.toContain("reviewFirst");
+  expect(app).not.toContain("reviewPrev");
   expect(readFileSync("web/toolbarView.ts", "utf8")).toContain("navigationDisabled({");
 });
 

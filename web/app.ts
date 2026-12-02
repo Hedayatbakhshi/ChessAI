@@ -183,10 +183,6 @@ const promotionModal = el<HTMLDivElement>("promotion-modal");
 const reviewBar = el<HTMLDivElement>("review-bar");
 const reviewInfo = el<HTMLSpanElement>("review-info");
 const btnReviewNew = el<HTMLButtonElement>("btn-review-new");
-const reviewFirst = el<HTMLButtonElement>("review-first");
-const reviewPrev = el<HTMLButtonElement>("review-prev");
-const reviewNext = el<HTMLButtonElement>("review-next");
-const reviewLast = el<HTMLButtonElement>("review-last");
 const savedList = el<HTMLDivElement>("saved-list");
 const savedCount = el<HTMLSpanElement>("saved-count");
 const savedMessage = el<HTMLDivElement>("saved-message");
@@ -1656,12 +1652,6 @@ function renderToolbar(snapshot: GameSnapshot): void {
     historyActive: activeSideTab === "history",
     lang,
   });
-  // The review bar shares the same authoritative navigation state.
-  reviewFirst.disabled = view.nav.first;
-  reviewPrev.disabled = view.nav.prev;
-  reviewNext.disabled = view.nav.next;
-  reviewLast.disabled = view.nav.last;
-
   render(
     h(Toolbar, {
       view,
@@ -4004,10 +3994,6 @@ btnTestMoveSound.addEventListener("click", () => {
   playMoveSound();
   window.setTimeout(() => playMoveSound(true), 160);
 });
-reviewFirst.addEventListener("click", () => reviewNavigate("first"));
-reviewPrev.addEventListener("click", () => reviewNavigate("prev"));
-reviewNext.addEventListener("click", () => reviewNavigate("next"));
-reviewLast.addEventListener("click", () => reviewNavigate("last"));
 el<HTMLButtonElement>("btn-exit-preview").addEventListener("click", () => {
   exitPreview();
   renderAll();

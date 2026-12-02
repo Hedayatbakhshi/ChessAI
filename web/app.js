@@ -8457,10 +8457,6 @@
   var reviewBar = el("review-bar");
   var reviewInfo = el("review-info");
   var btnReviewNew = el("btn-review-new");
-  var reviewFirst = el("review-first");
-  var reviewPrev = el("review-prev");
-  var reviewNext = el("review-next");
-  var reviewLast = el("review-last");
   var savedList = el("saved-list");
   var savedCount = el("saved-count");
   var savedMessage = el("saved-message");
@@ -9610,10 +9606,6 @@
       historyActive: activeSideTab === "history",
       lang
     });
-    reviewFirst.disabled = view.nav.first;
-    reviewPrev.disabled = view.nav.prev;
-    reviewNext.disabled = view.nav.next;
-    reviewLast.disabled = view.nav.last;
     R(
       k(Toolbar, {
         view,
@@ -11567,10 +11559,6 @@
     playMoveSound();
     window.setTimeout(() => playMoveSound(true), 160);
   });
-  reviewFirst.addEventListener("click", () => reviewNavigate("first"));
-  reviewPrev.addEventListener("click", () => reviewNavigate("prev"));
-  reviewNext.addEventListener("click", () => reviewNavigate("next"));
-  reviewLast.addEventListener("click", () => reviewNavigate("last"));
   el("btn-exit-preview").addEventListener("click", () => {
     exitPreview();
     renderAll();

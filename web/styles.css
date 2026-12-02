@@ -1339,16 +1339,6 @@ body[data-skin="ocean"] .board {
   border: 1px solid rgba(124, 196, 255, .3);
   border-radius: 7px;
 }
-.review-controls { display: flex; gap: 4px; }
-.review-controls button {
-  min-width: 38px;
-  min-height: 34px;
-  padding: 4px 6px;
-  font-size: 15px;
-  touch-action: manipulation;
-  user-select: none;
-}
-.review-controls button:disabled { opacity: .35; cursor: default; }
 
 /* --------------------------------------------------------------------------
    Toolbar

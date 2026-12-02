@@ -29,7 +29,8 @@ test("navigation controls have a single authoritative writer", () => {
     app.indexOf("/** Review navigation"),
   );
   expect(toolbar).toContain("toolbarView(");
-  expect(toolbar).toContain("reviewFirst.disabled = view.nav.first");
+  // The toolbar is the only navigation set; the review bar is an info strip.
+  expect(app).not.toContain("reviewFirst");
   const play = app.slice(
     app.indexOf("function renderPlayAll"),
     app.indexOf("function stopPlayPolling"),
@@ -391,17 +392,6 @@ test(
     });
     ui.get("btn-current").click();
     expect(ui.reviewInfo()).toContain(fa("حرکت 8 از 8"));
-
-    // The review-bar buttons stay in sync with the toolbar buttons.
-    const pairs = [
-      ["review-first", "btn-start"],
-      ["review-prev", "btn-prev"],
-      ["review-next", "btn-next"],
-      ["review-last", "btn-current"],
-    ] as const;
-    for (const [reviewId, toolbarId] of pairs) {
-      expect(ui.get(reviewId).disabled).toBe(ui.navState()[toolbarId]);
-    }
 
     // Opening a second saved game must not leak the first one's history.
     ui.open(b);
