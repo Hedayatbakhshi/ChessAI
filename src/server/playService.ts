@@ -111,7 +111,8 @@ export class PlayService {
   private status: PlayStatus = { ...EMPTY_STATUS };
   private jobId: string | null = null;
   private cancelled = false;
-  private lastTop: string[] = [];
+  /** The converged best move; lower ranks are allowed to reorder. */
+  private lastBest: string | null = null;
   private stableStreak = 0;
 
   constructor(
@@ -143,7 +144,7 @@ export class PlayService {
     const jobId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
     this.jobId = jobId;
     this.cancelled = false;
-    this.lastTop = [];
+    this.lastBest = null;
     this.stableStreak = 0;
     this.status = {
       jobId,
@@ -165,7 +166,7 @@ export class PlayService {
       safetyMs: input.safetyMs ?? this.safetyMs,
       onCompleteBatch: (batch) => {
         if (this.jobId !== jobId || this.cancelled) return false;
-        this.status = { ...this.status, processed: this.status.processed + 1 };
+        const processed = this.status.processed + 1;
         const top = [...batch]
           .sort(
             (a, b) =>
@@ -174,15 +175,39 @@ export class PlayService {
               b.depth - a.depth,
           )
           .slice(0, 3)
-          .map((item) => item.pv[0] ?? "");
-        if (top.length === 3 && top.every((uci, index) => uci === this.lastTop[index])) {
+          .map((item) => item.pv[0] ?? "")
+          .filter((uci) => uci.length > 0);
+        // Only the best move decides convergence. A near-equal 2nd/3rd place
+        // swaps ranks at almost every depth, which used to reset the streak
+        // and force every search to its safety cap (up to 10s per move).
+        const best = top[0] ?? "";
+        if (best && best === this.lastBest) {
           this.stableStreak++;
         } else {
           this.stableStreak = 1;
-          this.lastTop = top;
+          this.lastBest = best || null;
         }
+        // Publish the leading batch immediately: the board can draw live
+        // suggestion arrows while the search keeps deepening. `chosen` stays
+        // null until the final search result is known.
+        this.status = {
+          ...this.status,
+          processed,
+          result: {
+            chosen: null,
+            arrows: top,
+            stable: false,
+            pBestActual: null,
+            temperature: null,
+            level: input.level,
+            bestmove: null,
+            iterations: processed,
+            error: null,
+            safetyStopped: false,
+          },
+        };
         return (
-          this.status.processed >= MIN_COMPLETE_BATCHES &&
+          processed >= MIN_COMPLETE_BATCHES &&
           this.stableStreak >= STABLE_BATCHES
         );
       },
@@ -314,7 +339,7 @@ export class PlayService {
     this.status = { ...EMPTY_STATUS };
     this.jobId = null;
     this.cancelled = false;
-    this.lastTop = [];
+    this.lastBest = null;
     this.stableStreak = 0;
   }
 }
