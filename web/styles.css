@@ -3405,3 +3405,33 @@ body[data-layout="theater"] .play-actions { display: none !important; }
     background: linear-gradient(180deg, var(--bg-soft), var(--bg) 60%);
   }
 }
+
+/* Portrait phones: a square board cannot fill a tall screen, so give it every
+   pixel of width instead. The eval rail steps aside (the floating squares read
+   better without a 7px strip over the a-file) and the board-and-clocks stack is
+   centred, so theater mode reads as a full-screen board rather than content
+   pinned to the top with dead space below it. */
+@media (max-width: 960px) and (orientation: portrait) {
+  body[data-layout="theater"] .app-main {
+    min-height: 100vh;
+    min-height: 100dvh;
+    /* Chrome 61 has no env()/max(); keep the side margins at zero there too. */
+    padding: 6px 0;
+    padding: max(6px, env(safe-area-inset-top)) 0
+      max(6px, env(safe-area-inset-bottom)) 0;
+    justify-content: center;
+    justify-content: safe center;
+  }
+  body[data-layout="theater"] .board-column,
+  body[data-layout="theater"] .board-column.play-view {
+    /* Two 61px player bars, two 6px gaps and 6px top/bottom padding. */
+    max-width: calc(100vh - 150px);
+    max-width: min(calc(100vh - 150px), 100vw, 1000px);
+    max-width: min(calc(100dvh - 150px), 100vw, 1000px);
+  }
+  body[data-layout="theater"] .board-column > * + * { margin-top: 6px; }
+  /* Without the rail the board-area spans the whole shell, which also keeps
+     Chrome 61's padding-bottom: 100% square fallback exactly square. */
+  body[data-layout="theater"] .eval-wrap { display: none; }
+  body[data-layout="theater"] .board-area { margin-left: 0; }
+}

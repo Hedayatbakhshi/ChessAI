@@ -31,6 +31,20 @@ test("theater keeps the board and clocks and provides a floating exit", () => {
   expect(app).toContain('event.key.toLowerCase() !== "f"');
 });
 
+test("theater gives the board the full phone width", () => {
+  expect(css).toContain("@media (max-width: 960px) and (orientation: portrait)");
+  expect(css).toContain("justify-content: center");
+  expect(css).toContain("min-height: 100dvh");
+  expect(css).toContain("max-width: min(calc(100dvh - 150px), 100vw, 1000px)");
+  // Chrome 61 (Android 8 WebView) still gets the calc() fallback.
+  expect(css).toContain("max-width: calc(100vh - 150px)");
+  // The eval rail steps aside so the board can run edge to edge.
+  expect(css).toContain('body[data-layout="theater"] .eval-wrap { display: none; }');
+  // Board-area must span the whole shell or Chrome 61's padding-bottom: 100%
+  // square fallback stretches the board vertically.
+  expect(css).toContain('body[data-layout="theater"] .board-area { margin-left: 0; }');
+});
+
 test("compact removes the rail and side panel without hiding the board", () => {
   expect(css).toContain('body[data-layout="compact"] .app-sidebar');
   expect(css).toContain('body[data-layout="compact"] .side-column');

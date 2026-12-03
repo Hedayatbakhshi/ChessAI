@@ -5,7 +5,7 @@
  * /api/* is never cached: Stockfish stays local and live through the Bun server.
  */
 // Cache name is a cache-busting token, intentionally independent of package.json.
-const CACHE = "chessai-v0.5.21";
+const CACHE = "chessai-v0.5.22";
 const SHELL = [
   "/",
   "/index.html",
