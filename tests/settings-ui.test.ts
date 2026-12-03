@@ -23,6 +23,7 @@ test("checkbox settings render as switches, not native checkboxes", () => {
 test("every settings control keeps its id after the redesign", () => {
   for (const id of [
     "setting-layout-mode",
+    "setting-theme",
     "setting-player-color",
     "setting-target-color",
     "setting-board-skin",

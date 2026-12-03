@@ -7237,6 +7237,10 @@
       "\u0627\u0642\u06CC\u0627\u0646\u0648\u0633 (\u0622\u0628\u06CC \u0648 \u06A9\u0631\u0645)": "Ocean (blue & cream)",
       "\u0627\u0633\u0644\u06CC\u062A (\u0622\u0628\u06CC \u0648 \u062E\u0627\u06A9\u0633\u062A\u0631\u06CC)": "Slate (blue & gray)",
       "\u0633\u06CC\u0633\u062A\u0645": "System",
+      "\u062D\u0627\u0644\u062A \u0631\u0646\u06AF\u06CC": "Colour theme",
+      "\u067E\u06CC\u0631\u0648\u06CC \u0627\u0632 \u0633\u06CC\u0633\u062A\u0645": "Follow system",
+      "\u0631\u0648\u0634\u0646": "Light",
+      "\u062A\u0627\u0631\u06CC\u06A9": "Dark",
       "\u0645\u062E\u062A\u0635\u0627\u062A \u062E\u0627\u0646\u0647\u200C\u0647\u0627": "Board coordinates",
       "\u0628\u0631\u062C\u0633\u062A\u0647\u200C\u06A9\u0631\u062F\u0646 \u0622\u062E\u0631\u06CC\u0646 \u062D\u0631\u06A9\u062A": "Highlight last move",
       "\u0627\u0646\u06CC\u0645\u06CC\u0634\u0646 \u062D\u0631\u06A9\u062A \u0645\u0647\u0631\u0647\u200C\u0647\u0627": "Piece animations",
@@ -8539,6 +8543,9 @@
   var settingLayoutMode = document.getElementById(
     "setting-layout-mode"
   );
+  var settingTheme = document.getElementById(
+    "setting-theme"
+  );
   var btnExitFocus = document.getElementById("btn-exit-focus");
   var playActions = document.getElementById("play-actions");
   var btnPlayDraw = document.getElementById("btn-play-draw");
@@ -8765,6 +8772,65 @@
       } catch (e2) {
       }
     }
+  }
+  var THEME_KEY = "chessai.theme";
+  var THEME_MODES = ["system", "light", "dark"];
+  var LIGHT_THEME_QUERY = "(prefers-color-scheme: light)";
+  var THEME_META = {
+    light: { color: "#f5f6fa", scheme: "light" },
+    dark: { color: "#0b0d10", scheme: "dark" }
+  };
+  function storedTheme() {
+    try {
+      const raw = localStorage.getItem(THEME_KEY);
+      return THEME_MODES.includes(raw) ? raw : "system";
+    } catch (e2) {
+      return "system";
+    }
+  }
+  function systemPrefersLight() {
+    try {
+      return typeof window.matchMedia === "function" && window.matchMedia(LIGHT_THEME_QUERY).matches;
+    } catch (e2) {
+      return false;
+    }
+  }
+  var themeMode = storedTheme();
+  function applyTheme(mode = themeMode, persist = true) {
+    themeMode = mode;
+    const resolved = mode === "light" || mode === "system" && systemPrefersLight() ? "light" : "dark";
+    try {
+      document.documentElement.dataset.theme = resolved;
+      document.documentElement.style.colorScheme = resolved;
+      document.querySelectorAll('meta[name="theme-color"]').forEach((node2) => {
+        node2.content = THEME_META[resolved].color;
+      });
+      document.querySelectorAll('meta[name="color-scheme"]').forEach((node2) => {
+        node2.content = THEME_META[resolved].scheme;
+      });
+    } catch (e2) {
+    }
+    if (settingTheme) settingTheme.value = mode;
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_KEY, mode);
+      } catch (e2) {
+      }
+    }
+  }
+  try {
+    if (typeof window.matchMedia === "function") {
+      const query = window.matchMedia(LIGHT_THEME_QUERY);
+      const onSystemChange = () => {
+        if (themeMode === "system") applyTheme("system", false);
+      };
+      if (typeof query.addEventListener === "function") {
+        query.addEventListener("change", onSystemChange);
+      } else {
+        query.addListener(onSystemChange);
+      }
+    }
+  } catch (e2) {
   }
   function pieceSrc(color, type) {
     const folder = boardSkin === "legacy" ? "pieces" : boardSkin === "tournament" || boardSkin === "ocean" ? "skins/classic" : boardSkin === "slate" ? "skins/outline" : "skins/".concat(boardSkin);
@@ -11587,6 +11653,11 @@
     changeLayout(settingLayoutMode.value);
     settingLayoutMode.blur();
   });
+  settingTheme == null ? void 0 : settingTheme.addEventListener("change", () => {
+    const value = settingTheme.value;
+    applyTheme(THEME_MODES.includes(value) ? value : "system");
+    settingTheme.blur();
+  });
   layoutSelect == null ? void 0 : layoutSelect.addEventListener("change", () => {
     changeLayout(layoutSelect.value);
     layoutSelect.blur();
@@ -12077,6 +12148,7 @@
   applyBoardSkin();
   applyBoardDisplay();
   applyLayoutMode(layoutMode, false);
+  applyTheme(themeMode, false);
   gameAnalysisModeSelect.value = gameAnalysisMode;
   applyStaticLanguage(lang);
   syncDefaultNames();

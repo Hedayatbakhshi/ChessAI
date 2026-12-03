@@ -224,6 +224,9 @@ const layoutSelect = document.getElementById("layout-select") as HTMLSelectEleme
 const settingLayoutMode = document.getElementById(
   "setting-layout-mode",
 ) as HTMLSelectElement | null;
+const settingTheme = document.getElementById(
+  "setting-theme",
+) as HTMLSelectElement | null;
 const btnExitFocus = document.getElementById("btn-exit-focus") as HTMLButtonElement | null;
 const playActions = document.getElementById("play-actions") as HTMLDivElement | null;
 const btnPlayDraw = document.getElementById("btn-play-draw") as HTMLButtonElement | null;
@@ -503,6 +506,84 @@ function applyLayoutMode(mode: LayoutMode, persist = true): void {
       // Optional preference; the in-memory mode still works.
     }
   }
+}
+
+const THEME_KEY = "chessai.theme";
+type ThemeMode = "system" | "light" | "dark";
+type ResolvedTheme = Exclude<ThemeMode, "system">;
+const THEME_MODES: readonly ThemeMode[] = ["system", "light", "dark"];
+const LIGHT_THEME_QUERY = "(prefers-color-scheme: light)";
+const THEME_META: Record<ResolvedTheme, { color: string; scheme: string }> = {
+  light: { color: "#f5f6fa", scheme: "light" },
+  dark: { color: "#0b0d10", scheme: "dark" },
+};
+
+function storedTheme(): ThemeMode {
+  try {
+    const raw = localStorage.getItem(THEME_KEY);
+    return THEME_MODES.includes(raw as ThemeMode) ? (raw as ThemeMode) : "system";
+  } catch {
+    return "system";
+  }
+}
+
+function systemPrefersLight(): boolean {
+  try {
+    return (
+      typeof window.matchMedia === "function" &&
+      window.matchMedia(LIGHT_THEME_QUERY).matches
+    );
+  } catch {
+    return false;
+  }
+}
+
+let themeMode: ThemeMode = storedTheme();
+
+/** Apply the resolved palette; `data-theme` on <html> drives the CSS overrides. */
+function applyTheme(mode: ThemeMode = themeMode, persist = true): void {
+  themeMode = mode;
+  const resolved: ResolvedTheme =
+    mode === "light" || (mode === "system" && systemPrefersLight())
+      ? "light"
+      : "dark";
+  try {
+    document.documentElement.dataset.theme = resolved;
+    document.documentElement.style.colorScheme = resolved;
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((node) => {
+      node.content = THEME_META[resolved].color;
+    });
+    document.querySelectorAll<HTMLMetaElement>('meta[name="color-scheme"]').forEach((node) => {
+      node.content = THEME_META[resolved].scheme;
+    });
+  } catch {
+    // Non-DOM harness.
+  }
+  if (settingTheme) settingTheme.value = mode;
+  if (persist) {
+    try {
+      localStorage.setItem(THEME_KEY, mode);
+    } catch {
+      // Optional preference; the in-memory choice still works.
+    }
+  }
+}
+
+// Follow the OS while "system" is selected. addListener is the Chrome 61 path.
+try {
+  if (typeof window.matchMedia === "function") {
+    const query = window.matchMedia(LIGHT_THEME_QUERY);
+    const onSystemChange = () => {
+      if (themeMode === "system") applyTheme("system", false);
+    };
+    if (typeof query.addEventListener === "function") {
+      query.addEventListener("change", onSystemChange);
+    } else {
+      query.addListener(onSystemChange);
+    }
+  }
+} catch {
+  // Older WebView without media-query listeners: the saved mode still applies.
 }
 
 function pieceSrc(color: Side, type: string): string {
@@ -3984,6 +4065,11 @@ settingLayoutMode?.addEventListener("change", () => {
   // A focused <select> owns arrow keys; release it so board navigation works.
   settingLayoutMode.blur();
 });
+settingTheme?.addEventListener("change", () => {
+  const value = settingTheme.value;
+  applyTheme(THEME_MODES.includes(value as ThemeMode) ? (value as ThemeMode) : "system");
+  settingTheme.blur();
+});
 layoutSelect?.addEventListener("change", () => {
   changeLayout(layoutSelect.value);
   layoutSelect.blur();
@@ -4527,6 +4613,7 @@ updateTimeControlUi();
 applyBoardSkin();
 applyBoardDisplay();
 applyLayoutMode(layoutMode, false);
+applyTheme(themeMode, false);
 gameAnalysisModeSelect.value = gameAnalysisMode;
 applyStaticLanguage(lang);
 syncDefaultNames();

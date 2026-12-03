@@ -9,6 +9,27 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
+  <script>
+    // Resolve the saved theme before the stylesheet loads so the first paint
+    // never flashes the wrong palette. Kept standalone for Chrome 61 (WebView).
+    (function () {
+      try {
+        var saved = localStorage.getItem("chessai.theme");
+        var mode = saved === "light" || saved === "dark" ? saved : "system";
+        var light = mode === "light" || (mode === "system" &&
+          window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
+        var resolved = light ? "light" : "dark";
+        document.documentElement.dataset.theme = resolved;
+        document.documentElement.style.colorScheme = resolved;
+        var colorMeta = document.querySelector('meta[name="theme-color"]');
+        if (colorMeta) colorMeta.content = light ? "#f5f6fa" : "#0b0d10";
+        var schemeMeta = document.querySelector('meta[name="color-scheme"]');
+        if (schemeMeta) schemeMeta.content = resolved;
+      } catch (e) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -268,6 +289,13 @@
                 </div>
               </div>
               <div class="settings-card-body">
+            <label class="field"><span>حالت رنگی</span>
+              <select id="setting-theme">
+                <option value="system">پیروی از سیستم</option>
+                <option value="light">روشن</option>
+                <option value="dark">تاریک</option>
+              </select>
+            </label>
             <label class="checkbox-field"><input id="setting-wake-lock" type="checkbox"><span>روشن ماندن صفحه هنگام تحلیل بازی</span></label>
             <label class="checkbox-field"><input id="setting-move-sounds" type="checkbox" checked><span>صدای حرکت مهره‌ها</span></label>
             <button id="btn-test-move-sound" class="sound-test-button" type="button">آزمایش صدا</button>
