@@ -95,7 +95,7 @@ import {
 } from "./evalView";
 import { moveListRows } from "./moveListView";
 import { buildEvalGraph } from "./evalGraph";
-import { arrowGeometry } from "./arrowGeometry";
+import { arrowGeometry, spreadArrowOffsets } from "./arrowGeometry";
 import {
   premoveMoves,
   premoveUci,
@@ -1359,7 +1359,7 @@ function renderArrows(snapshot: GameSnapshot): BoardArrow[] {
   if (moves.length === 0) return [];
 
   const colors = ["#4ade80", "#facc15", "#60a5fa"];
-  const offsets = [0, -12, 12];
+  const offsets = spreadArrowOffsets(moves, playerColor);
   return moves.map((move, i) =>
     boardArrow(
       move.slice(0, 2),
@@ -2668,9 +2668,11 @@ function renderPlayArrows(): BoardArrow[] {
     legal = null;
   }
   const colors = ["#4ade80", "#facc15", "#60a5fa"];
-  const offsets = [0, -12, 12];
-  return playArrows
-    .slice(0, 3)
+  const moves = playArrows.slice(0, 3);
+  // Only arrows sharing a square and a line are pushed aside; everything
+  // else starts exactly on its piece's centre.
+  const offsets = spreadArrowOffsets(moves, playerColor);
+  return moves
     .map((uci, i) => {
       if (!legal?.has(uci)) return null;
       return boardArrow(
@@ -2989,6 +2991,12 @@ async function pollPlay(seq: number): Promise<void> {
     if (seq !== playSeq) return;
     const progress = data.progress;
     if (progress.active) {
+      // A complete candidate batch arrives long before the search settles.
+      // Draw its leading moves now so suggestion arrows update live instead
+      // of appearing only after the final move is chosen.
+      if (progress.result?.arrows?.length) {
+        setPlayArrows(progress.result.arrows);
+      }
       playMessage = `iteration ${westernDigits(progress.processed)}`;
       renderPlayAll();
       return;

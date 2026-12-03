@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { arrowGeometry, isKnightVector } from "../web/arrowGeometry";
+import { arrowGeometry, isKnightVector, spreadArrowOffsets } from "../web/arrowGeometry";
 
 test("straight arrows keep their centres and stop short of the target", () => {
   expect(isKnightVector("e2", "e4")).toBe(false);
@@ -45,4 +45,20 @@ test("knight arrows curve through the L corner", () => {
   expect(shortLeg.path).toBe("M150,740 L150,550 L204,550");
   expect(shortLeg.angle).toBe(0);
   expect(shortLeg.head).toBe("244,550 204,567 204,533");
+});
+
+test("only collinear arrows sharing a source are pushed off centre", () => {
+  // Three different pieces: every arrow starts on its own square centre.
+  expect(spreadArrowOffsets(["e2e4", "d2d4", "g1f3"], "w")).toEqual([0, 0, 0]);
+  // A lone third-best arrow is centred too.
+  expect(spreadArrowOffsets(["h7h5"], "w")).toEqual([0]);
+  // Queen moves down one file: symmetric spread around the centre.
+  expect(spreadArrowOffsets(["d1d4", "d1d5", "d1d6"], "w")).toEqual([
+    -12, 0, 12,
+  ]);
+  expect(spreadArrowOffsets(["d1d4", "d1d6"], "w")).toEqual([-6, 6]);
+  // Nested moves on the same ray still overlap.
+  expect(spreadArrowOffsets(["d1d2", "d1d4"], "w")).toEqual([-6, 6]);
+  // Same source but different lines (including a reversal) never overlaps.
+  expect(spreadArrowOffsets(["e4e6", "e4e2", "e4g4"], "w")).toEqual([0, 0, 0]);
 });

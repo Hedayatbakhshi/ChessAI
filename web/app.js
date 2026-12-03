@@ -6179,7 +6179,8 @@
       __publicField(this, "status", { ...EMPTY_STATUS });
       __publicField(this, "jobId", null);
       __publicField(this, "cancelled", false);
-      __publicField(this, "lastTop", []);
+      /** The converged best move; lower ranks are allowed to reorder. */
+      __publicField(this, "lastBest", null);
       __publicField(this, "stableStreak", 0);
     }
     getStatus() {
@@ -6201,7 +6202,7 @@
       const jobId = "".concat(Date.now(), "-").concat(Math.random().toString(36).slice(2));
       this.jobId = jobId;
       this.cancelled = false;
-      this.lastTop = [];
+      this.lastBest = null;
       this.stableStreak = 0;
       this.status = {
         jobId,
@@ -6221,21 +6222,39 @@
         multipv,
         safetyMs: (_a = input.safetyMs) != null ? _a : this.safetyMs,
         onCompleteBatch: (batch) => {
+          var _a2;
           if (this.jobId !== jobId || this.cancelled) return false;
-          this.status = { ...this.status, processed: this.status.processed + 1 };
+          const processed = this.status.processed + 1;
           const top = [...batch].sort(
             (a2, b2) => this.scoreNumber(b2, position.sideToMove) - this.scoreNumber(a2, position.sideToMove) || b2.depth - a2.depth
           ).slice(0, 3).map((item) => {
-            var _a2;
-            return (_a2 = item.pv[0]) != null ? _a2 : "";
-          });
-          if (top.length === 3 && top.every((uci, index) => uci === this.lastTop[index])) {
+            var _a3;
+            return (_a3 = item.pv[0]) != null ? _a3 : "";
+          }).filter((uci) => uci.length > 0);
+          const best = (_a2 = top[0]) != null ? _a2 : "";
+          if (best && best === this.lastBest) {
             this.stableStreak++;
           } else {
             this.stableStreak = 1;
-            this.lastTop = top;
+            this.lastBest = best || null;
           }
-          return this.status.processed >= MIN_COMPLETE_BATCHES && this.stableStreak >= STABLE_BATCHES;
+          this.status = {
+            ...this.status,
+            processed,
+            result: {
+              chosen: null,
+              arrows: top,
+              stable: false,
+              pBestActual: null,
+              temperature: null,
+              level: input.level,
+              bestmove: null,
+              iterations: processed,
+              error: null,
+              safetyStopped: false
+            }
+          };
+          return processed >= MIN_COMPLETE_BATCHES && this.stableStreak >= STABLE_BATCHES;
         }
       });
       void search.then(
@@ -6352,7 +6371,7 @@
       this.status = { ...EMPTY_STATUS };
       this.jobId = null;
       this.cancelled = false;
-      this.lastTop = [];
+      this.lastBest = null;
       this.stableStreak = 0;
     }
   };
@@ -7930,6 +7949,28 @@
       angle: Math.round(Math.atan2(uy, ux) * 180 / Math.PI)
     };
   }
+  var SPREAD_STEP = 12;
+  function spreadArrowOffsets(moves, playerColor2) {
+    const groups = /* @__PURE__ */ new Map();
+    moves.forEach((uci, index) => {
+      const from = uci.slice(0, 2);
+      const to = uci.slice(2, 4);
+      if (from.length !== 2 || to.length !== 2) return;
+      const { angle } = arrowGeometry(from, to, playerColor2);
+      const key = "".concat(from, ":").concat(angle);
+      const list = groups.get(key);
+      if (list) list.push(index);
+      else groups.set(key, [index]);
+    });
+    const offsets = moves.map(() => 0);
+    for (const list of groups.values()) {
+      if (list.length < 2) continue;
+      list.forEach((index, position) => {
+        offsets[index] = (position - (list.length - 1) / 2) * SPREAD_STEP;
+      });
+    }
+    return offsets;
+  }
 
   // web/premove.ts
   function withSideToMove(fen, side2) {
@@ -9404,7 +9445,7 @@
     );
     if (moves.length === 0) return [];
     const colors = ["#4ade80", "#facc15", "#60a5fa"];
-    const offsets = [0, -12, 12];
+    const offsets = spreadArrowOffsets(moves, playerColor);
     return moves.map(
       (move, i2) => {
         var _a;
@@ -10441,8 +10482,9 @@
       legal = null;
     }
     const colors = ["#4ade80", "#facc15", "#60a5fa"];
-    const offsets = [0, -12, 12];
-    return playArrows.slice(0, 3).map((uci, i2) => {
+    const moves = playArrows.slice(0, 3);
+    const offsets = spreadArrowOffsets(moves, playerColor);
+    return moves.map((uci, i2) => {
       var _a2;
       if (!(legal == null ? void 0 : legal.has(uci))) return null;
       return boardArrow(
@@ -10699,7 +10741,7 @@
     }
   }
   async function pollPlay(seq) {
-    var _a, _b, _c, _d;
+    var _a, _b, _c, _d, _e, _f;
     if (playPolling) return;
     playPolling = true;
     try {
@@ -10709,6 +10751,9 @@
       if (seq !== playSeq) return;
       const progress = data.progress;
       if (progress.active) {
+        if ((_b = (_a = progress.result) == null ? void 0 : _a.arrows) == null ? void 0 : _b.length) {
+          setPlayArrows(progress.result.arrows);
+        }
         playMessage = "iteration ".concat(westernDigits(progress.processed));
         renderPlayAll();
         return;
@@ -10719,11 +10764,11 @@
       const result = progress.result;
       let premoveRan = false;
       if (!result || result.error) {
-        playMessage = (_b = (_a = result == null ? void 0 : result.error) != null ? _a : progress.error) != null ? _b : "\u062C\u0633\u062A\u062C\u0648 \u0646\u062A\u06CC\u062C\u0647\u0627\u06CC \u0646\u062F\u0627\u062F.";
+        playMessage = (_d = (_c = result == null ? void 0 : result.error) != null ? _c : progress.error) != null ? _d : "\u062C\u0633\u062A\u062C\u0648 \u0646\u062A\u06CC\u062C\u0647\u0627\u06CC \u0646\u062F\u0627\u062F.";
         playArrows = [];
       } else if (playHintMode) {
         setPlayArrows(result.arrows);
-        const best = (_d = (_c = result.chosen) != null ? _c : result.arrows[0]) != null ? _d : null;
+        const best = (_f = (_e = result.chosen) != null ? _e : result.arrows[0]) != null ? _f : null;
         playMessage = best ? T2(
           lang,
           "\u0631\u0627\u0647\u0646\u0645\u0627: ".concat(sanForUci(best), " (\u062D\u062F\u0627\u06A9\u062B\u0631 \u0642\u062F\u0631\u062A)"),

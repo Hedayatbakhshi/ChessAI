@@ -133,3 +133,38 @@ export function arrowGeometry(
     angle: Math.round((Math.atan2(uy, ux) * 180) / Math.PI),
   };
 }
+
+/** Sideways spread between arrows that share a square and a line. */
+const SPREAD_STEP = 12;
+
+/**
+ * Offsets only for arrows that can actually cover each other: same source
+ * square and same direction. A lone arrow (or arrows fanning out from one
+ * piece) stays exactly on the square centres; collinear ones are spread
+ * symmetrically around the centre.
+ */
+export function spreadArrowOffsets(
+  moves: readonly string[],
+  playerColor: Side,
+): number[] {
+  const groups = new Map<string, number[]>();
+  moves.forEach((uci, index) => {
+    const from = uci.slice(0, 2);
+    const to = uci.slice(2, 4);
+    if (from.length !== 2 || to.length !== 2) return;
+    const { angle } = arrowGeometry(from, to, playerColor);
+    const key = `${from}:${angle}`;
+    const list = groups.get(key);
+    if (list) list.push(index);
+    else groups.set(key, [index]);
+  });
+
+  const offsets = moves.map(() => 0);
+  for (const list of groups.values()) {
+    if (list.length < 2) continue;
+    list.forEach((index, position) => {
+      offsets[index] = (position - (list.length - 1) / 2) * SPREAD_STEP;
+    });
+  }
+  return offsets;
+}
