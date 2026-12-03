@@ -106,7 +106,6 @@ body {
     radial-gradient(820px 520px at 2% 34%, rgba(124, 92, 252, .12), transparent 64%),
     radial-gradient(760px 480px at 100% 6%, rgba(76, 118, 255, .07), transparent 62%),
     linear-gradient(180deg, #080a12 0%, #07080f 60%, #05060b 100%);
-  background-attachment: fixed;
 }
 
 button, select, input, .file-button { font: inherit; }
@@ -3396,3 +3395,13 @@ body[data-layout="theater"] .play-actions { display: none !important; }
 :root[data-theme="light"] .eval-zero { stroke: rgba(22, 30, 56, .18); }
 :root[data-theme="light"] .eval-cursor { stroke: rgba(22, 30, 56, .55); }
 :root[data-theme="light"] .eval-hit:hover { fill: rgba(22, 30, 56, .06); }
+
+/* Phones: keep the background cheap to paint. Two viewport-sized radial
+   gradients plus a fixed attachment repaint the whole page on every touch
+   scroll frame in Android's WebView; a plain vertical gradient does not. */
+@media (max-width: 960px) {
+  body,
+  :root[data-theme="light"] body {
+    background: linear-gradient(180deg, var(--bg-soft), var(--bg) 60%);
+  }
+}
