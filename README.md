@@ -11,7 +11,7 @@
 No cloud API, no account, no CDN, no remote fonts and no simulated engine. Every
 evaluation comes from a Stockfish process on your own machine over UCI; chess
 rules come from `chess.js`. The interface is a local PWA that works in a
-browser or in an Android WebView.
+browser.
 
 ![ChessCraftix — live MultiPV analysis with board arrows](./screenshots/desktop-analysis.png)
 
@@ -130,15 +130,12 @@ command whitelist); invalid input returns 422. Try `curl -sS http://127.0.0.1:87
 | Target | State |
 | --- | --- |
 | Browser / PWA (Bun server) | Working; installable, offline shell, live engine via localhost |
-| Android WebView | Implemented through Tauri; real-device verification is still pending |
 | Tauri 2 desktop | Back end compiles and its commands are tested; full end-to-end desktop run is not yet verified |
-| Standalone APK | Build is scripted and a debug APK artifact exists; real-device verification is still pending. See [docs/ANDROID.md](./docs/ANDROID.md) |
 
 ## Documentation
 
 - [Architecture](./docs/ARCHITECTURE.md)
 - [Frontend migration notes](./docs/FRONTEND-MIGRATION.md)
-- [Android build notes](./docs/ANDROID.md)
 - [Classification rules](./src/classification/README.md)
 - [Storage format](./src/storage/README.md)
 - [Server internals](./src/server/README.md)

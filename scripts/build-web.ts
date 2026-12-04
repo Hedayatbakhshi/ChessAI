@@ -1,5 +1,5 @@
 // Bun bundles TypeScript but doesn't lower modern JavaScript syntax. Use
-// esbuild's CLI so the whole app parses in Android 8's Chromium 61 WebView.
+// esbuild's CLI so the whole app parses in older Chromium 61 WebViews.
 const child = Bun.spawn(
   [
     "node_modules/.bin/esbuild",
@@ -18,4 +18,4 @@ const child = Bun.spawn(
 
 const exitCode = await child.exited;
 if (exitCode !== 0) process.exit(exitCode);
-console.log("web/app.js built for Chrome 61+ (Android 8 WebView)");
+console.log("web/app.js built for Chrome 61+");

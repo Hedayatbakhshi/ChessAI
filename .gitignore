@@ -5,7 +5,6 @@ node_modules/
 # Project-local toolchain (Bun + Stockfish), see README
 .tools/
 .cache/
-dist/*.apk
 
 # JetBrains IDE config
 .idea/
@@ -16,7 +15,6 @@ dist/*.apk
 # Rust / Tauri build output
 src-tauri/target/
 src-tauri/gen/schemas/
-src-tauri/gen/android/
 # Engine binaries are build inputs, not source (see README)
 src-tauri/binaries/
 

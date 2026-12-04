@@ -14,7 +14,7 @@ facts from the current tree.
 | Runtime dependencies | `chess.js 1.4.0` only |
 | UI size | `web/app.ts` 2,878 lines; `index.html` 17.9 KB; `styles.css` 49.8 KB / 1,885 lines |
 | Engine | Native Stockfish 19 process; **no `.wasm` file exists in the repo** |
-| Tauri | 2; `frontendDist: ../web`; `externalBin: binaries/stockfish`; Android `minSdkVersion: 26` |
+| Tauri | 2; `frontendDist: ../web`; `externalBin: binaries/stockfish` |
 | PWA | Hand-written `web/sw.js`, network-first shell, `/api/*` never cached |
 
 ## 2. Corrections to the original brief
@@ -45,7 +45,7 @@ facts from the current tree.
    components, (c) raise the WebView baseline. This must be chosen before any
    panel is restyled.
 
-5. **A real Android 8 WebView cannot be exercised here.**
+5. **A real Chrome 61 WebView cannot be exercised here.**
    Playwright ships a current Chromium only. Chrome 61 compatibility is checked
    at build time (`esbuild --target=chrome61`, CSS audit) and must still be
    confirmed on a device. Do not claim device verification from this environment.
@@ -53,7 +53,7 @@ facts from the current tree.
 ## 3. As-built architecture
 
 ```
-Browser (RTL/PWA)                         Tauri webview (desktop / Android)
+Browser (RTL/PWA)                         Tauri webview (desktop)
    web/app.ts                                web/app.ts
       │                                         │
       ▼                                         ▼
@@ -189,10 +189,6 @@ until its behaviour is covered elsewhere.
   to its precache list (or Workbox injectManifest must generate it).
 - Tauri bundles the whole `web/` directory (`frontendDist: ../web`), so the
   build output must stay there.
-- Android: `scripts/build-android.sh` builds Stockfish 19 from source against
-  NDK API 26 and installs it as `jniLibs/arm64-v8a/libstockfish.so`; the Rust
-  `engine_location` command resolves it from `nativeLibraryDir`. Nothing in the
-  UI migration may depend on a Bun server or WASM on Android.
 
 ## 7. Corrected stack decision
 
@@ -304,7 +300,7 @@ Convert `menu`, `board-skins`, `board-pattern` source checks.
 **Phase 7 — PWA and cleanup.**
 Move to Workbox (or update the manual precache list), remove `web/app.ts` and
 its source-only tests, delete obsolete CSS, and run the browser E2E set plus a
-real Android 8 WebView check.
+real Chrome 61 WebView check.
 
 ## 9. Risks and open decisions
 
@@ -315,7 +311,7 @@ real Android 8 WebView check.
 | Test runner | Vitest requires Vite, which the brief forbids | Bun test + Testing Library |
 | `web/app.ts` + Preact dual renderers | Two sources of truth risk divergence | Strict phase gates; one feature at a time; no long-lived dual renderer |
 | Fake-DOM harness | Mocks `index.html` IDs, not real components | Keep for characterization until Testing Library covers the feature |
-| Device verification | No Android 8 WebView here | Mark as unverified; require a real-device check before claiming support |
+| Device verification | No Chrome 61 WebView here | Mark as unverified; require a real-device check before claiming support |
 | State in DOM controls | `saveWhite.value`, selects and modal `hidden` are read as state | Phase 1 must move them to stores/controlled inputs |
 
 ## 10. Current result and next change
